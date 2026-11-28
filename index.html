@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>현장투입 및 일정관리 시스템</title>
+  <title>KCDR 건축팀 DASH BOARD</title>
   
   <!-- Firebase SDK Compat 버전 (기존 데이터 100% 호환) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -89,7 +89,13 @@
       .app-header { grid-template-columns: 1fr; text-align: center; }
       .action-buttons { justify-content: center !important; }
     }
-    .main-title-box h1 { font-size: 21px; font-weight: 800; color: #1864ab; }
+    .main-title-box h1 {
+      font-size: 24px;
+      font-weight: 900;
+      color: #111111;
+      letter-spacing: -0.4px;
+      line-height: 1.25;
+    }
     
     .center-controls {
       display: flex;
@@ -249,7 +255,7 @@
       flex-direction: column;
       gap: 5px;
       flex: 1;
-      max-height: 82px;
+      max-height: 86px;
       overflow-y: auto;
       margin-bottom: 8px;
       padding-right: 3px;
@@ -257,24 +263,43 @@
     .share-item {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
       padding: 3px 4px;
       border-bottom: 1px dashed #f1f3f5;
     }
     .share-item:last-child { border-bottom: none; }
     .share-text {
+      flex: 1;
       color: #343a40;
       word-break: break-word;
       line-height: 1.35;
+    }
+    .share-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
     .share-time {
       font-size: 10.5px;
       color: #adb5bd;
       white-space: nowrap;
-      flex-shrink: 0;
+      margin-right: 2px;
     }
+    .icon-action-btn {
+      background: none;
+      border: 1px solid #dee2e6;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 10px;
+      color: #495057;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .icon-action-btn:hover { background: #e9ecef; color: #212529; }
+    .icon-action-btn.del:hover { background: #ffe3e3; border-color: #ffa8a8; color: #c92a2a; }
     .share-input-row {
       display: flex;
       gap: 6px;
@@ -468,9 +493,20 @@
     .modal h3 { margin-bottom: 16px; font-size: 18px; border-bottom: 2px solid #f1f3f5; padding-bottom: 8px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057; }
-    .form-group select, .form-group input[type="text"], .form-group input[type="url"], .form-group input[type="date"], .form-group input[type="number"] {
-      width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px;
+    .form-group select,
+    .form-group input[type="text"],
+    .form-group input[type="url"],
+    .form-group input[type="date"],
+    .form-group input[type="number"],
+    .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
     }
+    .form-group textarea { resize: vertical; line-height: 1.5; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 
     /* 20색 팔레트 */
@@ -616,7 +652,7 @@
       box-shadow: 0 12px 32px rgba(24, 100, 171, 0.12);
     }
     .lock-icon { font-size: 42px; margin-bottom: 12px; }
-    .lock-title { font-size: 18px; font-weight: 800; color: #1864ab; margin-bottom: 8px; }
+    .lock-title { font-size: 18px; font-weight: 800; color: #111111; margin-bottom: 8px; }
     .lock-desc { font-size: 13px; color: #495057; line-height: 1.5; margin-bottom: 22px; }
     .lock-input-row { display: flex; gap: 8px; }
     .lock-input-row input {
@@ -673,7 +709,7 @@
   <div class="lock-screen no-print" id="lockScreen">
     <div class="lock-card">
       <div class="lock-icon">🔒</div>
-      <div class="lock-title">접근 권한이 없습니다 (팀 전용 보안 링크 필요)</div>
+      <div class="lock-title">KCDR 건축팀 DASH BOARD</div>
       <div class="lock-desc">
         이 시스템은 팀 전용 보안 링크를 통해서만 접근할 수 있습니다.<br>
         보안 키를 직접 입력하시면 인증 후 북마크 가능한 링크로 자동 전환됩니다.
@@ -698,7 +734,7 @@
     <!-- 상단 컨트롤 -->
     <div class="app-header no-print">
       <div class="main-title-box">
-        <h1>현장투입 및 일정관리 시스템</h1>
+        <h1>KCDR 건축팀 DASH BOARD</h1>
       </div>
 
       <!-- 중앙 월 이동 및 대시보드 버튼 -->
@@ -731,11 +767,12 @@
       </div>
 
       <div class="portal-hub-grid" id="portalHubGrid">
-        <!-- 카드 1: 공지사항 (노션 DB 연동 · 3줄 고정 노출 · 클릭 시 팝업) -->
+        <!-- 카드 1: 공지사항 (노션 DB 양방향 연동 · 내부 작성/수정/삭제 · 3줄 노출) -->
         <div class="portal-card">
           <div class="portal-card-header">
             <div class="portal-card-title">📢 공지사항</div>
             <div class="portal-card-actions">
+              <button class="btn btn-primary btn-xs" onclick="openNoticeFormModal(null)">+ 작성</button>
               <button class="btn btn-xs" onclick="fetchPortalData(true)" title="새로고침">↻</button>
               <button class="btn btn-xs" onclick="openAllNoticesModal()">전체보기</button>
             </div>
@@ -743,7 +780,7 @@
           <ul class="notice-list" id="noticeListUI"></ul>
         </div>
 
-        <!-- 카드 2: 익명 공유게시판 (노션 DB 연동 · 1줄 메모) -->
+        <!-- 카드 2: 익명 공유게시판 (노션 DB 양방향 연동 · 1줄 메모 작성/수정/삭제) -->
         <div class="portal-card">
           <div class="portal-card-header">
             <div class="portal-card-title">💬 익명 공유게시판 <span style="font-size:11px; font-weight:500; color:#868e96;">(업무·행사·물품 자유메모)</span></div>
@@ -776,15 +813,15 @@
             </div>
             <div class="quicklink-btn" onclick="openQuickLink('manualUrl', '업무 매뉴얼')">
               <div class="quicklink-info">
-                <span class="quicklink-name">📘 업무 매뉴얼 (위키)</span>
-                <span class="quicklink-desc">현장조사·안전진단 표준 매뉴얼 및 노션 위키 DB</span>
+                <span class="quicklink-name">📘 업무 매뉴얼</span>
+                <span class="quicklink-desc">노션 계정으로 로그인 필요 · 현장조사·안전진단 표준 매뉴얼</span>
               </div>
               <span class="quicklink-arrow">↗</span>
             </div>
             <div class="quicklink-btn" onclick="openQuickLink('wikitreeUrl', '업무 위키트리')">
               <div class="quicklink-info">
                 <span class="quicklink-name">🌳 업무 위키트리</span>
-                <span class="quicklink-desc">업무처리 프로세스 · 행정 서식 · 자료 공유 게시판</span>
+                <span class="quicklink-desc">노션 계정으로 로그인 필요 · 업무처리 프로세스·행정·공유 게시판</span>
               </div>
               <span class="quicklink-arrow">↗</span>
             </div>
@@ -837,8 +874,37 @@
         </div>
         <div class="notice-popup-body" id="noticeDetailBody"></div>
         <div class="modal-actions">
-          <a id="noticeDetailLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none; display:none;">노션에서 원문 보기 ↗</a>
+          <button class="btn btn-danger" id="noticeDetailDeleteBtn" onclick="requestDeleteCurrentNotice()" style="margin-right:auto;">삭제</button>
+          <button class="btn" id="noticeDetailEditBtn" onclick="editCurrentNotice()">수정</button>
+          <a id="noticeDetailLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none; display:none;">노션 원문 ↗</a>
           <button class="btn" onclick="closeNoticeDetailModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 공지사항 작성 / 수정 모달 -->
+    <div class="modal-backdrop no-print" id="noticeFormModalBackdrop">
+      <div class="modal">
+        <h3 id="noticeFormModalTitle">📢 공지사항 작성</h3>
+        <div class="form-group">
+          <label>구분</label>
+          <select id="noticeInputTag">
+            <option value="안내">안내</option>
+            <option value="필독">필독</option>
+            <option value="일정">일정</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>제목</label>
+          <input type="text" id="noticeInputTitle" placeholder="공지사항 제목을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label>내용</label>
+          <textarea id="noticeInputContent" rows="6" placeholder="공지사항 상세 내용을 입력하세요 (노션 DB에 자동 동기화됩니다)"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeNoticeFormModal()">취소</button>
+          <button class="btn btn-primary" id="noticeFormSaveBtn" onclick="saveNotice()">저장 (노션 반영)</button>
         </div>
       </div>
     </div>
@@ -846,10 +912,28 @@
     <!-- 공지사항 전체보기 모달 -->
     <div class="modal-backdrop no-print" id="allNoticesModalBackdrop">
       <div class="modal">
-        <h3>📢 공지사항 전체 목록</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f3f5; padding-bottom:8px; margin-bottom:14px;">
+          <h3 style="margin:0; border:none; padding:0;">📢 공지사항 전체 목록</h3>
+          <button class="btn btn-primary btn-sm" onclick="closeAllNoticesModal(); openNoticeFormModal(null);">+ 새 공지 작성</button>
+        </div>
         <ul class="notice-list" id="allNoticesListUI" style="max-height: 420px; overflow-y: auto;"></ul>
         <div class="modal-actions">
           <button class="btn" onclick="closeAllNoticesModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 익명 공유게시판 메모 수정 모달 -->
+    <div class="modal-backdrop no-print" id="shareEditModalBackdrop">
+      <div class="modal modal-sm">
+        <h3>💬 공유 메모 수정</h3>
+        <div class="form-group">
+          <label>내용</label>
+          <input type="text" id="shareEditInput" onkeydown="if(event.key==='Enter') saveEditedShare()">
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeShareEditModal()">취소</button>
+          <button class="btn btn-primary" id="shareEditSaveBtn" onclick="saveEditedShare()">수정 완료</button>
         </div>
       </div>
     </div>
@@ -897,7 +981,7 @@
       </div>
     </div>
 
-    <!-- 프로젝트 관리 모달 (명칭 단순화 + 포털 URL/노션 중계 설정 통합) -->
+    <!-- 프로젝트 관리 모달 -->
     <div class="modal-backdrop no-print" id="settingsModalBackdrop">
       <div class="modal">
         <h3>⚙️ 프로젝트 관리</h3>
@@ -941,7 +1025,7 @@
             <input type="url" id="cfgCalendarUrl" placeholder="예: https://calendar.google.com/calendar/u/0/r">
           </div>
           <div class="form-group">
-            <label>📘 업무 매뉴얼 (노션 위키 DB) 링크 URL</label>
+            <label>📘 업무 매뉴얼 링크 URL</label>
             <input type="url" id="cfgManualUrl" placeholder="예: https://www.notion.so/...">
           </div>
           <div class="form-group">
@@ -1015,7 +1099,7 @@
         <div class="dash-header">
           <div>
             <div class="dash-title" id="dashTitle">2026년 11월 인적자원 투입 및 KPI 보고서</div>
-            <div style="font-size:12px; color:#495057; margin-top:4px;">현장투입 및 일정관리 시스템 · 내업 동시투입 1/N 분할 M/D 적용 (A3 가로 보고용)</div>
+            <div style="font-size:12px; color:#495057; margin-top:4px;">KCDR 건축팀 DASH BOARD · 내업 동시투입 1/N 분할 M/D 적용 (A3 가로 보고용)</div>
           </div>
           <div class="dash-meta">
             <div id="dashWorkingDaysInfo">당월 기준 영업일: 21일</div>
@@ -1171,6 +1255,11 @@
     let selectedEditProjectColor = DISTINCT_20_COLORS[0];
     let editingResourceId = null;
 
+    // 공지사항 / 공유게시판 편집 상태
+    let currentNoticeIndex = null;
+    let editingNoticeId = null;
+    let editingShareId = null;
+
     // -----------------------------------------------------------------
     // 3. 상태 관리, 포털 설정 및 법정공휴일 데이터
     // -----------------------------------------------------------------
@@ -1198,7 +1287,6 @@
 
     let allocations = [];
 
-    // 상단 포털 허브 URL 및 노션 중계 서버 설정 (Firebase에 팀 전체 공유 저장)
     let portalConfig = {
       workerUrl: "",
       calendarUrl: "https://calendar.google.com/calendar/u/0/r",
@@ -1408,7 +1496,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 5. 상단 3단 업무 포털 허브 (노션 API via Cloudflare Workers)
+    // 5. 상단 3단 업무 포털 허브 (노션 DB 양방향 CRUD)
     // -----------------------------------------------------------------
     function togglePortalHub() {
       hubCollapsed = !hubCollapsed;
@@ -1429,21 +1517,13 @@
             id: 'demo1',
             tag: '안내',
             title: '노션 API 연동 가이드에 따라 Cloudflare Worker URL을 등록해 주세요.',
-            content: '상단 우측 [⚙️ 프로젝트 관리] → 하단의 [Cloudflare Workers 중계 서버 URL] 항목에 발급받은 주소를 입력하고 저장하면, 노션 공지사항 DB가 자동으로 불러와집니다.',
-            date: '안내',
-            url: ''
-          },
-          {
-            id: 'demo2',
-            tag: '필독',
-            title: '공지사항은 최신 3건이 표시되며 클릭 시 상세 팝업이 열립니다.',
-            content: '노션 DB에 공지를 작성하면 팀원 모두가 이 화면에서 3줄 요약으로 즉시 확인하고, 제목을 눌러 본문 전체를 팝업으로 열람할 수 있습니다.',
+            content: '상단 우측 [⚙️ 프로젝트 관리] → 하단의 [Cloudflare Workers 중계 서버 URL] 항목에 주소를 입력하고 저장하면, 공지사항 작성·수정·삭제가 노션 DB에 자동 동기화됩니다.',
             date: '안내',
             url: ''
           }
         ];
         portalShares = [
-          { id: 's1', content: '노션 연동 완료 시 이곳에 남긴 익명 1줄 메모가 노션 DB에 자동 저장됩니다.', createdAt: '예시' }
+          { id: 's1', content: '노션 연동 완료 시 이곳의 메모 작성·수정·삭제가 노션 DB에 자동 반영됩니다.', createdAt: '예시' }
         ];
         renderNoticeList();
         renderShareList();
@@ -1503,17 +1583,18 @@
       return '';
     }
 
+    // --- 공지사항 조회 / 작성 / 수정 / 삭제 ---
     function renderNoticeList() {
       const ul = document.getElementById('noticeListUI');
       if (!portalNotices || portalNotices.length === 0) {
-        ul.innerHTML = '<li style="font-size:12px; color:#adb5bd; padding:12px 4px; text-align:center;">등록된 공지사항이 없습니다.</li>';
+        ul.innerHTML = '<li style="font-size:12px; color:#adb5bd; padding:12px 4px; text-align:center;">등록된 공지사항이 없습니다. 우측 상단 [+ 작성]으로 등록해보세요.</li>';
         return;
       }
 
       const top3 = portalNotices.slice(0, 3);
       ul.innerHTML = top3.map((n, idx) => `
         <li class="notice-item" onclick="openNoticeDetail(${idx})">
-          <span class="notice-tag ${getNoticeTagClass(n.tag)}">${escapeHtml(n.tag || '공지')}</span>
+          <span class="notice-tag ${getNoticeTagClass(n.tag)}">${escapeHtml(n.tag || '안내')}</span>
           <span class="notice-title">${escapeHtml(n.title)}</span>
           <span class="notice-date">${escapeHtml(n.date || '')}</span>
         </li>
@@ -1523,10 +1604,11 @@
     function openNoticeDetail(index) {
       const notice = portalNotices[index];
       if (!notice) return;
+      currentNoticeIndex = index;
 
       document.getElementById('noticeDetailTitle').textContent = notice.title || '공지사항';
       const tagEl = document.getElementById('noticeDetailTag');
-      tagEl.textContent = notice.tag || '공지';
+      tagEl.textContent = notice.tag || '안내';
       tagEl.className = `notice-tag ${getNoticeTagClass(notice.tag)}`;
       document.getElementById('noticeDetailDate').textContent = notice.date ? `등록일: ${notice.date}` : '';
       document.getElementById('noticeDetailBody').textContent = notice.content || '(본문 내용이 없습니다.)';
@@ -1544,6 +1626,129 @@
 
     function closeNoticeDetailModal() {
       document.getElementById('noticeDetailModalBackdrop').style.display = 'none';
+      currentNoticeIndex = null;
+    }
+
+    function openNoticeFormModal(notice = null) {
+      if (notice) {
+        editingNoticeId = notice.id;
+        document.getElementById('noticeFormModalTitle').textContent = '📢 공지사항 수정';
+        document.getElementById('noticeInputTag').value = ['안내', '필독', '일정'].includes(notice.tag) ? notice.tag : '안내';
+        document.getElementById('noticeInputTitle').value = notice.title || '';
+        document.getElementById('noticeInputContent').value = notice.content || '';
+      } else {
+        editingNoticeId = null;
+        document.getElementById('noticeFormModalTitle').textContent = '📢 공지사항 작성';
+        document.getElementById('noticeInputTag').value = '안내';
+        document.getElementById('noticeInputTitle').value = '';
+        document.getElementById('noticeInputContent').value = '';
+      }
+      document.getElementById('noticeFormModalBackdrop').style.display = 'flex';
+      setTimeout(() => document.getElementById('noticeInputTitle').focus(), 50);
+    }
+
+    function closeNoticeFormModal() {
+      document.getElementById('noticeFormModalBackdrop').style.display = 'none';
+      editingNoticeId = null;
+    }
+
+    function editCurrentNotice() {
+      if (currentNoticeIndex === null) return;
+      const notice = portalNotices[currentNoticeIndex];
+      if (!notice) return;
+      closeNoticeDetailModal();
+      openNoticeFormModal(notice);
+    }
+
+    async function saveNotice() {
+      const tag = document.getElementById('noticeInputTag').value;
+      const title = (document.getElementById('noticeInputTitle').value || '').trim();
+      const content = (document.getElementById('noticeInputContent').value || '').trim();
+
+      if (!title) {
+        showToast('공지사항 제목을 입력해 주세요.', 'error');
+        return;
+      }
+
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      if (!baseUrl) {
+        // Worker 미연동 시 로컬 미리보기 동작
+        const mmdd = `${String(new Date().getMonth() + 1).padStart(2, '0')}.${String(new Date().getDate()).padStart(2, '0')}`;
+        if (editingNoticeId) {
+          const target = portalNotices.find(n => n.id === editingNoticeId);
+          if (target) {
+            target.tag = tag;
+            target.title = title;
+            target.content = content;
+          }
+        } else {
+          portalNotices.unshift({ id: 'local_' + Date.now(), tag, title, content, date: mmdd, url: '' });
+        }
+        renderNoticeList();
+        closeNoticeFormModal();
+        showToast('미리보기 반영 완료 (노션 DB 동기화를 위해 Worker URL을 설정하세요).', 'success');
+        return;
+      }
+
+      const saveBtn = document.getElementById('noticeFormSaveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '저장 중...';
+
+      try {
+        const endpoint = editingNoticeId ? `${baseUrl}/notices/${encodeURIComponent(editingNoticeId)}` : `${baseUrl}/notices`;
+        const method = editingNoticeId ? 'PATCH' : 'POST';
+
+        const res = await fetch(endpoint, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tag, title, content })
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || '저장 실패');
+        }
+
+        closeNoticeFormModal();
+        showToast(editingNoticeId ? '공지사항이 노션 DB에 수정 반영되었습니다.' : '새 공지사항이 노션 DB에 등록되었습니다.', 'success');
+        await fetchPortalData(false);
+      } catch (err) {
+        console.error('Save Notice Error:', err);
+        showToast(`공지사항 저장 실패: ${err.message}`, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장 (노션 반영)';
+      }
+    }
+
+    function requestDeleteCurrentNotice() {
+      if (currentNoticeIndex === null) return;
+      const notice = portalNotices[currentNoticeIndex];
+      if (!notice) return;
+
+      showConfirm(`"${notice.title}" 공지사항을 삭제하시겠습니까? (노션 DB에서도 삭제됩니다)`, async () => {
+        const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+        if (!baseUrl) {
+          portalNotices = portalNotices.filter(n => n.id !== notice.id);
+          renderNoticeList();
+          closeNoticeDetailModal();
+          showToast('공지사항이 삭제되었습니다.', 'success');
+          return;
+        }
+
+        try {
+          const res = await fetch(`${baseUrl}/notices/${encodeURIComponent(notice.id)}`, { method: 'DELETE' });
+          const data = await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || '삭제 실패');
+          }
+          closeNoticeDetailModal();
+          showToast('공지사항이 노션 DB에서 삭제되었습니다.', 'success');
+          await fetchPortalData(false);
+        } catch (err) {
+          console.error('Delete Notice Error:', err);
+          showToast(`공지사항 삭제 실패: ${err.message}`, 'error');
+        }
+      });
     }
 
     function openAllNoticesModal() {
@@ -1553,7 +1758,7 @@
       } else {
         ul.innerHTML = portalNotices.map((n, idx) => `
           <li class="notice-item" onclick="closeAllNoticesModal(); openNoticeDetail(${idx});" style="border-bottom:1px solid #f1f3f5; padding:8px 6px;">
-            <span class="notice-tag ${getNoticeTagClass(n.tag)}">${escapeHtml(n.tag || '공지')}</span>
+            <span class="notice-tag ${getNoticeTagClass(n.tag)}">${escapeHtml(n.tag || '안내')}</span>
             <span class="notice-title">${escapeHtml(n.title)}</span>
             <span class="notice-date">${escapeHtml(n.date || '')}</span>
           </li>
@@ -1566,6 +1771,7 @@
       document.getElementById('allNoticesModalBackdrop').style.display = 'none';
     }
 
+    // --- 익명 공유게시판 조회 / 작성 / 수정 / 삭제 ---
     function renderShareList() {
       const ul = document.getElementById('shareListUI');
       if (!portalShares || portalShares.length === 0) {
@@ -1573,10 +1779,14 @@
         return;
       }
 
-      ul.innerHTML = portalShares.map(s => `
+      ul.innerHTML = portalShares.map((s, idx) => `
         <li class="share-item">
           <span class="share-text">• ${escapeHtml(s.content)}</span>
-          <span class="share-time">${escapeHtml(s.createdAt || '')}</span>
+          <div class="share-meta-actions">
+            <span class="share-time">${escapeHtml(s.createdAt || '')}</span>
+            <button class="icon-action-btn" onclick="openShareEditModal(${idx})" title="수정">수정</button>
+            <button class="icon-action-btn del" onclick="requestDeleteShare(${idx})" title="삭제">삭제</button>
+          </div>
         </li>
       `).join('');
     }
@@ -1593,7 +1803,6 @@
 
       const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
       if (!baseUrl) {
-        // 연동 전 미리보기 모드에서는 화면 테스트만 지원
         const nowStr = `${String(new Date().getMonth() + 1).padStart(2, '0')}.${String(new Date().getDate()).padStart(2, '0')} ${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
         portalShares.unshift({ id: 'local_' + Date.now(), content, createdAt: nowStr });
         renderShareList();
@@ -1625,6 +1834,91 @@
         btn.disabled = false;
         btn.textContent = '등록';
       }
+    }
+
+    function openShareEditModal(index) {
+      const item = portalShares[index];
+      if (!item) return;
+      editingShareId = item.id;
+      document.getElementById('shareEditInput').value = item.content || '';
+      document.getElementById('shareEditModalBackdrop').style.display = 'flex';
+      setTimeout(() => document.getElementById('shareEditInput').focus(), 50);
+    }
+
+    function closeShareEditModal() {
+      document.getElementById('shareEditModalBackdrop').style.display = 'none';
+      editingShareId = null;
+    }
+
+    async function saveEditedShare() {
+      if (!editingShareId) return;
+      const content = (document.getElementById('shareEditInput').value || '').trim();
+      if (!content) {
+        showToast('수정할 내용을 입력해 주세요.', 'error');
+        return;
+      }
+
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      if (!baseUrl) {
+        const item = portalShares.find(s => s.id === editingShareId);
+        if (item) item.content = content;
+        renderShareList();
+        closeShareEditModal();
+        showToast('메모가 수정되었습니다.', 'success');
+        return;
+      }
+
+      const btn = document.getElementById('shareEditSaveBtn');
+      btn.disabled = true;
+      btn.textContent = '수정 중...';
+      try {
+        const res = await fetch(`${baseUrl}/shares/${encodeURIComponent(editingShareId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || '수정 실패');
+        }
+        closeShareEditModal();
+        showToast('메모가 노션 DB에 수정 반영되었습니다.', 'success');
+        await fetchPortalData(false);
+      } catch (err) {
+        console.error('Share Edit Error:', err);
+        showToast(`메모 수정 실패: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '수정 완료';
+      }
+    }
+
+    function requestDeleteShare(index) {
+      const item = portalShares[index];
+      if (!item) return;
+
+      showConfirm(`"${item.content}" 메모를 삭제하시겠습니까?`, async () => {
+        const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+        if (!baseUrl) {
+          portalShares = portalShares.filter(s => s.id !== item.id);
+          renderShareList();
+          showToast('메모가 삭제되었습니다.', 'success');
+          return;
+        }
+
+        try {
+          const res = await fetch(`${baseUrl}/shares/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+          const data = await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || '삭제 실패');
+          }
+          showToast('메모가 노션 DB에서 삭제되었습니다.', 'success');
+          await fetchPortalData(false);
+        } catch (err) {
+          console.error('Share Delete Error:', err);
+          showToast(`메모 삭제 실패: ${err.message}`, 'error');
+        }
+      });
     }
 
     function openQuickLink(key, label) {
@@ -2122,7 +2416,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), '개인별_KPI');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3Data), '당월_상세일정');
 
-      const fileName = `현장투입_KPI보고서_${viewYear}_${String(viewMonth).padStart(2, '0')}.xlsx`;
+      const fileName = `KCDR_건축팀_KPI보고서_${viewYear}_${String(viewMonth).padStart(2, '0')}.xlsx`;
       XLSX.writeFile(wb, fileName);
       showToast('엑셀 보고서가 다운로드되었습니다.', 'success');
     }
@@ -2139,7 +2433,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `현장투입_데이터백업_${viewYear}_${String(viewMonth).padStart(2, '0')}.json`;
+      a.download = `KCDR_건축팀_데이터백업_${viewYear}_${String(viewMonth).padStart(2, '0')}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
