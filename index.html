@@ -32,7 +32,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif; }
-    body { padding: 20px; background-color: var(--bg-color); color: #212529; }
+    body { padding: 18px 20px; background-color: var(--bg-color); color: #212529; }
 
     /* 토스트 알림 */
     .toast-container {
@@ -66,11 +66,11 @@
       background: #e7f5ff;
       border: 1px solid #a5d8ff;
       color: #1971c2;
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -82,47 +82,266 @@
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: start;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       gap: 12px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .app-header { grid-template-columns: 1fr; text-align: center; }
       .action-buttons { justify-content: center !important; }
     }
-    .main-title-box h1 { font-size: 22px; font-weight: 800; color: #1864ab; }
+    .main-title-box h1 { font-size: 21px; font-weight: 800; color: #1864ab; }
     
     .center-controls {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .month-picker { display: flex; align-items: center; gap: 12px; }
-    .month-picker h2 { font-size: 20px; font-weight: 800; min-width: 130px; text-align: center; }
+    .month-picker h2 { font-size: 19px; font-weight: 800; min-width: 126px; text-align: center; }
     
     .action-buttons { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     
     .btn {
-      padding: 8px 14px;
+      padding: 7px 13px;
       border: 1px solid #ced4da;
       background-color: white;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       transition: all 0.15s;
     }
     .btn:hover:not(:disabled) { background-color: #e9ecef; }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .btn-primary { background-color: var(--primary-color); color: white; border: none; }
     .btn-primary:hover:not(:disabled) { background-color: #1864ab; }
-    .btn-dashboard { background-color: #2b8a3e; color: white; border: none; padding: 8px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .btn-dashboard { background-color: #2b8a3e; color: white; border: none; padding: 7px 18px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     .btn-dashboard:hover { background-color: #237032; }
     .btn-excel { background-color: #1d6f42; color: white; border: none; }
     .btn-excel:hover { background-color: #155331; }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-xs { padding: 2px 7px; font-size: 11px; border-radius: 4px; }
     .btn-danger { background-color: var(--danger-color); color: white; border: none; }
     .btn-danger:hover:not(:disabled) { background-color: #e03131; }
+
+    /* =========================================================
+       상단 3단 업무 포털 허브 (공지사항 / 익명 공유게시판 / 퀵링크)
+       ========================================================= */
+    .portal-hub-wrap {
+      margin-bottom: 18px;
+    }
+    .portal-hub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .portal-hub-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .notion-status-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #e9ecef;
+      color: #495057;
+    }
+    .notion-status-pill.connected {
+      background: #d3f9d8;
+      color: #2b8a3e;
+    }
+    .portal-hub-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.9fr;
+      gap: 12px;
+    }
+    @media (max-width: 1024px) {
+      .portal-hub-grid { grid-template-columns: 1fr; }
+    }
+    .portal-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      min-height: 158px;
+    }
+    .portal-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f3f5;
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+    }
+    .portal-card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #212529;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .portal-card-actions {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    /* 1. 공지사항 리스트 (3줄 고정 시인성) */
+    .notice-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .notice-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 12.5px;
+    }
+    .notice-item:hover { background: #f1f3f5; }
+    .notice-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      background: #e7f5ff;
+      color: #1971c2;
+    }
+    .notice-tag.urgent { background: #ffe3e3; color: #c92a2a; }
+    .notice-tag.event { background: #fff3bf; color: #d9480f; }
+    .notice-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: #212529;
+    }
+    .notice-date {
+      font-size: 11px;
+      color: #868e96;
+      flex-shrink: 0;
+    }
+
+    /* 2. 익명 1줄 공유게시판 */
+    .share-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      max-height: 82px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+      padding-right: 3px;
+    }
+    .share-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      padding: 3px 4px;
+      border-bottom: 1px dashed #f1f3f5;
+    }
+    .share-item:last-child { border-bottom: none; }
+    .share-text {
+      color: #343a40;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+    .share-time {
+      font-size: 10.5px;
+      color: #adb5bd;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .share-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .share-input-row input {
+      flex: 1;
+      padding: 6px 9px;
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .share-input-row input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    /* 3. 업무 퀵링크 허브 (3종) */
+    .quicklink-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .quicklink-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      background: #f8f9fa;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quicklink-btn:hover {
+      background: #e7f5ff;
+      border-color: #a5d8ff;
+      transform: translateX(2px);
+    }
+    .quicklink-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .quicklink-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1864ab;
+    }
+    .quicklink-desc {
+      font-size: 10.5px;
+      color: #6c757d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quicklink-arrow {
+      font-size: 13px;
+      color: #868e96;
+      font-weight: 700;
+      margin-left: 8px;
+    }
 
     /* 섹션 레이아웃 */
     .section-container {
@@ -130,13 +349,13 @@
       border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
     .section-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -234,7 +453,7 @@
       background: white;
       padding: 24px;
       border-radius: 8px;
-      width: 500px;
+      width: 540px;
       max-width: 94%;
       max-height: 90vh;
       overflow-y: auto;
@@ -245,16 +464,14 @@
       max-width: 96%;
       padding: 24px 28px;
     }
-    .modal-sm {
-      width: 380px;
-    }
+    .modal-sm { width: 380px; }
     .modal h3 { margin-bottom: 16px; font-size: 18px; border-bottom: 2px solid #f1f3f5; padding-bottom: 8px; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #495057; }
-    .form-group select, .form-group input[type="text"], .form-group input[type="date"], .form-group input[type="number"] {
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057; }
+    .form-group select, .form-group input[type="text"], .form-group input[type="url"], .form-group input[type="date"], .form-group input[type="number"] {
       width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 
     /* 20색 팔레트 */
     .color-palette-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 6px; }
@@ -265,15 +482,37 @@
     .palette-circle:hover { transform: scale(1.15); }
     .palette-circle.active { border: 3px solid #111; box-shadow: 0 0 0 2px #fff inset; }
 
-    .manage-section { margin-bottom: 24px; }
-    .manage-section h4 { font-size: 14px; color: #495057; margin-bottom: 8px; }
+    .manage-section { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid #f1f3f5; }
+    .manage-section:last-of-type { border-bottom: none; margin-bottom: 8px; }
+    .manage-section h4 { font-size: 14px; color: #1864ab; margin-bottom: 10px; }
     .add-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .item-list { list-style: none; border: 1px solid #e9ecef; border-radius: 4px; max-height: 210px; overflow-y: auto; }
-    .item-list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid #e9ecef; font-size: 13px; }
+    .item-list { list-style: none; border: 1px solid #e9ecef; border-radius: 4px; max-height: 190px; overflow-y: auto; }
+    .item-list li { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-bottom: 1px solid #e9ecef; font-size: 13px; }
     .item-list li:last-child { border-bottom: none; }
     .item-info { display: flex; align-items: center; gap: 8px; }
     .item-actions { display: flex; gap: 4px; align-items: center; }
     .color-badge { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.15); }
+
+    /* 공지사항 팝업 내용 */
+    .notice-popup-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #868e96;
+    }
+    .notice-popup-body {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #212529;
+      white-space: pre-wrap;
+      min-height: 90px;
+    }
 
     /* =========================================================
        A3 보고용 인적자원관리 & KPI 대시보드 스타일
@@ -345,7 +584,6 @@
     table.dash-table th { background: #f1f3f5; font-weight: 700; color: #343a40; }
     table.dash-table td.text-left { text-align: left; }
 
-    /* 소진율 & KPI 등급 배지 */
     .badge-grade { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 800; font-size: 11px; }
     .grade-S { background: #1971c2; color: #fff; }
     .grade-A { background: #d3f9d8; color: #2b8a3e; }
@@ -476,7 +714,82 @@
       <div class="action-buttons">
         <button class="btn" onclick="scrollToThisWeekMonday()">📅 금주 월요일로 이동</button>
         <button class="btn" onclick="copyShareLink()">🔗 팀 공유 링크 복사</button>
-        <button class="btn" onclick="openSettingsModal()">⚙️ 자원/프로젝트 관리</button>
+        <button class="btn" onclick="openSettingsModal()">⚙️ 프로젝트 관리</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         상단 3단 업무 포털 허브 (접기/펼치기 가능)
+         ========================================================= -->
+    <div class="portal-hub-wrap no-print">
+      <div class="portal-hub-bar">
+        <div class="portal-hub-label">
+          <span>📌 팀 업무 포털 허브</span>
+          <span class="notion-status-pill" id="notionStatusPill">노션 연동 대기 (⚙️ 프로젝트 관리에서 URL 설정)</span>
+        </div>
+        <button class="btn btn-xs" id="toggleHubBtn" onclick="togglePortalHub()">▲ 허브 접기</button>
+      </div>
+
+      <div class="portal-hub-grid" id="portalHubGrid">
+        <!-- 카드 1: 공지사항 (노션 DB 연동 · 3줄 고정 노출 · 클릭 시 팝업) -->
+        <div class="portal-card">
+          <div class="portal-card-header">
+            <div class="portal-card-title">📢 공지사항</div>
+            <div class="portal-card-actions">
+              <button class="btn btn-xs" onclick="fetchPortalData(true)" title="새로고침">↻</button>
+              <button class="btn btn-xs" onclick="openAllNoticesModal()">전체보기</button>
+            </div>
+          </div>
+          <ul class="notice-list" id="noticeListUI"></ul>
+        </div>
+
+        <!-- 카드 2: 익명 공유게시판 (노션 DB 연동 · 1줄 메모) -->
+        <div class="portal-card">
+          <div class="portal-card-header">
+            <div class="portal-card-title">💬 익명 공유게시판 <span style="font-size:11px; font-weight:500; color:#868e96;">(업무·행사·물품 자유메모)</span></div>
+            <div class="portal-card-actions">
+              <button class="btn btn-xs" onclick="fetchPortalData(true)" title="새로고침">↻</button>
+            </div>
+          </div>
+          <ul class="share-list" id="shareListUI"></ul>
+          <div class="share-input-row">
+            <input type="text" id="shareMemoInput" placeholder="익명 1줄 메모 남기기 (Enter로 즉시 등록)" onkeydown="if(event.key==='Enter') submitAnonymousShare()">
+            <button class="btn btn-primary btn-sm" id="shareSubmitBtn" onclick="submitAnonymousShare()">등록</button>
+          </div>
+        </div>
+
+        <!-- 카드 3: 업무 퀵링크 허브 (구글 캘린더 / 업무 매뉴얼 / 업무 위키트리) -->
+        <div class="portal-card">
+          <div class="portal-card-header">
+            <div class="portal-card-title">🔗 업무 퀵링크 허브</div>
+            <div class="portal-card-actions">
+              <button class="btn btn-xs" onclick="openSettingsModal(true)" title="URL 설정">URL 설정</button>
+            </div>
+          </div>
+          <div class="quicklink-list">
+            <div class="quicklink-btn" onclick="openQuickLink('calendarUrl', '구글 캘린더')">
+              <div class="quicklink-info">
+                <span class="quicklink-name">📅 구글 캘린더</span>
+                <span class="quicklink-desc">개인 구글 계정으로 로그인하여 팀 공유 일정 확인</span>
+              </div>
+              <span class="quicklink-arrow">↗</span>
+            </div>
+            <div class="quicklink-btn" onclick="openQuickLink('manualUrl', '업무 매뉴얼')">
+              <div class="quicklink-info">
+                <span class="quicklink-name">📘 업무 매뉴얼 (위키)</span>
+                <span class="quicklink-desc">현장조사·안전진단 표준 매뉴얼 및 노션 위키 DB</span>
+              </div>
+              <span class="quicklink-arrow">↗</span>
+            </div>
+            <div class="quicklink-btn" onclick="openQuickLink('wikitreeUrl', '업무 위키트리')">
+              <div class="quicklink-info">
+                <span class="quicklink-name">🌳 업무 위키트리</span>
+                <span class="quicklink-desc">업무처리 프로세스 · 행정 서식 · 자료 공유 게시판</span>
+              </div>
+              <span class="quicklink-arrow">↗</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -511,6 +824,33 @@
           </thead>
           <tbody id="indoorBody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- 공지사항 상세 팝업 모달 -->
+    <div class="modal-backdrop no-print" id="noticeDetailModalBackdrop">
+      <div class="modal">
+        <h3 id="noticeDetailTitle">공지사항</h3>
+        <div class="notice-popup-meta">
+          <span class="notice-tag" id="noticeDetailTag">안내</span>
+          <span id="noticeDetailDate"></span>
+        </div>
+        <div class="notice-popup-body" id="noticeDetailBody"></div>
+        <div class="modal-actions">
+          <a id="noticeDetailLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none; display:none;">노션에서 원문 보기 ↗</a>
+          <button class="btn" onclick="closeNoticeDetailModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 공지사항 전체보기 모달 -->
+    <div class="modal-backdrop no-print" id="allNoticesModalBackdrop">
+      <div class="modal">
+        <h3>📢 공지사항 전체 목록</h3>
+        <ul class="notice-list" id="allNoticesListUI" style="max-height: 420px; overflow-y: auto;"></ul>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeAllNoticesModal()">닫기</button>
+        </div>
       </div>
     </div>
 
@@ -557,10 +897,10 @@
       </div>
     </div>
 
-    <!-- 자원/프로젝트 관리 모달 -->
+    <!-- 프로젝트 관리 모달 (명칭 단순화 + 포털 URL/노션 중계 설정 통합) -->
     <div class="modal-backdrop no-print" id="settingsModalBackdrop">
       <div class="modal">
-        <h3>자원 및 프로젝트 관리</h3>
+        <h3>⚙️ 프로젝트 관리</h3>
         
         <!-- 인원 관리 -->
         <div class="manage-section">
@@ -587,6 +927,30 @@
             <div class="color-palette-grid" id="newProjectPalette"></div>
           </div>
           <ul class="item-list" id="projectListUI"></ul>
+        </div>
+
+        <!-- 포털 허브 URL 및 노션 API 중계 서버 설정 -->
+        <div class="manage-section" id="portalSettingsSection">
+          <h4>🔗 상단 포털 링크 및 노션 API(Cloudflare) 연동 설정</h4>
+          <div class="form-group">
+            <label>Cloudflare Workers 중계 서버 URL (공지사항·익명공유 노션 DB 연동)</label>
+            <input type="url" id="cfgWorkerUrl" placeholder="예: https://kdcr-notion-proxy.내계정.workers.dev">
+          </div>
+          <div class="form-group">
+            <label>📅 구글 캘린더 링크 URL</label>
+            <input type="url" id="cfgCalendarUrl" placeholder="예: https://calendar.google.com/calendar/u/0/r">
+          </div>
+          <div class="form-group">
+            <label>📘 업무 매뉴얼 (노션 위키 DB) 링크 URL</label>
+            <input type="url" id="cfgManualUrl" placeholder="예: https://www.notion.so/...">
+          </div>
+          <div class="form-group">
+            <label>🌳 업무 위키트리 링크 URL</label>
+            <input type="url" id="cfgWikitreeUrl" placeholder="예: https://www.notion.so/...">
+          </div>
+          <div style="text-align:right;">
+            <button class="btn btn-primary btn-sm" onclick="savePortalSettings()">링크 및 연동 URL 저장</button>
+          </div>
         </div>
 
         <div class="modal-actions">
@@ -659,10 +1023,8 @@
           </div>
         </div>
 
-        <!-- 4대 핵심 요약 KPI 카드 -->
         <div class="kpi-summary-grid" id="dashSummaryCards"></div>
 
-        <!-- 2단 분석 테이블 -->
         <div class="dash-grid-2col">
           <div class="dash-panel">
             <h4>1. 프로젝트별 월간 투입공수 및 계획 대비 소진율 (1/N 분할 반영)</h4>
@@ -748,26 +1110,10 @@
     // 2. 보색 및 무지개 기반 20가지 고대비 색상 팔레트 & 공용 유틸리티
     // -----------------------------------------------------------------
     const DISTINCT_20_COLORS = [
-      "#E6194B", // 1. 선명한 빨강
-      "#3CB44B", // 2. 선명한 초록
-      "#FFE119", // 3. 밝은 노랑
-      "#4363D8", // 4. 선명한 파랑
-      "#F58231", // 5. 주황
-      "#911EB4", // 6. 진한 보라
-      "#42D4F4", // 7. 시안(하늘)
-      "#F032E6", // 8. 마젠타
-      "#BFEF45", // 9. 라임
-      "#FABED4", // 10. 핑크
-      "#469990", // 11. 틸(청록)
-      "#DCBEFF", // 12. 라벤더
-      "#9A6324", // 13. 갈색
-      "#800000", // 14. 적갈색(마룬)
-      "#AAFFC3", // 15. 민트
-      "#808000", // 16. 올리브
-      "#FFD8B1", // 17. 살구
-      "#000075", // 18. 네이비
-      "#A9A9A9", // 19. 회색
-      "#333333"  // 20. 차콜(진회색)
+      "#E6194B", "#3CB44B", "#FFE119", "#4363D8", "#F58231",
+      "#911EB4", "#42D4F4", "#F032E6", "#BFEF45", "#FABED4",
+      "#469990", "#DCBEFF", "#9A6324", "#800000", "#AAFFC3",
+      "#808000", "#FFD8B1", "#000075", "#A9A9A9", "#333333"
     ];
 
     function getContrastTextColor(hexColor) {
@@ -785,6 +1131,14 @@
       return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/0$/, '');
     }
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function showToast(message, type = '') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -792,9 +1146,7 @@
       toast.className = `toast ${type}`;
       toast.textContent = message;
       container.appendChild(toast);
-      setTimeout(() => {
-        toast.remove();
-      }, 3000);
+      setTimeout(() => toast.remove(), 3000);
     }
 
     let confirmCallback = null;
@@ -820,7 +1172,7 @@
     let editingResourceId = null;
 
     // -----------------------------------------------------------------
-    // 3. 상태 관리 및 법정공휴일 데이터
+    // 3. 상태 관리, 포털 설정 및 법정공휴일 데이터
     // -----------------------------------------------------------------
     const todayObj = new Date();
     const todayYear = todayObj.getFullYear();
@@ -845,6 +1197,20 @@
     ];
 
     let allocations = [];
+
+    // 상단 포털 허브 URL 및 노션 중계 서버 설정 (Firebase에 팀 전체 공유 저장)
+    let portalConfig = {
+      workerUrl: "",
+      calendarUrl: "https://calendar.google.com/calendar/u/0/r",
+      manualUrl: "",
+      wikitreeUrl: ""
+    };
+
+    let portalNotices = [];
+    let portalShares = [];
+    let lastFetchedWorkerUrl = null;
+    let hubCollapsed = false;
+
     const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
 
     const officialHolidays = {
@@ -898,7 +1264,6 @@
 
       if (entered === ACCESS_KEY) {
         errorEl.textContent = '';
-        // http/https 배포 환경에서만 안전하게 URL 쿼리 반영 (blob/file 미리보기 SecurityError 방지)
         try {
           if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
             const url = new URL(window.location.href);
@@ -956,6 +1321,7 @@
     function startApp() {
       buildPaletteUI('newProjectPalette', (color) => { selectedNewProjectColor = color; }, selectedNewProjectColor);
       render();
+      renderPortalPreview();
       scrollToThisWeekMonday();
 
       try {
@@ -997,6 +1363,9 @@
           resources = data.resources || [];
           projects = data.projects || [];
           allocations = data.allocations || [];
+          if (data.portalConfig) {
+            portalConfig = { ...portalConfig, ...data.portalConfig };
+          }
           ensureProjectDefaults();
         } else {
           ensureProjectDefaults();
@@ -1005,6 +1374,12 @@
         document.getElementById('statusDot').style.background = '#40c057';
         document.getElementById('statusText').textContent = '🟢 실시간 클라우드 연결됨 (동시 편집 활성화)';
         render();
+
+        if (portalConfig.workerUrl !== lastFetchedWorkerUrl) {
+          lastFetchedWorkerUrl = portalConfig.workerUrl;
+          fetchPortalData(false);
+        }
+
         if (!initialScrolled) {
           scrollToThisWeekMonday();
           initialScrolled = true;
@@ -1020,7 +1395,8 @@
         db.ref('siteScheduleData').set({
           resources: resources,
           projects: projects,
-          allocations: allocations
+          allocations: allocations,
+          portalConfig: portalConfig
         });
       }
     }
@@ -1032,15 +1408,252 @@
     }
 
     // -----------------------------------------------------------------
-    // 5. 오늘 날짜가 포함된 주의 월요일을 좌측으로 자동 스크롤
+    // 5. 상단 3단 업무 포털 허브 (노션 API via Cloudflare Workers)
+    // -----------------------------------------------------------------
+    function togglePortalHub() {
+      hubCollapsed = !hubCollapsed;
+      const grid = document.getElementById('portalHubGrid');
+      const btn = document.getElementById('toggleHubBtn');
+      grid.style.display = hubCollapsed ? 'none' : 'grid';
+      btn.textContent = hubCollapsed ? '▼ 허브 펼치기' : '▲ 허브 접기';
+    }
+
+    function renderPortalPreview() {
+      if (!portalConfig.workerUrl) {
+        const pill = document.getElementById('notionStatusPill');
+        pill.className = 'notion-status-pill';
+        pill.textContent = '노션 연동 대기 (⚙️ 프로젝트 관리에서 Worker URL 설정)';
+
+        portalNotices = [
+          {
+            id: 'demo1',
+            tag: '안내',
+            title: '노션 API 연동 가이드에 따라 Cloudflare Worker URL을 등록해 주세요.',
+            content: '상단 우측 [⚙️ 프로젝트 관리] → 하단의 [Cloudflare Workers 중계 서버 URL] 항목에 발급받은 주소를 입력하고 저장하면, 노션 공지사항 DB가 자동으로 불러와집니다.',
+            date: '안내',
+            url: ''
+          },
+          {
+            id: 'demo2',
+            tag: '필독',
+            title: '공지사항은 최신 3건이 표시되며 클릭 시 상세 팝업이 열립니다.',
+            content: '노션 DB에 공지를 작성하면 팀원 모두가 이 화면에서 3줄 요약으로 즉시 확인하고, 제목을 눌러 본문 전체를 팝업으로 열람할 수 있습니다.',
+            date: '안내',
+            url: ''
+          }
+        ];
+        portalShares = [
+          { id: 's1', content: '노션 연동 완료 시 이곳에 남긴 익명 1줄 메모가 노션 DB에 자동 저장됩니다.', createdAt: '예시' }
+        ];
+        renderNoticeList();
+        renderShareList();
+      }
+    }
+
+    async function fetchPortalData(showFeedback = false) {
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      const pill = document.getElementById('notionStatusPill');
+
+      if (!baseUrl) {
+        renderPortalPreview();
+        if (showFeedback) showToast('먼저 [⚙️ 프로젝트 관리]에서 Cloudflare Worker URL을 입력해 주세요.', 'error');
+        return;
+      }
+
+      pill.className = 'notion-status-pill';
+      pill.textContent = '노션 DB 동기화 중...';
+
+      try {
+        const [noticeRes, shareRes] = await Promise.all([
+          fetch(`${baseUrl}/notices`),
+          fetch(`${baseUrl}/shares`)
+        ]);
+
+        if (!noticeRes.ok || !shareRes.ok) {
+          throw new Error('중계 서버 응답 오류');
+        }
+
+        const noticeData = await noticeRes.json();
+        const shareData = await shareRes.json();
+
+        portalNotices = Array.isArray(noticeData.items) ? noticeData.items : [];
+        portalShares = Array.isArray(shareData.items) ? shareData.items : [];
+
+        renderNoticeList();
+        renderShareList();
+
+        pill.className = 'notion-status-pill connected';
+        pill.textContent = '🟢 노션 DB 실시간 연동됨';
+        if (showFeedback) showToast('노션 공지사항 및 공유게시판을 새로고침했습니다.', 'success');
+      } catch (err) {
+        console.error('Notion Proxy Fetch Error:', err);
+        pill.className = 'notion-status-pill';
+        pill.textContent = '⚠️ 노션 연동 오류 (Worker URL·설정 확인)';
+        if (showFeedback) showToast('노션 DB를 불러오지 못했습니다. Worker URL과 환경변수를 확인해 주세요.', 'error');
+      }
+    }
+
+    function getNoticeTagClass(tag) {
+      if (!tag) return '';
+      if (tag.includes('필독') || tag.includes('긴급') || tag.includes('중요')) return 'urgent';
+      if (tag.includes('일정') || tag.includes('행사')) return 'event';
+      return '';
+    }
+
+    function renderNoticeList() {
+      const ul = document.getElementById('noticeListUI');
+      if (!portalNotices || portalNotices.length === 0) {
+        ul.innerHTML = '<li style="font-size:12px; color:#adb5bd; padding:12px 4px; text-align:center;">등록된 공지사항이 없습니다.</li>';
+        return;
+      }
+
+      const top3 = portalNotices.slice(0, 3);
+      ul.innerHTML = top3.map((n, idx) => `
+        <li class="notice-item" onclick="openNoticeDetail(${idx})">
+          <span class="notice-tag ${getNoticeTagClass(n.tag)}">${escapeHtml(n.tag || '공지')}</span>
+          <span class="notice-title">${escapeHtml(n.title)}</span>
+          <span class="notice-date">${escapeHtml(n.date || '')}</span>
+        </li>
+      `).join('');
+    }
+
+    function openNoticeDetail(index) {
+      const notice = portalNotices[index];
+      if (!notice) return;
+
+      document.getElementById('noticeDetailTitle').textContent = notice.title || '공지사항';
+      const tagEl = document.getElementById('noticeDetailTag');
+      tagEl.textContent = notice.tag || '공지';
+      tagEl.className = `notice-tag ${getNoticeTagClass(notice.tag)}`;
+      document.getElementById('noticeDetailDate').textContent = notice.date ? `등록일: ${notice.date}` : '';
+      document.getElementById('noticeDetailBody').textContent = notice.content || '(본문 내용이 없습니다.)';
+
+      const linkEl = document.getElementById('noticeDetailLink');
+      if (notice.url) {
+        linkEl.href = notice.url;
+        linkEl.style.display = 'inline-block';
+      } else {
+        linkEl.style.display = 'none';
+      }
+
+      document.getElementById('noticeDetailModalBackdrop').style.display = 'flex';
+    }
+
+    function closeNoticeDetailModal() {
+      document.getElementById('noticeDetailModalBackdrop').style.display = 'none';
+    }
+
+    function openAllNoticesModal() {
+      const ul = document.getElementById('allNoticesListUI');
+      if (!portalNotices || portalNotices.length === 0) {
+        ul.innerHTML = '<li style="font-size:12.5px; color:#adb5bd; padding:20px; text-align:center;">등록된 공지사항이 없습니다.</li>';
+      } else {
+        ul.innerHTML = portalNotices.map((n, idx) => `
+          <li class="notice-item" onclick="closeAllNoticesModal(); openNoticeDetail(${idx});" style="border-bottom:1px solid #f1f3f5; padding:8px 6px;">
+            <span class="notice-tag ${getNoticeTagClass(n.tag)}">${escapeHtml(n.tag || '공지')}</span>
+            <span class="notice-title">${escapeHtml(n.title)}</span>
+            <span class="notice-date">${escapeHtml(n.date || '')}</span>
+          </li>
+        `).join('');
+      }
+      document.getElementById('allNoticesModalBackdrop').style.display = 'flex';
+    }
+
+    function closeAllNoticesModal() {
+      document.getElementById('allNoticesModalBackdrop').style.display = 'none';
+    }
+
+    function renderShareList() {
+      const ul = document.getElementById('shareListUI');
+      if (!portalShares || portalShares.length === 0) {
+        ul.innerHTML = '<li style="font-size:12px; color:#adb5bd; padding:12px 4px; text-align:center;">자유롭게 1줄 메모를 남겨보세요.</li>';
+        return;
+      }
+
+      ul.innerHTML = portalShares.map(s => `
+        <li class="share-item">
+          <span class="share-text">• ${escapeHtml(s.content)}</span>
+          <span class="share-time">${escapeHtml(s.createdAt || '')}</span>
+        </li>
+      `).join('');
+    }
+
+    async function submitAnonymousShare() {
+      const input = document.getElementById('shareMemoInput');
+      const btn = document.getElementById('shareSubmitBtn');
+      const content = (input.value || '').trim();
+
+      if (!content) {
+        showToast('남기실 내용을 입력해 주세요.', 'error');
+        return;
+      }
+
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      if (!baseUrl) {
+        // 연동 전 미리보기 모드에서는 화면 테스트만 지원
+        const nowStr = `${String(new Date().getMonth() + 1).padStart(2, '0')}.${String(new Date().getDate()).padStart(2, '0')} ${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+        portalShares.unshift({ id: 'local_' + Date.now(), content, createdAt: nowStr });
+        renderShareList();
+        input.value = '';
+        showToast('미리보기 등록 완료 (노션 DB 저장을 위해 Worker URL을 설정해 주세요).', 'success');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '전송...';
+      try {
+        const res = await fetch(`${baseUrl}/shares`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        if (!res.ok) throw new Error('등록 실패');
+
+        input.value = '';
+        showToast('익명 메모가 노션 공유게시판에 등록되었습니다.', 'success');
+        await fetchPortalData(false);
+      } catch (err) {
+        console.error('Share Post Error:', err);
+        showToast('메모 등록에 실패했습니다. Worker 설정을 확인해 주세요.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '등록';
+      }
+    }
+
+    function openQuickLink(key, label) {
+      const url = (portalConfig[key] || '').trim();
+      if (!url) {
+        showToast(`[⚙️ 프로젝트 관리]에서 '${label}' 링크 URL을 먼저 입력해 주세요.`, 'error');
+        openSettingsModal(true);
+        return;
+      }
+      const targetUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function savePortalSettings() {
+      portalConfig.workerUrl = (document.getElementById('cfgWorkerUrl').value || '').trim();
+      portalConfig.calendarUrl = (document.getElementById('cfgCalendarUrl').value || '').trim();
+      portalConfig.manualUrl = (document.getElementById('cfgManualUrl').value || '').trim();
+      portalConfig.wikitreeUrl = (document.getElementById('cfgWikitreeUrl').value || '').trim();
+
+      saveToFirebase();
+      lastFetchedWorkerUrl = portalConfig.workerUrl;
+      fetchPortalData(false);
+      showToast('포털 링크 및 노션 연동 URL이 저장되었습니다.', 'success');
+    }
+
+    // -----------------------------------------------------------------
+    // 6. 오늘 날짜가 포함된 주의 월요일을 좌측으로 자동 스크롤
     // -----------------------------------------------------------------
     function scrollToThisWeekMonday() {
       if (viewYear !== todayYear || viewMonth !== todayMonth) return;
-      const dayOfWeek = todayObj.getDay(); // 0(일)~6(토)
+      const dayOfWeek = todayObj.getDay();
       const diffToMonday = (dayOfWeek === 0) ? -6 : (1 - dayOfWeek);
       const mondayDay = Math.max(1, todayDay + diffToMonday);
 
-      const cellWidth = 46; // th.day-header width
+      const cellWidth = 46;
       const scrollTarget = (mondayDay - 1) * cellWidth;
 
       const outWrap = document.getElementById('outdoorScrollWrapper');
@@ -1050,7 +1663,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 6. UI 렌더링 (외업 1행 / 내업 3슬롯)
+    // 7. UI 렌더링 (외업 1행 / 내업 3슬롯)
     // -----------------------------------------------------------------
     function render() {
       document.getElementById('currentMonthTitle').textContent = `${viewYear}년 ${viewMonth}월`;
@@ -1105,7 +1718,6 @@
       }
     }
 
-    // 외업 테이블 렌더링 (숨김 인원 제외)
     function renderOutdoorBody(totalDays, holidays) {
       const tbody = document.getElementById('outdoorBody');
       tbody.innerHTML = '';
@@ -1149,7 +1761,6 @@
       });
     }
 
-    // 내업 테이블 렌더링 (일자별 3칸 슬롯)
     function renderIndoorBody(totalDays, holidays) {
       const tbody = document.getElementById('indoorBody');
       tbody.innerHTML = '';
@@ -1235,7 +1846,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 7. A3 보고용 인적자원관리 & KPI 대시보드 (1/N 공수 분할 계산)
+    // 8. A3 보고용 인적자원관리 & KPI 대시보드 (1/N 공수 분할 계산)
     // -----------------------------------------------------------------
     function openDashboardModal() {
       renderDashboard();
@@ -1284,7 +1895,6 @@
         projSet: new Set()
       }));
 
-      // 일자별·인원별 순회하여 내업 동시투입 시 1/N 분할 M/D 정확 산출
       for (let day = 1; day <= totalDays; day++) {
         const dateStr = formatDate(viewYear, viewMonth, day);
 
@@ -1299,7 +1909,6 @@
           const outdoorAllocs = dayAllocs.filter(a => (a.type || 'OUTDOOR') === 'OUTDOOR');
           const indoorAllocs = dayAllocs.filter(a => a.type === 'INDOOR');
 
-          // 외업 (1일 1.0 M/D)
           if (outdoorAllocs.length > 0) {
             const share = 1 / outdoorAllocs.length;
             outdoorAllocs.forEach(a => {
@@ -1317,7 +1926,6 @@
               }
             });
           } else if (indoorAllocs.length > 0) {
-            // 내업 1/N 분할 (1건=1.0, 2건=0.5, 3건=0.333...)
             const share = 1 / indoorAllocs.length;
             indoorAllocs.forEach(a => {
               grandIndoor += share;
@@ -1353,7 +1961,6 @@
       const avgUtil = Math.round((grandTotal / (activeResCount * workingDays)) * 100);
       const outRatio = grandTotal > 0 ? Math.round((grandOutdoor / grandTotal) * 100) : 0;
 
-      // 1) 상단 KPI 요약 카드
       document.getElementById('dashSummaryCards').innerHTML = `
         <div class="kpi-card">
           <div class="kpi-card-label">당월 총 투입공수 (Total M/D)</div>
@@ -1377,20 +1984,15 @@
         </div>
       `;
 
-      // 2) 프로젝트별 현황표 (계획 대비 소진율 포함)
       const projBody = document.getElementById('dashProjectBody');
       projBody.innerHTML = projStats.map(p => {
         const pTotal = p.outdoor + p.indoor;
         let burnHtml = '<span style="color:#adb5bd;">미설정</span>';
         if (p.budgetMD > 0) {
           const burnRate = Math.round((pTotal / p.budgetMD) * 100);
-          if (burnRate > 100) {
-            burnHtml = `<span class="burn-over">${burnRate}% 초과</span>`;
-          } else if (burnRate >= 80) {
-            burnHtml = `<span class="burn-warn">${burnRate}% 주의</span>`;
-          } else {
-            burnHtml = `<span class="burn-ok">${burnRate}%</span>`;
-          }
+          if (burnRate > 100) burnHtml = `<span class="burn-over">${burnRate}% 초과</span>`;
+          else if (burnRate >= 80) burnHtml = `<span class="burn-warn">${burnRate}% 주의</span>`;
+          else burnHtml = `<span class="burn-ok">${burnRate}%</span>`;
         }
 
         const detailStr = Object.keys(p.resMap).map(rId => {
@@ -1403,7 +2005,7 @@
             <td class="text-left">
               <div style="display:flex; align-items:center; gap:6px;">
                 <span class="color-badge" style="background:${p.color};"></span>
-                <b>${p.name}</b>
+                <b>${escapeHtml(p.name)}</b>
               </div>
             </td>
             <td>${p.budgetMD > 0 ? formatMD(p.budgetMD) : '-'}</td>
@@ -1412,12 +2014,11 @@
             <td><b>${formatMD(pTotal)}</b></td>
             <td>${burnHtml}</td>
             <td>${p.resSet.size}명</td>
-            <td class="text-left" style="font-size:11px;">${detailStr}</td>
+            <td class="text-left" style="font-size:11px;">${escapeHtml(detailStr)}</td>
           </tr>
         `;
       }).join('');
 
-      // 3) 개인별 KPI 분석표 (외업 × 1.3 + 내업 × 1.0, S/A/B/C 등급)
       const kpiBody = document.getElementById('dashKpiBody');
       kpiBody.innerHTML = resStats.filter(r => !r.hidden || (r.outdoor + r.indoor) > 0).map(r => {
         const rTotal = r.outdoor + r.indoor;
@@ -1431,7 +2032,7 @@
 
         return `
           <tr>
-            <td><b>${r.name}</b>${r.hidden ? ' <span style="font-size:10px; color:#868e96;">(숨김)</span>' : ''}</td>
+            <td><b>${escapeHtml(r.name)}</b>${r.hidden ? ' <span style="font-size:10px; color:#868e96;">(숨김)</span>' : ''}</td>
             <td>${formatMD(r.outdoor)}</td>
             <td>${formatMD(r.indoor)}</td>
             <td><b>${formatMD(rTotal)}</b></td>
@@ -1444,7 +2045,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 8. 엑셀(.xlsx) 다운로드 및 JSON 백업
+    // 9. 엑셀(.xlsx) 다운로드 및 JSON 백업
     // -----------------------------------------------------------------
     function exportDashboardExcel() {
       if (typeof XLSX === 'undefined') {
@@ -1456,7 +2057,6 @@
       const monthStart = formatDate(viewYear, viewMonth, 1);
       const monthEnd = formatDate(viewYear, viewMonth, totalDays);
 
-      // 시트 1: 프로젝트별 투입공수
       const sheet1Data = projStats.map(p => {
         const pTotal = p.outdoor + p.indoor;
         const burnRate = p.budgetMD > 0 ? `${Math.round((pTotal / p.budgetMD) * 100)}%` : '미설정';
@@ -1476,7 +2076,6 @@
         };
       });
 
-      // 시트 2: 개인별 KPI 실적
       const sheet2Data = resStats.filter(r => !r.hidden || (r.outdoor + r.indoor) > 0).map(r => {
         const rTotal = r.outdoor + r.indoor;
         const util = Math.round((rTotal / workingDays) * 100);
@@ -1498,7 +2097,6 @@
         };
       });
 
-      // 시트 3: 당월 상세 일정 목록
       const sheet3Data = allocations
         .filter(a => a.startDate <= monthEnd && a.endDate >= monthStart)
         .map(a => {
@@ -1528,7 +2126,8 @@
         exportedAt: new Date().toISOString(),
         resources,
         projects,
-        allocations
+        allocations,
+        portalConfig
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1543,7 +2142,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 9. 일정 모달 및 CRUD (외업/내업 충돌 차단 + 내업 3슬롯 지원)
+    // 10. 일정 모달 및 CRUD
     // -----------------------------------------------------------------
     function toggleSlotSelect() {
       const workType = document.getElementById('modalWorkType').value;
@@ -1557,10 +2156,10 @@
       }
 
       const resSelect = document.getElementById('modalResource');
-      resSelect.innerHTML = resources.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+      resSelect.innerHTML = resources.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
 
       const projSelect = document.getElementById('modalProject');
-      projSelect.innerHTML = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      projSelect.innerHTML = projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
 
       const workTypeSelect = document.getElementById('modalWorkType');
       const slotSelect = document.getElementById('modalSlot');
@@ -1673,7 +2272,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 10. 팔레트 및 자원/프로젝트 관리 (숨김 체크, 계획 M/D, 순서 조정)
+    // 11. 팔레트 및 프로젝트 관리 (자원·프로젝트·포털 URL 통합)
     // -----------------------------------------------------------------
     function buildPaletteUI(containerId, onSelectCallback, defaultSelectedColor) {
       const container = document.getElementById(containerId);
@@ -1694,10 +2293,22 @@
       });
     }
 
-    function openSettingsModal() {
+    function openSettingsModal(scrollToPortal = false) {
       ensureProjectDefaults();
       renderSettingsLists();
+
+      document.getElementById('cfgWorkerUrl').value = portalConfig.workerUrl || '';
+      document.getElementById('cfgCalendarUrl').value = portalConfig.calendarUrl || '';
+      document.getElementById('cfgManualUrl').value = portalConfig.manualUrl || '';
+      document.getElementById('cfgWikitreeUrl').value = portalConfig.wikitreeUrl || '';
+
       document.getElementById('settingsModalBackdrop').style.display = 'flex';
+      if (scrollToPortal) {
+        setTimeout(() => {
+          const sec = document.getElementById('portalSettingsSection');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      }
     }
 
     function closeSettingsModal() {
@@ -1712,7 +2323,7 @@
         <li>
           <div class="item-info">
             <input type="checkbox" ${!r.hidden ? 'checked' : ''} onchange="toggleResourceHidden('${r.id}', this.checked)" title="체크 시 게시판에 표시">
-            <span style="${r.hidden ? 'text-decoration:line-through; color:#adb5bd;' : ''}">${r.name}</span>
+            <span style="${r.hidden ? 'text-decoration:line-through; color:#adb5bd;' : ''}">${escapeHtml(r.name)}</span>
           </div>
           <div class="item-actions">
             <button class="btn btn-sm" onclick="moveResource(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲</button>
@@ -1728,7 +2339,7 @@
         <li>
           <div class="item-info">
             <span class="color-badge" style="background-color:${p.color}"></span>
-            <span>${p.name}</span>
+            <span>${escapeHtml(p.name)}</span>
             ${p.budgetMD > 0 ? `<span style="font-size:11px; color:#1971c2; font-weight:600;">(계획 ${formatMD(p.budgetMD)} M/D)</span>` : ''}
           </div>
           <div class="item-actions">
@@ -1879,7 +2490,7 @@
     }
 
     // -----------------------------------------------------------------
-    // 11. 날짜 유틸리티
+    // 12. 날짜 유틸리티
     // -----------------------------------------------------------------
     function changeMonth(diff) {
       viewMonth += diff;
