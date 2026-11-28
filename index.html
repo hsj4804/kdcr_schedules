@@ -1469,12 +1469,13 @@
           fetch(`${baseUrl}/shares`)
         ]);
 
-        if (!noticeRes.ok || !shareRes.ok) {
-          throw new Error('중계 서버 응답 오류');
-        }
+        const noticeData = await noticeRes.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+        const shareData = await shareRes.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
 
-        const noticeData = await noticeRes.json();
-        const shareData = await shareRes.json();
+        if (!noticeRes.ok || noticeData.ok === false || !shareRes.ok || shareData.ok === false) {
+          const errMsg = noticeData.error || shareData.error || '노션 API 응답 오류';
+          throw new Error(errMsg);
+        }
 
         portalNotices = Array.isArray(noticeData.items) ? noticeData.items : [];
         portalShares = Array.isArray(shareData.items) ? shareData.items : [];
@@ -1488,8 +1489,10 @@
       } catch (err) {
         console.error('Notion Proxy Fetch Error:', err);
         pill.className = 'notion-status-pill';
-        pill.textContent = '⚠️ 노션 연동 오류 (Worker URL·설정 확인)';
-        if (showFeedback) showToast('노션 DB를 불러오지 못했습니다. Worker URL과 환경변수를 확인해 주세요.', 'error');
+        pill.textContent = `⚠️ 노션 연동 오류: ${err.message}`;
+        document.getElementById('noticeListUI').innerHTML = `<li style="font-size:11.5px; color:#c92a2a; padding:10px 4px; line-height:1.45;">⚠️ 연동 오류: ${escapeHtml(err.message)}</li>`;
+        document.getElementById('shareListUI').innerHTML = `<li style="font-size:11.5px; color:#c92a2a; padding:10px 4px; line-height:1.45;">⚠️ 연동 오류: ${escapeHtml(err.message)}</li>`;
+        if (showFeedback) showToast(`노션 연동 실패: ${err.message}`, 'error');
       }
     }
 
@@ -1607,14 +1610,17 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ content })
         });
-        if (!res.ok) throw new Error('등록 실패');
+        const resData = await res.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+        if (!res.ok || resData.ok === false) {
+          throw new Error(resData.error || '등록 실패');
+        }
 
         input.value = '';
         showToast('익명 메모가 노션 공유게시판에 등록되었습니다.', 'success');
         await fetchPortalData(false);
       } catch (err) {
         console.error('Share Post Error:', err);
-        showToast('메모 등록에 실패했습니다. Worker 설정을 확인해 주세요.', 'error');
+        showToast(`메모 등록 실패: ${err.message}`, 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = '등록';
