@@ -710,10 +710,12 @@
           <div class="portal-card-header">
             <div class="portal-card-title">📋 업무배분 현황 <span style="font-size:10.5px; font-weight:500; color:#868e96;">(노션 칸반)</span></div>
             <div class="portal-card-actions">
+              <button class="btn btn-primary btn-xs" onclick="openTaskFormModal()">+ 배정</button>
               <button class="btn btn-xs" onclick="fetchPortalData(true)" title="새로고침">↻</button>
               <button class="btn btn-xs" onclick="openFullKanbanModal()">크게보기</button>
             </div>
           </div>
+          <div id="kanbanConfigNotice" style="display:none; font-size:11.5px; color:#d9480f; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; padding:10px; line-height:1.45; margin-top:4px;"></div>
           <div class="kanban-mini-grid" id="kanbanMiniGrid">
             <div class="kanban-col">
               <div class="kanban-col-head todo"><span>배정</span><span id="kbCountTodo">0</span></div>
@@ -918,10 +920,11 @@
     <div class="modal-backdrop no-print" id="fullKanbanModalBackdrop">
       <div class="modal modal-xl" style="width: 1120px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f3f5; padding-bottom:8px; margin-bottom:14px;">
-          <h3 style="margin:0; border:none; padding:0;">📋 팀 업무배분 전체 현황 (노션 연동)</h3>
+          <h3 style="margin:0; border:none; padding:0;">📋 팀 업무배분 전체 현황 (노션 양방향 연동)</h3>
           <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="openTaskFormModal()">+ 새 업무 배정</button>
             <button class="btn btn-sm" onclick="fetchPortalData(true)">↻ 새로고침</button>
-            <a id="kanbanNotionLinkBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none; display:none;">노션에서 배정/상태변경 ↗</a>
+            <a id="kanbanNotionLinkBtn" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none; display:none;">노션 DB 열기 ↗</a>
           </div>
         </div>
         <div class="kanban-full-grid">
@@ -940,6 +943,37 @@
         </div>
         <div class="modal-actions">
           <button class="btn" onclick="closeFullKanbanModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 새 업무 배정 등록 모달 -->
+    <div class="modal-backdrop no-print" id="taskFormModalBackdrop" style="z-index: 150;">
+      <div class="modal modal-sm">
+        <h3>📋 새 업무 배정 (노션 DB 등록)</h3>
+        <div class="form-group">
+          <label>업무명 (작업 이름)</label>
+          <input type="text" id="tfTitle" placeholder="예: 김포 현장 외관조사망도 CAD 작성">
+        </div>
+        <div class="form-group">
+          <label>초기 상태</label>
+          <select id="tfStatus">
+            <option value="배정">배정 (시작 전)</option>
+            <option value="진행중">진행중</option>
+            <option value="완료">완료</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>담당자 (노션 텍스트 속성 사용 시 입력, 사람 속성은 노션에서 지정)</label>
+          <input type="text" id="tfAssignee" placeholder="예: 강태원 대리">
+        </div>
+        <div class="form-group">
+          <label>마감일 (선택)</label>
+          <input type="date" id="tfDueDate">
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeTaskFormModal()">취소</button>
+          <button class="btn btn-primary" id="tfSaveBtn" onclick="saveTaskForm()">노션에 배정 등록</button>
         </div>
       </div>
     </div>
@@ -1296,48 +1330,6 @@
       }
     }
 
-    function unlockWithInput() {
-      const inputVal = (document.getElementById("lockKeyInput").value || "").trim();
-      const errEl = document.getElementById("lockErrorMsg");
-      if (inputVal === ACCESS_KEY) {
-        errEl.style.display = "none";
-        sessionStorage.setItem("kdcr_auth_key", ACCESS_KEY);
-        try {
-          if (window.location.protocol.startsWith("http")) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("key", ACCESS_KEY);
-            window.history.replaceState({}, "", url.toString());
-          }
-        } catch (e) {}
-        document.getElementById("lockScreen").style.display = "none";
-        document.getElementById("appContainer").style.display = "block";
-        startApp();
-      } else {
-        errEl.style.display = "block";
-      }
-    }
-
-    function copyTeamShareLink() {
-      let shareUrl = window.location.href;
-      try {
-        if (window.location.protocol.startsWith("http")) {
-          const url = new URL(window.location.href);
-          url.searchParams.set("key", ACCESS_KEY);
-          shareUrl = url.toString();
-        }
-      } catch (e) {}
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast("팀 공유 링크가 복사되었습니다! 카카오톡이나 메신저에 붙여넣어 공유하세요.", "success");
-        }).catch(() => {
-          prompt("아래 팀 전용 보안 링크를 복사하여 공유하세요:", shareUrl);
-        });
-      } else {
-        prompt("아래 팀 전용 보안 링크를 복사하여 공유하세요:", shareUrl);
-      }
-    }
-
     // =================================================================
     // 1. Firebase 구성
     // =================================================================
@@ -1679,10 +1671,31 @@
 
         portalNotices = Array.isArray(noticeData.items) ? noticeData.items : [];
         portalShares = Array.isArray(shareData.items) ? shareData.items : [];
-        if (taskData && taskData.ok && Array.isArray(taskData.items)) {
-          portalTasks = taskData.items;
+
+        const kbNoticeEl = document.getElementById('kanbanConfigNotice');
+        const kbMiniEl = document.getElementById('kanbanMiniGrid');
+        if (taskData && taskData.ok) {
+          if (taskData.configured === false) {
+            portalTasks = [];
+            if (kbNoticeEl && kbMiniEl) {
+              kbNoticeEl.style.display = 'block';
+              kbMiniEl.style.display = 'none';
+              kbNoticeEl.innerHTML = '⚙️ <b>노션 업무배분 DB 미연결</b><br>Cloudflare <code>Variables and Secrets</code>에 <b>TASK_DB_ID</b>를 추가하면 즉시 칸반보드가 연동됩니다.';
+            }
+          } else {
+            portalTasks = Array.isArray(taskData.items) ? taskData.items : [];
+            if (kbNoticeEl && kbMiniEl) {
+              kbNoticeEl.style.display = 'none';
+              kbMiniEl.style.display = 'grid';
+            }
+          }
         } else {
           portalTasks = [];
+          if (kbNoticeEl && kbMiniEl) {
+            kbNoticeEl.style.display = 'block';
+            kbMiniEl.style.display = 'none';
+            kbNoticeEl.innerHTML = `⚠️ <b>업무배분 연동 오류</b><br>${escapeHtml(taskData?.error || '노션 DB 연결 상태를 확인해 주세요.')}`;
+          }
         }
 
         renderNoticeList();
@@ -1745,14 +1758,13 @@
       const tagEl = document.getElementById('ndTag');
       tagEl.textContent = tag;
       tagEl.className = `notice-tag ${getNoticeTagClass(tag)}`;
-
       document.getElementById('ndDate').textContent = n.date || '';
-      document.getElementById('ndTitle').textContent = n.title;
-      document.getElementById('ndBody').textContent = n.content || '(상세 본문이 없습니다.)';
+      document.getElementById('ndTitle').textContent = n.title || '(제목 없음)';
+      document.getElementById('ndBody').textContent = n.content || '상세 내용이 없습니다.';
 
-      const isRealNotionPage = Boolean(portalConfig.workerUrl && n.id && !String(n.id).startsWith('demo'));
-      document.getElementById('ndEditBtn').style.display = isRealNotionPage ? 'inline-block' : 'none';
-      document.getElementById('ndDeleteBtn').style.display = isRealNotionPage ? 'inline-block' : 'none';
+      const isReal = Boolean(portalConfig.workerUrl && n.id && !String(n.id).startsWith('demo'));
+      document.getElementById('ndEditBtn').style.display = isReal ? 'inline-block' : 'none';
+      document.getElementById('ndDeleteBtn').style.display = isReal ? 'inline-block' : 'none';
 
       const linkEl = document.getElementById('ndNotionLink');
       if (n.url) {
@@ -1761,35 +1773,41 @@
       } else {
         linkEl.style.display = 'none';
       }
+
       document.getElementById('noticeDetailModalBackdrop').style.display = 'flex';
     }
 
     function closeNoticeDetailModal() {
       document.getElementById('noticeDetailModalBackdrop').style.display = 'none';
-      currentNoticeIdx = null;
     }
 
-    function openNoticeFormModal(noticeObj = null) {
+    function openNoticeFormModal(noticeId = null) {
       const baseUrl = (portalConfig.workerUrl || '').trim();
       if (!baseUrl) {
         showToast('먼저 [⚙️ 프로젝트 관리]에서 Cloudflare Worker URL을 설정해 주세요.', 'error');
         return;
       }
-      if (noticeObj) {
-        editingNoticeId = noticeObj.id;
-        document.getElementById('noticeFormModalTitle').textContent = '📢 공지사항 수정 (노션 DB 반영)';
-        document.getElementById('nfTag').value = noticeObj.tag || '안내';
-        document.getElementById('nfTitle').value = noticeObj.title || '';
-        document.getElementById('nfContent').value = noticeObj.content || '';
-        document.getElementById('nfSaveBtn').textContent = '수정 완료';
+
+      editingNoticeId = noticeId;
+      const modalTitle = document.getElementById('noticeFormModalTitle');
+      const saveBtn = document.getElementById('nfSaveBtn');
+
+      if (noticeId) {
+        const target = portalNotices.find(n => n.id === noticeId);
+        if (!target) return;
+        modalTitle.textContent = '📢 공지사항 수정 (노션 DB 연동)';
+        saveBtn.textContent = '수정 저장';
+        document.getElementById('nfTag').value = target.tag || '안내';
+        document.getElementById('nfTitle').value = target.title || '';
+        document.getElementById('nfContent').value = target.content || '';
       } else {
-        editingNoticeId = null;
-        document.getElementById('noticeFormModalTitle').textContent = '📢 새 공지사항 작성 (노션 DB 반영)';
+        modalTitle.textContent = '📢 새 공지사항 작성 (노션 DB 연동)';
+        saveBtn.textContent = '노션에 등록';
         document.getElementById('nfTag').value = '안내';
         document.getElementById('nfTitle').value = '';
         document.getElementById('nfContent').value = '';
-        document.getElementById('nfSaveBtn').textContent = '노션에 등록';
       }
+
       document.getElementById('noticeFormModalBackdrop').style.display = 'flex';
     }
 
@@ -1801,8 +1819,9 @@
     function editCurrentNotice() {
       if (currentNoticeIdx === null) return;
       const n = portalNotices[currentNoticeIdx];
+      if (!n || !n.id) return;
       closeNoticeDetailModal();
-      openNoticeFormModal(n);
+      openNoticeFormModal(n.id);
     }
 
     async function saveNoticeForm() {
@@ -1816,32 +1835,30 @@
         return;
       }
 
-      const btn = document.getElementById('nfSaveBtn');
-      btn.disabled = true;
-      btn.textContent = '저장 중...';
+      const saveBtn = document.getElementById('nfSaveBtn');
+      const prevText = saveBtn.textContent;
+      saveBtn.disabled = true;
+      saveBtn.textContent = '저장 중...';
 
       try {
         const isEdit = Boolean(editingNoticeId);
         const endpoint = isEdit ? `${baseUrl}/notices/${editingNoticeId}` : `${baseUrl}/notices`;
-        const method = isEdit ? 'PATCH' : 'POST';
-
         const res = await fetch(endpoint, {
-          method,
+          method: isEdit ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ tag, title, content })
         });
         const data = await res.json().catch(() => ({ ok: false }));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || '노션 공지사항 저장 실패');
-        }
+        if (!res.ok || !data.ok) throw new Error(data.error || '공지사항 저장 실패');
+
         closeNoticeFormModal();
-        showToast(isEdit ? '공지사항이 노션 DB에 수정 반영되었습니다.' : '새 공지사항이 노션 DB에 등록되었습니다.', 'success');
+        showToast(isEdit ? '공지사항이 수정되었습니다.' : '새 공지사항이 노션 DB에 등록되었습니다.', 'success');
         await fetchPortalData(false);
       } catch (err) {
-        showToast(`오류: ${err.message}`, 'error');
+        showToast(`저장 실패: ${err.message}`, 'error');
       } finally {
-        btn.disabled = false;
-        btn.textContent = '저장';
+        saveBtn.disabled = false;
+        saveBtn.textContent = prevText;
       }
     }
 
@@ -1850,7 +1867,7 @@
       const n = portalNotices[currentNoticeIdx];
       if (!n || !n.id) return;
 
-      showConfirm(`'${n.title}' 공지사항을 삭제하시겠습니까? (노션 DB에서도 보관/삭제됩니다)`, async () => {
+      showConfirm(`"${n.title}" 공지사항을 삭제(노션 보관)하시겠습니까?`, async () => {
         const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
         try {
           const res = await fetch(`${baseUrl}/notices/${n.id}`, { method: 'DELETE' });
@@ -1929,23 +1946,34 @@
       document.getElementById('kbFullCountDoing').textContent = doingItems.length;
       document.getElementById('kbFullCountDone').textContent = doneItems.length;
 
-      const renderFullCards = (list) => {
+      const renderFullCards = (list, currentBucket) => {
         if (list.length === 0) return '<div style="font-size:12px; color:#adb5bd; text-align:center; padding:24px 0;">해당 상태의 업무가 없습니다.</div>';
-        return list.map(t => `
-          <div class="kanban-full-card">
-            <div style="font-size:13px; font-weight:700; color:#212529; margin-bottom:4px;">${escapeHtml(t.title)}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#495057;">
-              <span>👤 담당: <b>${escapeHtml(t.assignee || '미배정')}</b></span>
-              <span>${t.dueDate ? `마감: ${escapeHtml(t.dueDate)}` : ''}</span>
+        return list.map(t => {
+          const isReal = Boolean(portalConfig.workerUrl && t.id && !String(t.id).startsWith('t'));
+          return `
+            <div class="kanban-full-card">
+              <div style="font-size:13px; font-weight:700; color:#212529; margin-bottom:4px;">${escapeHtml(t.title)}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#495057;">
+                <span>👤 담당: <b>${escapeHtml(t.assignee || '미배정')}</b></span>
+                <span>${t.dueDate ? `마감: ${escapeHtml(t.dueDate)}` : ''}</span>
+              </div>
+              <div style="margin-top:8px; padding-top:6px; border-top:1px dashed #e9ecef; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+                <div style="display:flex; gap:3px;">
+                  ${isReal && currentBucket !== 'TODO' ? `<button class="icon-action-btn" onclick="updateTaskStatus('${t.id}', '배정')">배정으로</button>` : ''}
+                  ${isReal && currentBucket !== 'DOING' ? `<button class="icon-action-btn" onclick="updateTaskStatus('${t.id}', '진행중')">진행중으로</button>` : ''}
+                  ${isReal && currentBucket !== 'DONE' ? `<button class="icon-action-btn done-btn active" onclick="updateTaskStatus('${t.id}', '완료')">완료처리</button>` : ''}
+                  ${isReal ? `<button class="icon-action-btn del" onclick="requestDeleteTask('${t.id}')">삭제</button>` : ''}
+                </div>
+                ${t.url ? `<a href="${t.url}" target="_blank" rel="noopener" style="font-size:11px; color:#1971c2; text-decoration:none;">노션 ↗</a>` : ''}
+              </div>
             </div>
-            ${t.url ? `<div style="margin-top:6px; text-align:right;"><a href="${t.url}" target="_blank" rel="noopener" style="font-size:11px; color:#1971c2; text-decoration:none;">노션 카드 열기 ↗</a></div>` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       };
 
-      document.getElementById('kbFullListTodo').innerHTML = renderFullCards(todoItems);
-      document.getElementById('kbFullListDoing').innerHTML = renderFullCards(doingItems);
-      document.getElementById('kbFullListDone').innerHTML = renderFullCards(doneItems);
+      document.getElementById('kbFullListTodo').innerHTML = renderFullCards(todoItems, 'TODO');
+      document.getElementById('kbFullListDoing').innerHTML = renderFullCards(doingItems, 'DOING');
+      document.getElementById('kbFullListDone').innerHTML = renderFullCards(doneItems, 'DONE');
 
       const firstWithUrl = (portalTasks || []).find(t => t.dbUrl || t.url);
       const linkBtn = document.getElementById('kanbanNotionLinkBtn');
@@ -1964,6 +1992,92 @@
 
     function closeFullKanbanModal() {
       document.getElementById('fullKanbanModalBackdrop').style.display = 'none';
+    }
+
+    function openTaskFormModal() {
+      const baseUrl = (portalConfig.workerUrl || '').trim();
+      if (!baseUrl) {
+        showToast('먼저 [⚙️ 프로젝트 관리]에서 Cloudflare Worker URL을 설정해 주세요.', 'error');
+        return;
+      }
+      document.getElementById('tfTitle').value = '';
+      document.getElementById('tfStatus').value = '배정';
+      document.getElementById('tfAssignee').value = '';
+      document.getElementById('tfDueDate').value = '';
+      document.getElementById('taskFormModalBackdrop').style.display = 'flex';
+    }
+
+    function closeTaskFormModal() {
+      document.getElementById('taskFormModalBackdrop').style.display = 'none';
+    }
+
+    async function saveTaskForm() {
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      const title = (document.getElementById('tfTitle').value || '').trim();
+      const status = document.getElementById('tfStatus').value;
+      const assignee = (document.getElementById('tfAssignee').value || '').trim();
+      const dueDate = document.getElementById('tfDueDate').value;
+
+      if (!title) {
+        showToast('업무명을 입력해 주세요.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('tfSaveBtn');
+      btn.disabled = true;
+      btn.textContent = '등록 중...';
+
+      try {
+        const res = await fetch(`${baseUrl}/tasks`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, status, assignee, dueDate })
+        });
+        const data = await res.json().catch(() => ({ ok: false }));
+        if (!res.ok || !data.ok) throw new Error(data.error || '업무 등록 실패');
+        closeTaskFormModal();
+        showToast('새 업무가 노션 업무배분 DB에 등록되었습니다.', 'success');
+        await fetchPortalData(false);
+      } catch (err) {
+        showToast(`업무 등록 실패: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '노션에 배정 등록';
+      }
+    }
+
+    async function updateTaskStatus(taskId, nextStatus) {
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${baseUrl}/tasks/${taskId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: nextStatus })
+        });
+        const data = await res.json().catch(() => ({ ok: false }));
+        if (!res.ok || !data.ok) throw new Error(data.error || '상태 변경 실패');
+        showToast(`업무 상태가 [${nextStatus}](으)로 변경되었습니다.`, 'success');
+        await fetchPortalData(false);
+      } catch (err) {
+        showToast(`상태 변경 실패: ${err.message}`, 'error');
+      }
+    }
+
+    function requestDeleteTask(taskId) {
+      const task = (portalTasks || []).find(t => t.id === taskId);
+      const taskTitle = task ? task.title : '해당';
+      showConfirm(`"${taskTitle}" 업무를 삭제(노션 보관)하시겠습니까?`, async () => {
+        const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${baseUrl}/tasks/${taskId}`, { method: 'DELETE' });
+          const data = await res.json().catch(() => ({ ok: false }));
+          if (!res.ok || !data.ok) throw new Error(data.error || '삭제 실패');
+          showToast('업무가 삭제되었습니다.', 'success');
+          await fetchPortalData(false);
+        } catch (err) {
+          showToast(`삭제 실패: ${err.message}`, 'error');
+        }
+      });
     }
 
     // --- [요청사항] 게시판 조회 / 작성 / 수정 / 완료 토글 / 댓글 / 삭제 ---
