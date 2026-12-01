@@ -151,6 +151,13 @@
     .btn-xs { padding: 2px 6px; font-size: 10.5px; border-radius: 4px; }
     .btn-danger { background-color: var(--danger-color); color: white; border: none; }
     .btn-danger:hover:not(:disabled) { background-color: #e03131; }
+    .btn-gcal-dirty {
+      background-color: #fff4e6 !important;
+      border-color: #fd7e14 !important;
+      color: #d9480f !important;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(253, 126, 20, 0.2);
+    }
 
     /* =========================================================
        상단 4단 업무 포털 허브 (공지사항 / 업무배분 칸반 / [요청사항] / 퀵링크)
@@ -765,8 +772,8 @@
         <div class="portal-hub-label">
           <span>📌 팀 업무 포털 허브</span>
           <span class="notion-status-pill" id="notionStatusPill">노션 연동 대기 (⚙️ 프로젝트 관리에서 URL 설정)</span>
-          <span class="notion-status-pill" id="gcalStatusPill">📅 구글 캘린더 자동연동 미설정</span>
-          <button class="btn btn-xs" id="gcalTestSyncBtn" onclick="testAndSyncGoogleCalendar()" title="구글 캘린더 연동 상태 테스트 및 양방향 동기화 실행">🔄 캘린더 동기화/테스트</button>
+          <span class="notion-status-pill" id="gcalStatusPill">📅 구글 캘린더 연동 미설정</span>
+          <button class="btn btn-xs" id="gcalTestSyncBtn" onclick="testAndSyncGoogleCalendar()" title="클릭 시 구글 캘린더 연동 진단 및 양방향 일괄 동기화 실행">🔄 구글 캘린더 동기화</button>
         </div>
         <button class="btn btn-xs" id="toggleHubBtn" onclick="togglePortalHub()">▲ 허브 접기</button>
       </div>
@@ -1265,6 +1272,18 @@
       </div>
     </div>
 
+    <!-- 구글 캘린더 연동 진단 및 동기화 결과 모달 -->
+    <div class="modal-backdrop no-print" id="gcalDiagModalBackdrop" style="z-index: 190;">
+      <div class="modal" style="width: 540px;">
+        <h3>📅 구글 캘린더 연동 진단 및 동기화 결과</h3>
+        <div id="gcalDiagContent" style="font-size:13px; line-height:1.6; color:#212529;"></div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeGcalDiagModal(); openSettingsModal(true);">연동 URL 설정</button>
+          <button class="btn btn-primary" onclick="closeGcalDiagModal()">확인</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 공용 확인 모달 -->
     <div class="modal-backdrop no-print" id="confirmModalBackdrop" style="z-index: 200;">
       <div class="modal modal-sm">
@@ -1723,41 +1742,198 @@
       if (!pill) return;
       if ((portalConfig.gcalWebhookUrl || '').trim()) {
         pill.className = 'notion-status-pill connected';
-        pill.textContent = '📅 구글 캘린더 양방향 자동연동 활성 (12월~)';
+        pill.textContent = '📅 구글 캘린더 연동 준비됨 (버튼 클릭 시 일괄 반영 · 12월~)';
       } else {
         pill.className = 'notion-status-pill';
-        pill.textContent = '📅 구글 캘린더 자동연동 미설정';
+        pill.textContent = '📅 구글 캘린더 연동 미설정';
       }
     }
 
-    function renderPortalPreview() {
-      updateGcalStatusBadge();
-      if (!portalConfig.workerUrl) {
-        const pill = document.getElementById('notionStatusPill');
-        pill.className = 'notion-status-pill';
-        pill.textContent = '노션 연동 대기 (⚙️ 프로젝트 관리에서 URL 설정)';
+    let gcalHasUnsyncedChanges = false;
+    function markGcalUnsynced() {
+      if (!(portalConfig.gcalWebhookUrl || '').trim()) return;
+      gcalHasUnsyncedChanges = true;
+      const btn = document.getElementById('gcalTestSyncBtn');
+      if (btn) {
+        btn.classList.add('btn-gcal-dirty');
+        btn.textContent = '🔄 캘린더 반영 필요 (클릭)';
+      }
+    }
 
-        portalNotices = [
-          {
-            id: 'demo1',
-            tag: '안내',
-            title: '노션 API 연동 가이드에 따라 Cloudflare Worker URL을 등록해 주세요.',
-            content: '상단 우측 [⚙️ 프로젝트 관리] → 하단의 [Cloudflare Workers 중계 서버 URL] 항목에 주소를 입력하고 저장하면 공지사항·업무배분·요청사항 게시판이 노션 DB와 실시간 동기화됩니다.',
-            date: '안내',
-            url: ''
+    function clearGcalUnsynced() {
+      gcalHasUnsyncedChanges = false;
+      const btn = document.getElementById('gcalTestSyncBtn');
+      if (btn) {
+        btn.classList.remove('btn-gcal-dirty');
+        btn.textContent = '🔄 구글 캘린더 동기화';
+      }
+    }
+
+    function openGcalDiagModal(htmlContent) {
+      document.getElementById('gcalDiagContent').innerHTML = htmlContent;
+      document.getElementById('gcalDiagModalBackdrop').style.display = 'flex';
+    }
+
+    function closeGcalDiagModal() {
+      document.getElementById('gcalDiagModalBackdrop').style.display = 'none';
+    }
+    // 구글 캘린더 연동 진단 & 양방향 일괄 동기화 (버튼 클릭 방식 · 실제 JSON 응답으로 성공/실패 정확히 판별)
+    async function testAndSyncGoogleCalendar() {
+      const webhookUrl = (portalConfig.gcalWebhookUrl || '').trim();
+      if (!webhookUrl) {
+        showToast('먼저 [⚙️ 프로젝트 관리]에서 구글 캘린더 자동 연동 웹앱 URL을 입력해 주세요.', 'error');
+        openSettingsModal(true);
+        return;
+      }
+
+      const btn = document.getElementById('gcalTestSyncBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 연동 진단·동기화 중...';
+
+      try {
+        // 1단계: 구글 캘린더 연결 테스트 및 캘린더 → 대시보드 Pull
+        const pullUrl = webhookUrl + (webhookUrl.includes('?') ? '&' : '?') + 'mode=pull';
+        const pullRes = await fetch(pullUrl, { method: 'GET', redirect: 'follow' });
+        const pullText = await pullRes.text();
+        let pullData;
+        try {
+          pullData = JSON.parse(pullText);
+        } catch (parseErr) {
+          throw new Error('구글 Apps Script가 JSON이 아닌 로그인/오류 페이지를 반환했습니다. Apps Script 배포 설정에서 [액세스 권한이 있는 사용자: 모든 사용자]로 설정되어 있는지 확인해 주세요.');
+        }
+
+        if (!pullRes.ok || pullData.ok === false) {
+          throw new Error(pullData.error || '구글 캘린더 조회 실패');
+        }
+
+        let addedCount = 0;
+        const pulledEvents = Array.isArray(pullData.events) ? pullData.events : [];
+
+        pulledEvents.forEach(ev => {
+          let proj = projects.find(p => p.name.replace(/^[*#$]+/, '') === ev.projShortName);
+          if (!proj) {
+            proj = {
+              id: 'p_gcal_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              name: ev.projShortName,
+              category: ev.category || 'PROJECT',
+              color: DISTINCT_20_COLORS[projects.length % DISTINCT_20_COLORS.length],
+              budgetMD: 0
+            };
+            projects.push(proj);
           }
-        ];
-        portalTasks = [
-          { id: 't1', status: '배정', title: '김포 현장 외관조사망도 작성', assignee: '강태원 대리', dueDate: '12.04', url: '' },
-          { id: 't2', status: '진행중', title: '광양 정밀안전진단 구조검토', assignee: '남상혁 과장', dueDate: '12.06', url: '' },
-          { id: 't3', status: '완료', title: '9호선 정기점검 FMS 등록', assignee: '권효중 주임', dueDate: '11.29', url: '' }
-        ];
-        portalShares = [
-          { id: 's1', content: '노션 연동 완료 시 이곳의 요청사항 등록·완료표시·댓글이 노션 DB에 자동 반영됩니다.', completed: false, replies: ['예시 댓글입니다.'], createdAt: '예시' }
-        ];
-        renderNoticeList();
-        renderKanbanBoard();
-        renderShareList();
+
+          const targetResList = (ev.matchedNames || []).map(shortN =>
+            resources.find(r => r.name.split(' ')[0] === shortN)
+          ).filter(Boolean);
+
+          const finalResList = targetResList.length > 0
+            ? targetResList
+            : [resources.find(r => r.name.includes('조현석')) || resources[0]].filter(Boolean);
+
+          const targetSlot = (ev.category === 'SUPPORT' || ev.category === 'ETC') ? 3 : 1;
+
+          finalResList.forEach(r => {
+            const exists = allocations.some(a =>
+              a.resourceId === r.id &&
+              a.projectId === proj.id &&
+              a.startDate === ev.startDate &&
+              a.endDate === ev.endDate &&
+              (a.type || 'OUTDOOR') === ev.workType
+            );
+            if (!exists) {
+              allocations.push({
+                id: Date.now() + Math.floor(Math.random() * 100000),
+                type: ev.workType,
+                slot: targetSlot,
+                resourceId: r.id,
+                projectId: proj.id,
+                startDate: ev.startDate,
+                endDate: ev.endDate,
+                isOvertime: false
+              });
+              addedCount++;
+            }
+          });
+        });
+
+        if (addedCount > 0) {
+          await saveToFirebase();
+          render();
+        }
+
+        // 2단계: 대시보드 → 구글 캘린더 일괄 Push (no-cors 제거하여 실제 성공/실패 응답 확인)
+        const pushRes = await fetch(webhookUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_all',
+            snapshot: { resources, projects, allocations }
+          })
+        });
+        const pushText = await pushRes.text();
+        let pushData;
+        try {
+          pushData = JSON.parse(pushText);
+        } catch (parseErr) {
+          throw new Error('대시보드 → 구글 캘린더 전송(POST) 응답을 해석하지 못했습니다. Apps Script를 v3 코드로 저장한 뒤 [배포 관리 → 새 버전 배포]를 진행해 주세요.');
+        }
+
+        if (!pushRes.ok || pushData.ok === false) {
+          throw new Error(pushData.error || '구글 캘린더 쓰기 실패');
+        }
+
+        clearGcalUnsynced();
+
+        const breakdown = pushData.calendarBreakdown || {};
+        const breakdownHtml = Object.keys(breakdown).length > 0
+          ? Object.keys(breakdown).map(c => `<span style="display:inline-block; background:#e7f5ff; color:#1864ab; padding:2px 7px; border-radius:4px; margin:2px; font-weight:700;">${escapeHtml(c)}: ${breakdown[c]}건</span>`).join('')
+          : '<span style="color:#868e96;">2026-12-01 이후 등록된 대시보드 일정이 없습니다.</span>';
+
+        const missingCals = Array.isArray(pushData.missingCalendars) ? pushData.missingCalendars : [];
+        const missingHtml = missingCals.length > 0
+          ? `<div style="margin-top:8px; padding:8px; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; font-size:12px; color:#d9480f;">⚠️ 미발견 캘린더(기본 캘린더로 대체됨): <b>${escapeHtml(missingCals.join(', '))}</b></div>`
+          : `<div style="margin-top:8px; padding:8px; background:#ebfbee; border:1px solid #b2f2bb; border-radius:6px; font-size:12px; color:#2b8a3e;">✅ 7개 업무 캘린더 모두 정상 인식됨</div>`;
+
+        openGcalDiagModal(`
+          <div style="padding:10px 12px; background:#ebfbee; border:1px solid #8ce99a; border-radius:6px; color:#2b8a3e; font-weight:800; margin-bottom:12px;">
+            ✅ 구글 캘린더 양방향 동기화 완료! (2026-12-01 이후 일정 기준)
+          </div>
+          <div style="margin-bottom:8px;"><b>1. 구글 캘린더 → 대시보드 가져오기:</b> 조회 ${pulledEvents.length}건 / 신규 반영 <b>${addedCount}건</b></div>
+          <div style="margin-bottom:8px;"><b>2. 대시보드 → 구글 캘린더 반영:</b> 총 <b>${pushData.syncedCount || 0}건</b> 생성 (기존 자동일정 ${pushData.deletedCount || 0}건 갱신)</div>
+          <div style="margin-bottom:8px;"><b>3. 캘린더별 반영 상세:</b><br><div style="margin-top:4px;">${breakdownHtml}</div></div>
+          ${missingHtml}
+          <div style="margin-top:10px; font-size:11.5px; color:#868e96;">※ 2026년 11월 이전 데이터와 시간이 지정된 일정은 안전하게 보호되었습니다.</div>
+        `);
+
+        showToast(`✅ 구글 캘린더 동기화 완료! (반영 ${pushData.syncedCount || 0}건)`, 'success');
+      } catch (err) {
+        console.error('구글 캘린더 동기화 실패:', err);
+        openGcalDiagModal(`
+          <div style="padding:10px 12px; background:#fff5f5; border:1px solid #ffa8a8; border-radius:6px; color:#c92a2a; font-weight:800; margin-bottom:12px;">
+            ❌ 구글 캘린더 연동 실패
+          </div>
+          <div style="background:#f8f9fa; border:1px solid #dee2e6; border-radius:6px; padding:10px; margin-bottom:12px; font-size:12.5px;">
+            <b>오류 원인:</b> ${escapeHtml(err.message)}
+          </div>
+          <div style="font-size:12px; color:#495057; line-height:1.6;">
+            <b>[해결 체크리스트]</b><br>
+            1. <b>Google Apps Script</b>의 <code>Code.gs</code>를 최신 <b>v3 코드</b>로 저장했는지 확인<br>
+            2. 우측 상단 <b>[배포] → [배포 관리] → 연필(수정) → 새 버전</b> 선택 후 재배포<br>
+            3. 배포 설정의 <b>액세스 권한이 있는 사용자</b>가 반드시 <b>[모든 사용자]</b>인지 확인<br>
+            4. 대시보드 <b>[⚙️ 프로젝트 관리]</b>의 웹앱 URL이 <code>/exec</code>로 끝나는지 확인
+          </div>
+        `);
+        showToast(`⚠️ 캘린더 연동 실패: 팝업에서 원인을 확인하세요.`, 'error');
+      } finally {
+        btn.disabled = false;
+        if (gcalHasUnsyncedChanges) {
+          btn.classList.add('btn-gcal-dirty');
+          btn.textContent = '🔄 캘린더 반영 필요 (클릭)';
+        } else {
+          btn.classList.remove('btn-gcal-dirty');
+          btn.textContent = '🔄 구글 캘린더 동기화';
+        }
       }
     }
 
@@ -3528,24 +3704,25 @@
       }
 
       Promise.resolve(saveToFirebase()).then(() => {
-        if (syncPayload) syncAllocationToGoogleCalendar('upsert', syncPayload);
+        if (endDate >= '2026-12-01') markGcalUnsynced();
       });
       closeAllocModal();
       render();
-      showToast('일정이 저장되었습니다.', 'success');
+      showToast('일정이 저장되었습니다. 구글 캘린더 반영은 상단 [🔄 캘린더 반영 필요] 버튼을 눌러주세요.', 'success');
     }
 
     function requestDeleteAllocation() {
       if (!editingAllocId) return;
       const targetId = editingAllocId;
+      const targetAlloc = allocations.find(a => a.id === targetId);
       showConfirm('해당 투입 일정을 삭제하시겠습니까?', () => {
         allocations = allocations.filter(a => a.id !== targetId);
         Promise.resolve(saveToFirebase()).then(() => {
-          syncAllocationToGoogleCalendar('delete', { allocId: String(targetId) });
+          if (!targetAlloc || targetAlloc.endDate >= '2026-12-01') markGcalUnsynced();
         });
         closeAllocModal();
         render();
-        showToast('일정이 삭제되었습니다.', 'success');
+        showToast('일정이 삭제되었습니다. 구글 캘린더 반영은 상단 [🔄 캘린더 반영 필요] 버튼을 눌러주세요.', 'success');
       });
     }
 
