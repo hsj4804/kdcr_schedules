@@ -2456,9 +2456,22 @@
         }
         if (!res.ok || !data.ok) throw new Error(data.error || '캘린더 가져오기 실패');
 
-        const pulled = Array.isArray(data.items) ? data.items : [];
+        if (!Array.isArray(data.items)) {
+          throw new Error(`현재 Apps Script가 구버전(${data.version || 'v7.1'})으로 배포되어 있습니다. Apps Script에 v7.3 코드를 붙여넣고 [배포 관리 → 새 버전 배포]를 먼저 실행해 주세요.`);
+        }
+
+        const pulled = data.items;
         if (pulled.length === 0) {
-          showToast(`${viewYear}년 ${viewMonth}월 구글 캘린더에서 가져올 조건 부합 일정이 없습니다.`, 'info');
+          const skipList = Array.isArray(data.skippedReasons) ? data.skippedReasons : [];
+          openGcalDiagModal(`
+            <div style="padding:10px 12px; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; color:#d9480f; font-weight:800; margin-bottom:10px;">
+              ℹ️ ${viewYear}년 ${viewMonth}월 가져올 일정이 없습니다. (${escapeHtml(data.version || 'v7.3')})
+            </div>
+            <div style="font-size:12px; color:#495057;">
+              제외/미매칭 사유 (${skipList.length}건):<br>
+              ${skipList.length > 0 ? skipList.map(x => `• ${escapeHtml(x)}`).join('<br>') : '해당 월 5개 캘린더에 등록된 일정이 없습니다.'}
+            </div>
+          `);
           return;
         }
 
@@ -4238,19 +4251,22 @@
       render();
       if (endDate >= '2026-12-01') markGcalUnsynced();
 
-      // 노션 투입현황 DB에 동시 저장 후 notionPageId 기록 및 저장 결과 즉시 검증
+      // 1차로 Firebase에 즉시 저장 (노션 응답 대기 중 유실 방지)
+      await saveToFirebase();
+
+      // 2차로 노션 투입현황 DB에 저장 후 notionPageId 기록
       if (targetAlloc) {
         const pushResult = await pushSingleScheduleToNotion(targetAlloc);
         if (pushResult && pushResult.ok && pushResult.notionPageId) {
           targetAlloc.notionPageId = pushResult.notionPageId;
+          await saveToFirebase();
           showToast('✅ 노션 [KCDR 인원 투입현황] DB와 대시보드에 동시 저장되었습니다.', 'success');
         } else if (pushResult && pushResult.error) {
           showToast(`⚠️ 대시보드 저장됨 / 노션 저장 실패: ${pushResult.error}`, 'error');
         } else {
-          showToast('일정이 저장되었습니다.', 'info');
+          showToast('일정이 대시보드에 저장되었습니다. (제외 키워드 또는 Worker URL 미설정 여부 확인)', 'info');
         }
       }
-      await saveToFirebase();
     }
 
     function requestDeleteAllocation() {
