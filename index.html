@@ -124,8 +124,20 @@
       align-items: center;
       gap: 6px;
     }
-    .month-picker { display: flex; align-items: center; gap: 10px; }
-    .month-picker h2 { font-size: 18px; font-weight: 800; min-width: 120px; text-align: center; }
+    .month-picker { display: flex; align-items: center; gap: 12px; }
+    .month-picker h2 {
+      font-size: 36px;
+      font-weight: 900;
+      min-width: 240px;
+      text-align: center;
+      padding: 6px 24px;
+      background: linear-gradient(135deg, #1864ab 0%, #1971c2 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 3px 10px rgba(24, 100, 171, 0.22);
+      line-height: 1.25;
+    }
     
     .action-buttons { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
     
@@ -191,15 +203,34 @@
     }
     .notion-status-pill.connected { background: #d3f9d8; color: #2b8a3e; }
     .portal-hub-grid {
-      display: grid;
-      grid-template-columns: 0.95fr 1.4fr 1.05fr 0.8fr;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
-    @media (max-width: 1400px) {
-      .portal-hub-grid { grid-template-columns: 1fr 1.35fr; }
+    .portal-hub-row-top {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.85fr;
+      gap: 10px;
     }
-    @media (max-width: 768px) {
-      .portal-hub-grid { grid-template-columns: 1fr; }
+    .portal-hub-row-bottom {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .kanban-card-content {
+      font-size: 11.5px;
+      color: #495057;
+      line-height: 1.38;
+      word-break: keep-all;
+      white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    @media (max-width: 1100px) {
+      .portal-hub-row-top { grid-template-columns: 1fr; }
     }
     .portal-card {
       background: #ffffff;
@@ -333,18 +364,39 @@
       font-size: 13px;
       font-weight: 800;
       color: #111111;
-      margin-bottom: 4px;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid #e9ecef;
       word-break: keep-all;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .kanban-card-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 3px 0;
+      font-size: 11.5px;
+    }
+    .kanban-card-row.has-divider {
+      border-bottom: 1px dashed #e9ecef;
+      padding-bottom: 5px;
+      margin-bottom: 3px;
+    }
+    .kanban-row-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #868e96;
+      min-width: 32px;
+      flex-shrink: 0;
+    }
     .kanban-card-meta {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
+      flex-direction: column;
+      gap: 2px;
     }
     .assignee-badge {
       display: inline-flex;
@@ -554,15 +606,48 @@
     .cell-outdoor { height: 38px; padding: 0; position: relative; cursor: pointer; }
     .cell-outdoor:hover { filter: brightness(0.95); }
 
-    /* 내업 셀 (3행 슬롯: 상·중 프로젝트 / 하 근태·기타) */
-    .cell-indoor { height: 81px; padding: 0; vertical-align: top; }
+    /* 내업 셀 (2행 슬롯: 순수 프로젝트 내업) */
+    .cell-indoor { height: 56px; padding: 0; vertical-align: top; }
     .indoor-slots { display: flex; flex-direction: column; height: 100%; }
     .indoor-slot {
       flex: 1;
-      height: 27px;
+      height: 28px;
       border-bottom: 1px dashed #e9ecef;
       position: relative;
       cursor: pointer;
+    }
+    .res-num-badge {
+      display: inline-block;
+      margin-right: 4px;
+      color: #1864ab;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+    .unfilled-guide-banner {
+      background: #fff5f5;
+      border: 1px solid #ffc9c9;
+      border-left: 4px solid #e03131;
+      color: #862e2e;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .bottom-admin-bar {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 8px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
     }
     .indoor-slot.slot-bottom {
       border-top: 1px solid #ced4da;
@@ -737,13 +822,12 @@
   <!-- 메인 앱 컨테이너 -->
   <div id="appContainer" style="display:none;">
 
-    <!-- 상태 바 -->
-    <div class="status-bar no-print">
+    <!-- 상태 바 (실시간 연동 표시만 간결하게 유지) -->
+    <div class="status-bar no-print" style="width:fit-content; padding:5px 12px;">
       <div class="status-left">
         <span class="status-indicator" id="statusDot"></span>
-        <span id="statusText">익명 인증 및 Firebase 실시간 연결 중...</span>
+        <span id="statusText">실시간 연동 중...</span>
       </div>
-      <div style="font-size:11.5px; color:#1864ab;">🔐 시크릿 팀 링크 인증됨 · 노션 투입현황 DB 양방향 연동</div>
     </div>
 
     <!-- 상단 컨트롤 -->
@@ -758,13 +842,11 @@
           <h2 id="currentMonthTitle">2026년 12월</h2>
           <button class="btn" onclick="changeMonth(1)">다음달 &gt;</button>
         </div>
-        <button class="btn btn-dashboard" onclick="openDashboardModal()">📊 프로젝트별 투입공수 및 KPI 대시보드</button>
       </div>
 
       <div class="action-buttons">
         <button class="btn" onclick="scrollToThisWeekMonday()">📅 금주 월요일로 이동</button>
         <button class="btn" onclick="copyTeamShareLink()">🔗 팀 공유 링크 복사</button>
-        <button class="btn" onclick="openSettingsModal()">⚙️ 프로젝트 관리</button>
       </div>
     </div>
 
@@ -777,12 +859,13 @@
           <span class="notion-status-pill" id="notionSchedulePill">📋 노션 투입현황 미연결</span>
           <button class="btn btn-xs" id="notionSchedulePullBtn" onclick="syncSchedulesFromNotion(true)" title="노션(KCDR 인원 투입현황 DB)에서 직접 수정·추가한 데이터를 대시보드로 불러옵니다">📥 노션 불러오기</button>
           <span class="notion-status-pill" id="gcalStatusPill" style="display:none;">📅 구글 캘린더 미설정</span>
-          <button class="btn btn-xs" id="gcalTestSyncBtn" onclick="testAndSyncGoogleCalendar()" title="노션 DB에 저장된 프로젝트 투입·근태 일정을 5개 구글 캘린더에 1주일 단위 연속 기간으로 반영">🔄 노션→캘린더 동기화</button>
         </div>
         <button class="btn btn-xs" id="toggleHubBtn" onclick="togglePortalHub()">▲ 허브 접기</button>
       </div>
 
       <div class="portal-hub-grid" id="portalHubGrid">
+        <!-- 상단 줄: 공지사항 · [요청사항] · 업무 퀵링크 허브 -->
+        <div class="portal-hub-row-top">
         <!-- 카드 1: 공지사항 -->
         <div class="portal-card">
           <div class="portal-card-header">
@@ -794,36 +877,6 @@
             </div>
           </div>
           <ul class="notice-list" id="noticeListUI"></ul>
-        </div>
-
-        <!-- 카드 2: 업무배분 현황 (노션 DB 칸반보드: 배정 | 진행중 | 완료) -->
-        <div class="portal-card">
-          <div class="portal-card-header">
-            <div class="portal-card-title" style="font-size:13.5px; cursor:pointer;" onclick="openKanbanNotionDbPopup()" title="클릭 시 노션 업무배분 DB 팝업창 열기">
-              📋 업무배분 현황 <span style="font-size:11px; font-weight:600; color:#1971c2;">(노션 팝업 ↗)</span>
-            </div>
-            <div class="portal-card-actions">
-              <button class="btn btn-primary btn-xs" onclick="openTaskFormModal()">+ 배정</button>
-              <button class="btn btn-xs" onclick="openKanbanNotionDbPopup()" title="노션 업무배분 페이지 팝업 열기">노션창</button>
-              <button class="btn btn-xs" onclick="fetchPortalData(true)" title="새로고침">↻</button>
-              <button class="btn btn-xs" onclick="openFullKanbanModal()">크게보기</button>
-            </div>
-          </div>
-          <div id="kanbanConfigNotice" style="display:none; font-size:12px; color:#d9480f; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; padding:10px; line-height:1.45; margin-top:4px;"></div>
-          <div class="kanban-mini-grid" id="kanbanMiniGrid">
-            <div class="kanban-col">
-              <div class="kanban-col-head todo"><span>📌 배정</span><span id="kbCountTodo">0</span></div>
-              <div id="kbListTodo" style="display:flex; flex-direction:column; gap:6px;"></div>
-            </div>
-            <div class="kanban-col">
-              <div class="kanban-col-head doing"><span>🚀 진행중</span><span id="kbCountDoing">0</span></div>
-              <div id="kbListDoing" style="display:flex; flex-direction:column; gap:6px;"></div>
-            </div>
-            <div class="kanban-col">
-              <div class="kanban-col-head done"><span>✅ 완료</span><span id="kbCountDone">0</span></div>
-              <div id="kbListDone" style="display:flex; flex-direction:column; gap:6px;"></div>
-            </div>
-          </div>
         </div>
 
         <!-- 카드 3: [요청사항] 게시판 -->
@@ -873,6 +926,40 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <!-- 하단 줄: 업무배분 현황 (전체 폭) -->
+        <div class="portal-hub-row-bottom">
+        <!-- 카드 2: 업무배분 현황 (노션 DB 칸반보드: 배정 | 진행중 | 완료) -->
+        <div class="portal-card">
+          <div class="portal-card-header">
+            <div class="portal-card-title" style="font-size:13.5px; cursor:pointer;" onclick="openKanbanNotionDbPopup()" title="클릭 시 노션 업무배분 DB 팝업창 열기">
+              📋 업무배분 현황 <span style="font-size:11px; font-weight:600; color:#1971c2;">(노션 팝업 ↗)</span>
+            </div>
+            <div class="portal-card-actions">
+              <button class="btn btn-primary btn-xs" onclick="openTaskFormModal()">+ 배정</button>
+              <button class="btn btn-xs" onclick="openKanbanNotionDbPopup()" title="노션 업무배분 페이지 팝업 열기">노션창</button>
+              <button class="btn btn-xs" onclick="fetchPortalData(true)" title="새로고침">↻</button>
+              <button class="btn btn-xs" onclick="openFullKanbanModal()">크게보기</button>
+            </div>
+          </div>
+          <div id="kanbanConfigNotice" style="display:none; font-size:12px; color:#d9480f; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; padding:10px; line-height:1.45; margin-top:4px;"></div>
+          <div class="kanban-mini-grid" id="kanbanMiniGrid">
+            <div class="kanban-col">
+              <div class="kanban-col-head todo"><span>📌 배정</span><span id="kbCountTodo">0</span></div>
+              <div id="kbListTodo" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-head doing"><span>🚀 진행중</span><span id="kbCountDoing">0</span></div>
+              <div id="kbListDoing" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-head done"><span>✅ 완료</span><span id="kbCountDone">0</span></div>
+              <div id="kbListDone" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+        </div>
       </div>
     </div>
 
@@ -880,11 +967,16 @@
     <div class="section-container no-print">
       <div class="section-title">
         <span class="badge-outdoor">외업</span>
-        <span>[외업] 현장투입인원 · 근태(#휴가·교육)</span>
+        <span>[외업] 현장투입인원 · 근태(#휴가·교육) <span id="outdoorMemberCount" style="font-size:12px; color:#1864ab; font-weight:700;"></span></span>
         <button class="btn btn-xs" id="openScheduleNotionDbBtn" onclick="openScheduleNotionDbPopup()" style="display:none; background:#f8f9fa; color:#1864ab; border-color:#74c0fc;">노션 투입현황 DB 팝업 ↗</button>
+        <button class="btn btn-xs gcal-sync-trigger-btn" id="gcalTestSyncBtn" onclick="testAndSyncGoogleCalendar()" title="노션 DB에 저장된 프로젝트 투입·근태 일정을 5개 구글 캘린더 특성에 맞게 반영">🔄 노션→캘린더 동기화</button>
+        <button class="btn btn-xs" id="gcalPullBtn" onclick="pullSchedulesFromGoogleCalendar()" style="background:#edf2ff; border-color:#91a7ff; color:#364fc7;" title="구글 캘린더에서 조건에 맞는 일정만 대시보드로 단방향 가져오기 (캘린더 수정 없음)">📥 캘린더→대시보드 가져오기</button>
         <span style="font-size:11.5px; font-weight:500; color:#868e96; margin-left:auto;">
-          범례: 프로젝트(기호없음) · <b>#</b>휴가·교육·예비군(외업표기/KPI제외) · <span style="background:#ffe3e3; color:#c92a2a; padding:1px 5px; border-radius:3px;">붉은칸</span> 미입력 평일
+          범례: 프로젝트(기호없음) · <b>*</b>야간근무(내업) · <b>#</b>휴가·교육(외업/KPI제외) · <span style="background:#ffe3e3; color:#c92a2a; padding:1px 5px; border-radius:3px;">붉은칸</span> 미입력 평일
         </span>
+      </div>
+      <div class="unfilled-guide-banner">
+        📌 <b>[입력 안내]</b> 붉은색으로 표시된 평일 셀은 아직 투입 일정이 등록되지 않은 날짜입니다. 정확한 공수 집계와 팀 업무 공유를 위해 붉은색 셀이 남지 않도록 각자의 외업·내업 또는 근태 일정을 누락 없이 입력해 주시기 바랍니다. (미입력 일자는 업무 미등록으로 처리됩니다.)
       </div>
       <div class="timeline-wrapper" id="outdoorScrollWrapper">
         <table class="timeline-table" id="outdoorTable">
@@ -897,11 +989,12 @@
       </div>
     </div>
 
-    <!-- 2. [내업] 투입인원 섹션 (1·2·3칸: 순수 프로젝트 내업) -->
+    <!-- 2. [내업] 투입인원 섹션 (1·2칸: 순수 프로젝트 내업) -->
     <div class="section-container no-print">
       <div class="section-title">
         <span class="badge-indoor">내업</span>
-        <span>[내업] 투입인원 (1·2·3칸: 프로젝트 내업)</span>
+        <span>[내업] 투입인원 (1·2칸: 프로젝트 내업 · 야간근무 시 <b>*</b> 표기)</span>
+        <button class="btn btn-xs gcal-sync-trigger-btn" id="gcalTestSyncBtnIndoor" onclick="testAndSyncGoogleCalendar()" title="노션 DB에 저장된 프로젝트 투입·근태 일정을 5개 구글 캘린더 특성에 맞게 반영">🔄 노션→캘린더 동기화</button>
       </div>
       <div class="timeline-wrapper" id="indoorScrollWrapper">
         <table class="timeline-table" id="indoorTable">
@@ -911,6 +1004,17 @@
           </thead>
           <tbody id="indoorBody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- 하단 관리 및 KPI 대시보드 바 -->
+    <div class="bottom-admin-bar no-print">
+      <div style="font-size:12.5px; color:#495057; font-weight:600;">
+        📊 월간 공수·KPI 보고서 출력 및 프로젝트·연동 URL 관리
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-dashboard" onclick="openDashboardModal()">📊 프로젝트별 투입공수 및 KPI 대시보드</button>
+        <button class="btn" onclick="openSettingsModal()">⚙️ 프로젝트 관리</button>
       </div>
     </div>
 
@@ -1051,6 +1155,10 @@
           <input type="text" id="tfTitle" placeholder="예: 김포 현장 외관조사망도 CAD 작성">
         </div>
         <div class="form-group">
+          <label>내용 (상세 업무 내용)</label>
+          <textarea id="tfContent" rows="3" placeholder="예: 1~3층 균열·누수 망도 보완 및 사진대지 정리"></textarea>
+        </div>
+        <div class="form-group">
           <label>초기 상태</label>
           <select id="tfStatus">
             <option value="배정">배정 (시작 전)</option>
@@ -1083,6 +1191,10 @@
         <div class="form-group">
           <label>업무명</label>
           <input type="text" id="teTitle">
+        </div>
+        <div class="form-group">
+          <label>내용 (상세 업무 내용)</label>
+          <textarea id="teContent" rows="3" placeholder="업무 상세 내용을 입력하세요"></textarea>
         </div>
         <div class="form-group">
           <label>진행 상태 (변경 후 저장 시 대시보드 &amp; 노션 즉시 반영)</label>
@@ -1126,11 +1238,10 @@
           </select>
         </div>
         <div class="form-group" id="slotSelectGroup" style="display:none;">
-          <label>내업 작업 칸 (동시 수행 프로젝트 구분)</label>
+          <label>내업 작업 칸 (동시 수행 프로젝트 2칸 구분)</label>
           <select id="modalSlot">
             <option value="1">1번 칸 (상단 - 프로젝트)</option>
-            <option value="2">2번 칸 (중단 - 프로젝트)</option>
-            <option value="3">3번 칸 (하단 - 프로젝트)</option>
+            <option value="2">2번 칸 (하단 - 프로젝트)</option>
           </select>
         </div>
         <div class="form-group">
@@ -1152,7 +1263,7 @@
         <div class="form-group" style="background:#f8f9fa; padding:9px 10px; border-radius:6px; border:1px solid #e9ecef;">
           <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:12.5px; color:#212529;">
             <input type="checkbox" id="modalOvertimeCheck" style="width:16px; height:16px;">
-            <span>🌙 추가투입(야간/연장) 포함 <span style="font-size:11px; color:#1971c2;">(KPI +0.3점/일 가산 및 야간 아이콘 표시)</span></span>
+            <span>* 추가투입(야간근무) 포함 <span style="font-size:11px; color:#1971c2;">(내업 일정에 * 표기 · KPI +0.3점/일 가산)</span></span>
           </label>
         </div>
         <div class="modal-actions">
@@ -1701,7 +1812,7 @@
         auth.signInAnonymously()
           .then(() => {
             document.getElementById('statusDot').style.background = '#40c057';
-            document.getElementById('statusText').textContent = '🟢 익명 인증 완료 · 실시간 클라우드 및 노션 DB 연결됨';
+            document.getElementById('statusText').textContent = '실시간 연동됨';
             initRealtimeSync();
           })
           .catch(() => {
@@ -1800,7 +1911,7 @@
           console.warn('[Firebase 보호] siteScheduleData가 비어 있어 자동 덮어쓰기를 건너뛰었습니다.');
         }
         document.getElementById('statusDot').style.background = '#40c057';
-        document.getElementById('statusText').textContent = '🟢 실시간 클라우드 & 노션 투입현황 DB 연동됨';
+        document.getElementById('statusText').textContent = '실시간 연동됨';
         updateGcalStatusBadge();
         render();
 
@@ -2035,8 +2146,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          const d = await r.json().catch(() => ({ ok: false }));
-          if (r.ok && d.ok) return alloc.notionPageId;
+          const d = await r.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
+          if (r.ok && d.ok) return { ok: true, notionPageId: alloc.notionPageId };
         }
 
         const createRes = await fetch(`${baseUrl}/schedules`, {
@@ -2044,14 +2155,15 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const created = await createRes.json().catch(() => ({ ok: false }));
+        const created = await createRes.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
         if (createRes.ok && created.ok && created.created && created.created[0]) {
-          return created.created[0].notionPageId;
+          return { ok: true, notionPageId: created.created[0].notionPageId };
         }
+        return { ok: false, notionPageId: null, error: created.error || `HTTP ${createRes.status}` };
       } catch (err) {
         console.error('Push single schedule to Notion error:', err);
+        return { ok: false, notionPageId: null, error: err.message };
       }
-      return null;
     }
 
     // 개별 일정을 노션 투입현황 DB에서 삭제(보관)
@@ -2158,7 +2270,7 @@
       hubCollapsed = !hubCollapsed;
       const grid = document.getElementById('portalHubGrid');
       const btn = document.getElementById('toggleHubBtn');
-      grid.style.display = hubCollapsed ? 'none' : 'grid';
+      grid.style.display = hubCollapsed ? 'none' : 'flex';
       btn.textContent = hubCollapsed ? '▼ 허브 펼치기' : '▲ 허브 접기';
     }
 
@@ -2175,23 +2287,24 @@
     }
 
     let gcalHasUnsyncedChanges = false;
+    function setAllGcalSyncButtons(text, isDirty, disabled = null) {
+      document.querySelectorAll('.gcal-sync-trigger-btn').forEach(btn => {
+        if (text !== null) btn.textContent = text;
+        if (isDirty === true) btn.classList.add('btn-gcal-dirty');
+        else if (isDirty === false) btn.classList.remove('btn-gcal-dirty');
+        if (disabled !== null) btn.disabled = disabled;
+      });
+    }
+
     function markGcalUnsynced() {
       if (!(portalConfig.gcalWebhookUrl || '').trim()) return;
       gcalHasUnsyncedChanges = true;
-      const btn = document.getElementById('gcalTestSyncBtn');
-      if (btn) {
-        btn.classList.add('btn-gcal-dirty');
-        btn.textContent = '🔄 캘린더 반영 필요 (클릭)';
-      }
+      setAllGcalSyncButtons('🔄 캘린더 반영 필요 (클릭)', true);
     }
 
     function clearGcalUnsynced() {
       gcalHasUnsyncedChanges = false;
-      const btn = document.getElementById('gcalTestSyncBtn');
-      if (btn) {
-        btn.classList.remove('btn-gcal-dirty');
-        btn.textContent = '🔄 노션→캘린더 동기화';
-      }
+      setAllGcalSyncButtons('🔄 노션→캘린더 동기화', false);
     }
 
     function openGcalDiagModal(htmlContent) {
@@ -2213,9 +2326,7 @@
         return;
       }
 
-      const btn = document.getElementById('gcalTestSyncBtn');
-      btn.disabled = true;
-      btn.textContent = '⏳ 노션 데이터 가공·캘린더 반영 중...';
+      setAllGcalSyncButtons('⏳ 노션 데이터 가공·캘린더 반영 중...', null, true);
 
       try {
         const pushRes = await fetch(webhookUrl, {
@@ -2295,13 +2406,152 @@
         `);
         showToast(`⚠️ 캘린더 연동 실패: 팝업에서 원인을 확인하세요.`, 'error');
       } finally {
-        btn.disabled = false;
         if (gcalHasUnsyncedChanges) {
-          btn.classList.add('btn-gcal-dirty');
-          btn.textContent = '🔄 캘린더 반영 필요 (클릭)';
+          setAllGcalSyncButtons('🔄 캘린더 반영 필요 (클릭)', true, false);
         } else {
-          btn.classList.remove('btn-gcal-dirty');
-          btn.textContent = '🔄 노션→캘린더 동기화';
+          setAllGcalSyncButtons('🔄 노션→캘린더 동기화', false, false);
+        }
+      }
+    }
+
+
+    // [신규 기능] 구글 캘린더 -> 대시보드 단방향 가져오기 (조건 부합 일정만 반영, 캘린더 수정 없음)
+    async function pullSchedulesFromGoogleCalendar() {
+      const webhookUrl = (portalConfig.gcalWebhookUrl || '').trim();
+      if (!webhookUrl) {
+        showToast('먼저 하단 [⚙️ 프로젝트 관리]에서 구글 캘린더 연동 웹앱 URL을 입력해 주세요.', 'error');
+        openSettingsModal(true);
+        return;
+      }
+
+      const btn = document.getElementById('gcalPullBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 캘린더 조회 중...';
+      }
+
+      try {
+        const totalDays = new Date(viewYear, viewMonth, 0).getDate();
+        const startDate = formatDate(viewYear, viewMonth, 1);
+        const endDate = formatDate(viewYear, viewMonth, totalDays);
+        const memberNames = resources.map(r => r.name);
+
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'pull_to_dashboard',
+            startDate,
+            endDate,
+            memberNames
+          })
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('Apps Script v7.2 배포가 필요합니다. [배포 관리 → 새 버전 배포] 후 다시 시도해 주세요.');
+        }
+        if (!res.ok || !data.ok) throw new Error(data.error || '캘린더 가져오기 실패');
+
+        const pulled = Array.isArray(data.items) ? data.items : [];
+        if (pulled.length === 0) {
+          showToast(`${viewYear}년 ${viewMonth}월 구글 캘린더에서 가져올 조건 부합 일정이 없습니다.`, 'info');
+          return;
+        }
+
+        let addedCount = 0;
+        const newlyAdded = [];
+        const baseTs = Date.now();
+
+        pulled.forEach((it, idx) => {
+          const cleanProj = String(it.projectName || '').replace(/^[*#$]+/, '').trim();
+          const resName = String(it.resourceName || '').trim();
+          if (!cleanProj || !resName || !it.startDate) return;
+
+          const resObj = resources.find(r => r.name.trim() === resName || r.name.trim().split(' ')[0] === resName.split(' ')[0]);
+          if (!resObj) return;
+
+          const isAtt = it.category === 'ETC' || ATTENDANCE_ETC_KEYWORDS.some(kw => cleanProj.includes(kw));
+          let projObj = projects.find(p => p.name.replace(/^[*#$]+/, '').trim() === cleanProj);
+          if (!projObj) {
+            projObj = {
+              id: 'p_cal_' + baseTs + '_' + idx,
+              category: isAtt ? 'ETC' : 'PROJECT',
+              name: cleanProj,
+              color: DISTINCT_20_COLORS[projects.length % DISTINCT_20_COLORS.length],
+              budgetMD: 0
+            };
+            projects.push(projObj);
+          }
+
+          const finalType = isAtt ? 'OUTDOOR' : (it.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
+          const sDate = it.startDate;
+          const eDate = (it.endDate && it.endDate >= sDate) ? it.endDate : sDate;
+
+          // 동일 인원·프로젝트·구분·기간 중복 건너뛰기
+          const exists = allocations.some(a =>
+            a.resourceId === resObj.id &&
+            a.projectId === projObj.id &&
+            (a.type || 'OUTDOOR') === finalType &&
+            a.startDate === sDate &&
+            a.endDate === eDate
+          );
+          if (exists) return;
+
+          let finalSlot = 1;
+          if (finalType === 'INDOOR') {
+            const slot1Busy = allocations.some(a =>
+              a.resourceId === resObj.id && a.type === 'INDOOR' && (Number(a.slot) || 1) === 1 &&
+              sDate <= a.endDate && eDate >= a.startDate
+            );
+            finalSlot = slot1Busy ? 2 : 1;
+          }
+
+          const newAlloc = {
+            id: 'cal_' + baseTs + '_' + idx,
+            type: finalType,
+            slot: finalSlot,
+            resourceId: resObj.id,
+            projectId: projObj.id,
+            startDate: sDate,
+            endDate: eDate,
+            isOvertime: false
+          };
+          allocations.push(newAlloc);
+          newlyAdded.push(newAlloc);
+          addedCount++;
+        });
+
+        if (addedCount === 0) {
+          showToast('캘린더 일정이 이미 모두 대시보드에 반영되어 있습니다.', 'info');
+          return;
+        }
+
+        render();
+        await saveToFirebase();
+
+        // 가져온 신규 일정 노션 DB에도 동기화 (기본 저장소 노션 유지)
+        let notionSaved = 0;
+        for (const a of newlyAdded) {
+          const r = await pushSingleScheduleToNotion(a);
+          if (r && r.ok && r.notionPageId) {
+            a.notionPageId = r.notionPageId;
+            notionSaved++;
+          }
+        }
+        if (notionSaved > 0) await saveToFirebase();
+
+        showToast(`✅ 구글 캘린더에서 ${addedCount}건을 대시보드로 가져왔습니다! (노션 ${notionSaved}건 저장)`, 'success');
+      } catch (err) {
+        console.error('Calendar pull error:', err);
+        showToast(`캘린더 가져오기 실패: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '📥 캘린더→대시보드 가져오기';
         }
       }
     }
@@ -2584,6 +2834,37 @@
       { bg: "#f8f0fc", border: "#e599f7", text: "#862e9c", iconBg: "#ae3ec9" }
     ];
 
+    // 노션 담당자 표기(영문 성·이름만 기재 등)를 팀원 전체 성+이름으로 보정
+    function resolveFullAssigneeName(rawName) {
+      const n = String(rawName || "").trim();
+      if (!n) return "";
+      const lower = n.toLowerCase();
+      const aliasMap = {
+        "kwon": "권효중",
+        "hyojung": "권효중",
+        "jongmin": "백종민",
+        "taewon": "강태원",
+        "sanghyuk": "남상혁",
+        "hyunkyung": "이현경",
+        "hyeongjun": "김형준",
+        "junryeol": "박준렬",
+        "hyeonseok": "조현석",
+        "seonghwan": "홍성환"
+      };
+      if (aliasMap[lower]) return aliasMap[lower];
+      // 팀원 목록에서 성+이름 전체 일치 또는 이름(뒤 2글자) 일치 시 전체 성명 반환
+      const exact = resources.find(r => r.name.trim().split(" ")[0] === n);
+      if (exact) return exact.name.trim().split(" ")[0];
+      if (n.length === 2) {
+        const byGiven = resources.find(r => {
+          const base = r.name.trim().split(" ")[0];
+          return base.length >= 3 && base.endsWith(n);
+        });
+        if (byGiven) return byGiven.name.trim().split(" ")[0];
+      }
+      return n;
+    }
+
     function getAssigneeBadgeHtml(assigneeStr) {
       const raw = (assigneeStr || "").trim();
       if (!raw) {
@@ -2592,7 +2873,7 @@
           <span>미배정</span>
         </span>`;
       }
-      const names = raw.split(",").map(s => s.trim()).filter(Boolean);
+      const names = raw.split(",").map(s => resolveFullAssigneeName(s)).filter(Boolean);
       return names.map(name => {
         let hash = 0;
         for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
@@ -2680,11 +2961,21 @@
       const renderMiniCards = (list) => {
         if (list.length === 0) return '<div style="font-size:12px; color:#adb5bd; text-align:center; padding:16px 0;">항목 없음</div>';
         return list.map(t => `
-          <div class="kanban-card-item" onclick="openTaskEditModal('${t.id}')" title="클릭하여 상태(배정/진행중/완료) 수정 또는 노션 팝업 열기">
+          <div class="kanban-card-item" onclick="openTaskEditModal('${t.id}')" title="클릭하여 상태(배정/진행중/완료) 및 내용 수정 또는 노션 팝업 열기">
             <div class="kanban-card-title">${escapeHtml(t.title)}</div>
             <div class="kanban-card-meta">
-              ${getAssigneeBadgeHtml(t.assignee)}
-              ${t.dueDate ? `<span class="kanban-due-badge">~${escapeHtml(t.dueDate)}</span>` : ''}
+              <div class="kanban-card-row has-divider">
+                <span class="kanban-row-label">내용</span>
+                <span class="kanban-card-content">${t.content ? escapeHtml(t.content) : '<span style="color:#adb5bd;">(내용 없음)</span>'}</span>
+              </div>
+              <div class="kanban-card-row has-divider">
+                <span class="kanban-row-label">담당</span>
+                ${getAssigneeBadgeHtml(t.assignee)}
+              </div>
+              <div class="kanban-card-row">
+                <span class="kanban-row-label">기한</span>
+                <span class="kanban-due-badge">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '미지정'}</span>
+              </div>
             </div>
           </div>
         `).join('');
@@ -2704,10 +2995,18 @@
           const isReal = Boolean(portalConfig.workerUrl && t.id && !String(t.id).startsWith('t'));
           return `
             <div class="kanban-full-card">
-              <div style="font-size:16px; font-weight:800; color:#111111; margin-bottom:7px; cursor:pointer;" onclick="openTaskEditModal('${t.id}')">${escapeHtml(t.title)}</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <div style="font-size:15px; font-weight:800; color:#111111; padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid #e9ecef; cursor:pointer;" onclick="openTaskEditModal('${t.id}')">${escapeHtml(t.title)}</div>
+              <div class="kanban-card-row has-divider">
+                <span class="kanban-row-label">내용</span>
+                <span class="kanban-card-content" style="-webkit-line-clamp:4;">${t.content ? escapeHtml(t.content) : '<span style="color:#adb5bd;">(내용 없음)</span>'}</span>
+              </div>
+              <div class="kanban-card-row has-divider">
+                <span class="kanban-row-label">담당</span>
                 <div style="display:flex; flex-wrap:wrap; gap:4px;">${getAssigneeBadgeHtml(t.assignee)}</div>
-                ${t.dueDate ? `<span class="kanban-due-badge">마감: ${escapeHtml(t.dueDate)}</span>` : ''}
+              </div>
+              <div class="kanban-card-row">
+                <span class="kanban-row-label">기한</span>
+                <span class="kanban-due-badge">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '미지정'}</span>
               </div>
               <div style="margin-top:9px; padding-top:7px; border-top:1px dashed #e9ecef; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
                 <div style="display:flex; gap:4px;">
@@ -2753,6 +3052,7 @@
 
       const bucket = classifyKanbanStatus(task.status);
       document.getElementById('teTitle').value = task.title || '';
+      document.getElementById('teContent').value = task.content || '';
       document.getElementById('teStatus').value = bucket === 'DONE' ? '완료' : (bucket === 'DOING' ? '진행중' : '배정');
       document.getElementById('teAssignee').value = task.assignee || '';
       document.getElementById('teDueDate').value = task.rawDueDate || '';
@@ -2781,6 +3081,7 @@
       if (!editingTaskId) return;
       const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
       const title = (document.getElementById('teTitle').value || '').trim();
+      const content = (document.getElementById('teContent').value || '').trim();
       const status = document.getElementById('teStatus').value;
       const assignee = (document.getElementById('teAssignee').value || '').trim();
       const dueDate = (document.getElementById('teDueDate').value || '').trim();
@@ -2798,7 +3099,7 @@
         const res = await fetch(`${baseUrl}/tasks/${editingTaskId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, status, assignee, dueDate })
+          body: JSON.stringify({ title, content, status, assignee, dueDate })
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '업무 수정 실패');
@@ -2836,6 +3137,7 @@
         return;
       }
       document.getElementById('tfTitle').value = '';
+      document.getElementById('tfContent').value = '';
       document.getElementById('tfStatus').value = '배정';
       document.getElementById('tfAssignee').value = '';
       document.getElementById('tfDueDate').value = '';
@@ -2849,6 +3151,7 @@
     async function saveTaskForm() {
       const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
       const title = (document.getElementById('tfTitle').value || '').trim();
+      const content = (document.getElementById('tfContent').value || '').trim();
       const status = document.getElementById('tfStatus').value;
       const assignee = (document.getElementById('tfAssignee').value || '').trim();
       const dueDate = document.getElementById('tfDueDate').value;
@@ -2866,7 +3169,7 @@
         const res = await fetch(`${baseUrl}/tasks`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, status, assignee, dueDate })
+          body: JSON.stringify({ title, content, status, assignee, dueDate })
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '업무 등록 실패');
@@ -2993,7 +3296,10 @@
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '상태 변경 실패');
-        showToast(nextCompleted ? '완료 처리되었습니다.' : '미완료 상태로 복원되었습니다.', 'success');
+        s.completed = nextCompleted;
+        renderShareList();
+        if (activeReplyShareIdx === idx) renderReplyModalContent(idx);
+        showToast(nextCompleted ? '노션과 게시판에 완료 처리되었습니다.' : '미완료 상태로 복원되었습니다.', 'success');
         await fetchPortalData(false);
       } catch (err) {
         showToast(`상태 변경 실패: ${err.message}`, 'error');
@@ -3071,8 +3377,11 @@
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '댓글 등록 실패');
+        s.replies = nextReplies;
         document.getElementById('replyContentInput').value = '';
-        showToast('댓글이 등록되었습니다.', 'success');
+        renderReplyModalContent(activeReplyShareIdx);
+        renderShareList();
+        showToast('댓글이 노션과 게시판에 저장되었습니다.', 'success');
         await fetchPortalData(false);
       } catch (err) {
         showToast(`댓글 등록 실패: ${err.message}`, 'error');
@@ -3097,6 +3406,9 @@
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '댓글 삭제 실패');
+        s.replies = nextReplies;
+        renderReplyModalContent(activeReplyShareIdx);
+        renderShareList();
         showToast('댓글이 삭제되었습니다.', 'success');
         await fetchPortalData(false);
       } catch (err) {
@@ -3300,13 +3612,18 @@
       const tbody = document.getElementById('outdoorBody');
       tbody.innerHTML = '';
 
+      const CIRCLED_NUMS = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
       const visibleResources = resources.filter(r => !r.hidden);
-      visibleResources.forEach(res => {
+      const cntEl = document.getElementById('outdoorMemberCount');
+      if (cntEl) cntEl.textContent = `(총 ${visibleResources.length}명)`;
+
+      visibleResources.forEach((res, resIdx) => {
         const tr = document.createElement('tr');
         const tdName = document.createElement('td');
         tdName.className = 'col-resource';
         tdName.style.fontWeight = '700';
-        tdName.textContent = res.name;
+        const numMark = CIRCLED_NUMS[resIdx] || `(${resIdx + 1})`;
+        tdName.innerHTML = `<span class="res-num-badge">${numMark}</span>${escapeHtml(res.name)}`;
         tr.appendChild(tdName);
 
         for (let day = 1; day <= totalDays; day++) {
@@ -3372,7 +3689,7 @@
           const slotsWrap = document.createElement('div');
           slotsWrap.className = 'indoor-slots';
 
-          for (let slotNum = 1; slotNum <= 3; slotNum++) {
+          for (let slotNum = 1; slotNum <= 2; slotNum++) {
             const slotDiv = document.createElement('div');
             slotDiv.className = 'indoor-slot';
             slotDiv.title = `내업 ${slotNum}번 칸: 프로젝트 작업`;
@@ -3381,7 +3698,7 @@
             const activeAlloc = allocations.find(a =>
               a.resourceId === res.id &&
               a.type === 'INDOOR' &&
-              (Number(a.slot) || 1) === slotNum &&
+              Math.min(2, Math.max(1, Number(a.slot) || 1)) === slotNum &&
               currentDateStr >= a.startDate &&
               currentDateStr <= a.endDate
             );
@@ -3406,7 +3723,7 @@
       if (!project) return null;
 
       const dispName = getProjectDisplayName(project);
-      const otIcon = alloc.isOvertime ? '🌙 ' : '';
+      const otIcon = alloc.isOvertime ? (alloc.type === 'INDOOR' ? '*' : '🌙 ') : '';
 
       const bar = document.createElement('div');
       bar.className = 'allocation-bar';
@@ -3816,7 +4133,7 @@
         openNotionBtn.style.display = currentEditingNotionPageId ? "inline-block" : "none";
 
         workTypeSelect.value = alloc.type || 'OUTDOOR';
-        slotSelect.value = String(alloc.slot || 1);
+        slotSelect.value = String(Math.min(2, Math.max(1, Number(alloc.slot) || 1)));
         resSelect.value = alloc.resourceId;
         projSelect.value = alloc.projectId;
         document.getElementById('modalStartDate').value = alloc.startDate;
@@ -3830,7 +4147,7 @@
         openNotionBtn.style.display = "none";
 
         workTypeSelect.value = defaultWorkType;
-        slotSelect.value = String(defaultSlot);
+        slotSelect.value = String(Math.min(2, Math.max(1, Number(defaultSlot) || 1)));
         if (resourceId) resSelect.value = resourceId;
 
         const normalProj = projects.find(p => !p.category || p.category === 'PROJECT');
@@ -3921,14 +4238,16 @@
       render();
       if (endDate >= '2026-12-01') markGcalUnsynced();
 
-      // 노션 투입현황 DB에 동시 저장 후 notionPageId 기록
+      // 노션 투입현황 DB에 동시 저장 후 notionPageId 기록 및 저장 결과 즉시 검증
       if (targetAlloc) {
-        const notionPageId = await pushSingleScheduleToNotion(targetAlloc);
-        if (notionPageId) {
-          targetAlloc.notionPageId = notionPageId;
-          showToast('노션 [KCDR 인원 투입현황] DB와 대시보드에 동시 반영되었습니다.', 'success');
+        const pushResult = await pushSingleScheduleToNotion(targetAlloc);
+        if (pushResult && pushResult.ok && pushResult.notionPageId) {
+          targetAlloc.notionPageId = pushResult.notionPageId;
+          showToast('✅ 노션 [KCDR 인원 투입현황] DB와 대시보드에 동시 저장되었습니다.', 'success');
+        } else if (pushResult && pushResult.error) {
+          showToast(`⚠️ 대시보드 저장됨 / 노션 저장 실패: ${pushResult.error}`, 'error');
         } else {
-          showToast('일정이 저장되었습니다. (노션 SCHEDULE_DB_ID 연결 시 자동 기록됩니다)', 'info');
+          showToast('일정이 저장되었습니다.', 'info');
         }
       }
       await saveToFirebase();
