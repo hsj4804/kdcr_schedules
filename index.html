@@ -4246,11 +4246,44 @@
       currentEditingNotionPageId = null;
     }
 
+    // 주말(토·일)을 제외하고 평일 연속 구간별로 자동 분할 (토·일 단독 특수 작업은 원본 유지)
+    function splitDateRangeExcludingWeekends(startDate, endDate) {
+      const sp = startDate.split('-').map(Number);
+      const ep = endDate.split('-').map(Number);
+      const cur = new Date(sp[0], sp[1] - 1, sp[2], 12, 0, 0);
+      const endObj = new Date(ep[0], ep[1] - 1, ep[2], 12, 0, 0);
+
+      const segments = [];
+      let segStart = null;
+      let segEnd = null;
+
+      while (cur.getTime() <= endObj.getTime()) {
+        const dow = cur.getDay();
+        const ymd = formatDate(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
+        if (dow !== 0 && dow !== 6) {
+          if (!segStart) segStart = ymd;
+          segEnd = ymd;
+        } else if (segStart) {
+          segments.push({ startDate: segStart, endDate: segEnd });
+          segStart = null;
+          segEnd = null;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      if (segStart) segments.push({ startDate: segStart, endDate: segEnd });
+
+      // 토·일만 단독 입력한 특수 주말 작업은 원본 기간 유지
+      if (segments.length === 0) {
+        return [{ startDate, endDate, isWeekendOnly: true }];
+      }
+      return segments;
+    }
+
     let isSavingAllocation = false;
     async function saveAllocation() {
       if (isSavingAllocation) return;
       let workType = document.getElementById('modalWorkType').value;
-      let slot = (workType === 'INDOOR') ? Number(document.getElementById('modalSlot').value) : 1;
+      let slot = (workType === 'INDOOR') ? Math.min(2, Math.max(1, Number(document.getElementById('modalSlot').value) || 1)) : 1;
       const resId = document.getElementById('modalResource').value;
       const projId = document.getElementById('modalProject').value;
       const startDate = document.getElementById('modalStartDate').value;
@@ -4268,73 +4301,108 @@
         slot = 1;
       }
 
-      const hasConflict = allocations.some(a => {
-        if (editingAllocId && String(a.id) === String(editingAllocId)) return false;
-        if (a.resourceId !== resId) return false;
-        const isOverlap = (startDate <= a.endDate) && (endDate >= a.startDate);
-        if (!isOverlap) return false;
+      // 주말 포함 기간 입력 시 토·일을 제외하고 평일 구간별 자동 분할
+      const segments = splitDateRangeExcludingWeekends(startDate, endDate);
 
-        const existingType = a.type || 'OUTDOOR';
-        if (workType === 'OUTDOOR' && existingType === 'OUTDOOR') return true;
-        if (workType === 'INDOOR' && existingType === 'INDOOR') {
-          return (Number(a.slot) || 1) === slot;
+      // 분할된 모든 평일 구간에 대해 중복·겹침 선행 검사
+      for (const seg of segments) {
+        const hasConflict = allocations.some(a => {
+          if (editingAllocId && String(a.id) === String(editingAllocId)) return false;
+          if (a.resourceId !== resId) return false;
+          const isOverlap = (seg.startDate <= a.endDate) && (seg.endDate >= a.startDate);
+          if (!isOverlap) return false;
+
+          const existingType = a.type || 'OUTDOOR';
+          if (workType === 'OUTDOOR' && existingType === 'OUTDOOR') return true;
+          if (workType === 'INDOOR' && existingType === 'INDOOR') {
+            return Math.min(2, Math.max(1, Number(a.slot) || 1)) === slot;
+          }
+          return false;
+        });
+
+        if (hasConflict) {
+          const conflictRes = resources.find(r => r.id === resId)?.name || "해당 인원";
+          showToast(`[투입 불가] ${conflictRes}님은 평일 구간(${seg.startDate} ~ ${seg.endDate})의 같은 칸에 이미 일정이 등록되어 있습니다.`, 'error');
+          return;
         }
-        return false;
-      });
-
-      if (hasConflict) {
-        const conflictRes = resources.find(r => r.id === resId)?.name || "해당 인원";
-        showToast(`[투입 불가] ${conflictRes}님은 해당 기간(${startDate} ~ ${endDate})의 같은 칸에 이미 일정이 등록되어 있습니다.`, 'error');
-        return;
       }
 
-      let targetAlloc = null;
+      const savedTargets = [];
+      const baseTs = Date.now();
+
       if (editingAllocId) {
-        targetAlloc = allocations.find(a => String(a.id) === String(editingAllocId));
-        if (targetAlloc) {
-          targetAlloc.type = workType;
-          targetAlloc.slot = slot;
-          targetAlloc.resourceId = resId;
-          targetAlloc.projectId = projId;
-          targetAlloc.startDate = startDate;
-          targetAlloc.endDate = endDate;
-          targetAlloc.isOvertime = isOvertime;
+        const primary = allocations.find(a => String(a.id) === String(editingAllocId));
+        if (primary) {
+          primary.type = workType;
+          primary.slot = slot;
+          primary.resourceId = resId;
+          primary.projectId = projId;
+          primary.startDate = segments[0].startDate;
+          primary.endDate = segments[0].endDate;
+          primary.isOvertime = isOvertime;
+          savedTargets.push(primary);
+        }
+        for (let i = 1; i < segments.length; i++) {
+          const extraAlloc = {
+            id: `${baseTs}_${i}`,
+            type: workType,
+            slot: slot,
+            resourceId: resId,
+            projectId: projId,
+            startDate: segments[i].startDate,
+            endDate: segments[i].endDate,
+            isOvertime
+          };
+          allocations.push(extraAlloc);
+          savedTargets.push(extraAlloc);
         }
       } else {
-        targetAlloc = {
-          id: Date.now(),
-          type: workType,
-          slot: slot,
-          resourceId: resId,
-          projectId: projId,
-          startDate,
-          endDate,
-          isOvertime
-        };
-        allocations.push(targetAlloc);
+        segments.forEach((seg, idx) => {
+          const newAlloc = {
+            id: segments.length > 1 ? `${baseTs}_${idx}` : baseTs,
+            type: workType,
+            slot: slot,
+            resourceId: resId,
+            projectId: projId,
+            startDate: seg.startDate,
+            endDate: seg.endDate,
+            isOvertime
+          };
+          allocations.push(newAlloc);
+          savedTargets.push(newAlloc);
+        });
       }
 
       isSavingAllocation = true;
       try {
         closeAllocModal();
         render();
-        if (endDate >= '2026-12-01') markGcalUnsynced();
+        if (segments.some(s => s.endDate >= '2026-12-01')) markGcalUnsynced();
 
         // 1차로 Firebase에 즉시 저장 (노션 응답 대기 중 유실 방지)
         await saveToFirebase();
 
-        // 2차로 노션 투입현황 DB에 저장 후 notionPageId 기록
-        if (targetAlloc) {
-          const pushResult = await pushSingleScheduleToNotion(targetAlloc);
+        // 2차로 분할된 평일 구간을 노션 투입현황 DB에 저장 (중복 차단 적용)
+        let notionOkCount = 0;
+        let lastErr = '';
+        for (const tAlloc of savedTargets) {
+          const pushResult = await pushSingleScheduleToNotion(tAlloc);
           if (pushResult && pushResult.ok && pushResult.notionPageId) {
-            targetAlloc.notionPageId = pushResult.notionPageId;
-            await saveToFirebase();
-            showToast('✅ 노션 [KCDR 인원 투입현황] DB와 대시보드에 동시 저장되었습니다.', 'success');
+            tAlloc.notionPageId = pushResult.notionPageId;
+            notionOkCount++;
           } else if (pushResult && pushResult.error) {
-            showToast(`⚠️ 대시보드 저장됨 / 노션 저장 실패: ${pushResult.error}`, 'error');
-          } else {
-            showToast('일정이 대시보드에 저장되었습니다. (제외 키워드 또는 중복·겹침 차단 여부 확인)', 'info');
+            lastErr = pushResult.error;
           }
+        }
+        if (notionOkCount > 0) await saveToFirebase();
+
+        const splitNote = segments.length > 1 ? ` (주말 제외 평일 ${segments.length}개 구간 분할)` : '';
+        if (notionOkCount === savedTargets.length && notionOkCount > 0) {
+          showToast(`✅ 노션과 대시보드에 동시 저장되었습니다.${splitNote}`, 'success');
+        } else if (lastErr) {
+          showToast(`⚠️ 대시보드 저장됨${splitNote} / 노션 일부 오류: ${lastErr}`, 'error');
+        } else {
+          showToast(`일정이 저장되었습니다.${splitNote}`, 'info');
         }
       } finally {
         isSavingAllocation = false;
