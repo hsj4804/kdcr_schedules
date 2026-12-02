@@ -1133,14 +1133,6 @@
             <option value="3">3번 칸 (하단 - 프로젝트)</option>
           </select>
         </div>
-        <div class="form-group" id="slotSelectGroup" style="display:none;">
-          <label>내업 작업 칸 (상·중: 프로젝트 / 하단 3칸: 휴가·교육)</label>
-          <select id="modalSlot">
-            <option value="1">1번 칸 (상단 - 일반 프로젝트)</option>
-            <option value="2">2번 칸 (중단 - 일반 프로젝트)</option>
-            <option value="3">3번 칸 (하단 - 휴가·교육·예비군#)</option>
-          </select>
-        </div>
         <div class="form-group">
           <label>투입 자원(성명)</label>
           <select id="modalResource"></select>
@@ -1200,12 +1192,9 @@
               <button class="btn btn-primary btn-sm" onclick="addProject()">추가</button>
             </div>
           </div>
-          <div class="form-group">
-            <label>일분류 코드 (일정표 기호 및 KPI 반영 기준)</label>
-            <select id="editProjectCategory">
-              <option value="PROJECT">일반 프로젝트 (일정표: 기호없음 / KPI 반영)</option>
-              <option value="ETC">#근태·기타 - 휴가·교육·예비군 (일정표: # 접두사 / 외업 표기 / KPI 제외)</option>
-            </select>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>신규 프로젝트 색상 선택 (20색 고대비 팔레트)</label>
+            <div class="color-palette-grid" id="newProjectPalette"></div>
           </div>
           <ul class="item-list" id="projectListUI"></ul>
         </div>
@@ -1252,8 +1241,8 @@
         <div class="form-group">
           <label>일분류 코드 (일정표 기호 및 KPI 반영 기준)</label>
           <select id="editProjectCategory">
-            <option value="PROJECT">일반 프로젝트 (일정표: 기호없음 / 내업 상·중칸 / KPI 반영)</option>
-            <option value="ETC">#근태·기타 - 휴가·교육·예비군 (일정표: # 접두사 / 내업 하단칸 / KPI 제외)</option>
+            <option value="PROJECT">일반 프로젝트 (일정표: 기호없음 / KPI 반영)</option>
+            <option value="ETC">#근태·기타 - 휴가·교육·예비군 (일정표: # 접두사 / 외업 표기 / KPI 제외)</option>
           </select>
         </div>
         <div class="form-group">
@@ -1369,9 +1358,9 @@
             </table>
             <div style="font-size:10.5px; color:#495057; margin-top:8px; line-height:1.5; background:#f8f9fa; padding:8px; border-radius:4px;">
               <b>[산출 기준]</b><br>
-              • 외업 단독=1.0 M/D / 내업(상·중 프로젝트) 단독=1일 1/N 분할(합계 1.0 M/D) / <b>외업+내업 병행=외업 1.0 + 내업 0.5(1/N 분할)</b><br>
-              • 근태·기타(<b>#</b> 휴가·교육·예비군)는 공수·KPI 산정에서 제외 / KPI 가중점수 = (외업 M/D × 1.3) + (내업 M/D × 1.0) + (추가투입/야간 일수 × 0.3)<br>
-              • KPI 등급: <b>S</b>(가동률 95%↑ 또는 KPI 22점↑) / <b>A</b>(80%↑) / <b>B</b>(60%↑) / <b>C</b>(60% 미만)
+              - 외업 단독=1.0 M/D / 내업(상·중 프로젝트) 단독=1일 1/N 분할(합계 1.0 M/D) / <b>외업+내업 병행=외업 1.0 + 내업 0.5(1/N 분할)</b><br>
+              - 근태·기타(<b>#</b> 휴가·교육·예비군)는 공수·KPI 산정에서 제외 / KPI 가중점수 = (외업 M/D × 1.3) + (내업 M/D × 1.0) + (추가투입/야간 일수 × 0.3)<br>
+              - KPI 등급: <b>S</b>(가동률 95%↑ 또는 KPI 22점↑) / <b>A</b>(80%↑) / <b>B</b>(60%↑) / <b>C</b>(60% 미만)
             </div>
           </div>
         </div>
@@ -1580,33 +1569,43 @@
       document.getElementById('confirmModalBackdrop').style.display = 'none';
       confirmCallback = null;
     }
-    document.getElementById('confirmOkBtn').onclick = () => {
-      const cb = confirmCallback;
-      closeConfirmModal();
-      if (cb) cb();
-    };
+    const confirmOkBtnEl = document.getElementById('confirmOkBtn');
+    if (confirmOkBtnEl) {
+      confirmOkBtnEl.onclick = () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      };
+    }
 
     // =================================================================
-    // 3. 상태 관리 (기본 데이터 + 노션 투입현황 DB 연동)
+    // 3. 전역 상태 변수 및 분류 헬퍼 함수
     // =================================================================
+    const todayObj = new Date();
+    const todayYear = todayObj.getFullYear();
+    const todayMonth = todayObj.getMonth() + 1;
+    const todayDay = todayObj.getDate();
+
+    let viewYear = todayYear;
+    let viewMonth = todayMonth;
+
     let resources = [
-      { id: "r1", name: "조현석", hidden: false },
-      { id: "r2", name: "이현경", hidden: false },
-      { id: "r3", name: "남상혁", hidden: false },
-      { id: "r4", name: "강태원", hidden: false },
-      { id: "r5", name: "권효중", hidden: false },
-      { id: "r6", name: "김형준", hidden: false },
-      { id: "r7", name: "박준렬", hidden: false },
-      { id: "r8", name: "백종민", hidden: false }
+      { id: "r1", name: "홍성환 상무", hidden: false },
+      { id: "r2", name: "조현석 이사", hidden: false },
+      { id: "r3", name: "이현경 차장", hidden: false },
+      { id: "r4", name: "남상혁 과장", hidden: false },
+      { id: "r5", name: "강태원 대리", hidden: false },
+      { id: "r6", name: "권효중 주임", hidden: false },
+      { id: "r7", name: "박준렬 주임", hidden: false },
+      { id: "r8", name: "김형준 사원", hidden: false },
+      { id: "r9", name: "백종민 사원", hidden: false }
     ];
 
     let projects = [
-      { id: "p1", category: "PROJECT", name: "김포_홍", color: "#E6194B", budgetMD: 20 },
-      { id: "p2", category: "PROJECT", name: "광양_조", color: "#3CB44B", budgetMD: 25 },
-      { id: "p3", category: "PROJECT", name: "청소년_남", color: "#4363D8", budgetMD: 18 },
-      { id: "p4", category: "PROJECT", name: "9호선_남", color: "#F58231", budgetMD: 15 },
-      { id: "p_vac", category: "ETC", name: "휴가", color: "#469990", budgetMD: 0 },
-      { id: "p_edu", category: "ETC", name: "교육", color: "#911EB4", budgetMD: 0 }
+      { id: "p1", category: "PROJECT", name: "김포_홍", color: "#4363D8", budgetMD: 20 },
+      { id: "p2", category: "PROJECT", name: "청소년_남", color: "#3CB44B", budgetMD: 30 },
+      { id: "p_vac", category: "ETC", name: "휴가", color: "#A9A9A9", budgetMD: 0 },
+      { id: "p_edu", category: "ETC", name: "교육", color: "#469990", budgetMD: 0 }
     ];
 
     let allocations = [];
@@ -1619,62 +1618,62 @@
       wikitreeUrl: ""
     };
 
-    let portalNotices = [];
+    let portalNotices = [
+      { id: "demo1", tag: "안내", title: "노션 연동 대기 중 (⚙️ 프로젝트 관리에서 Worker URL 확인)", content: "Cloudflare Worker URL을 설정하면 노션 공지사항이 실시간으로 표시됩니다.", date: "" }
+    ];
     let portalShares = [];
     let portalTasks = [];
-    let hubCollapsed = false;
-    let lastFetchedWorkerUrl = null;
-    let scheduleNotionDbUrl = "";
-
-    function getProjectDisplayName(proj) {
-      if (!proj) return "미지정";
-      const cleanName = proj.name.replace(/^[*#$]+/, "");
-      if (proj.category === "ETC") return `#${cleanName}`;
-      return cleanName;
-    }
 
     let selectedNewProjectColor = DISTINCT_20_COLORS[0];
-    let editingProjectId = null;
     let selectedEditProjectColor = DISTINCT_20_COLORS[0];
+    let editingAllocId = null;
+    let editingProjectId = null;
     let editingResourceId = null;
 
-    const todayObj = new Date();
-    const todayYear = todayObj.getFullYear();
-    const todayMonth = todayObj.getMonth() + 1;
-    const todayDay = todayObj.getDate();
-
-    let viewYear = todayYear;
-    let viewMonth = todayMonth;
-    let editingAllocId = null;
+    let lastFetchedWorkerUrl = null;
+    let firebaseLoaded = false;
+    let lastKnownFirebaseAllocCount = 0;
     let initialScrolled = false;
+    let hubCollapsed = false;
+    let scheduleNotionDbUrl = "";
+
     let erroneousAiCleanupDone = false;
     let specialItemsNormalized = false;
     let adminItemsCleaned = false;
 
-    const EXCLUDED_ADMIN_KEYWORDS = [
-      "계약", "착수", "착공", "준공", "업무협의", "협의", "회의", "미팅", "자문", "간담회", "기타", "송년회", "행사"
-    ];
-    const ATTENDANCE_ETC_KEYWORDS = [
-      "휴가", "연차", "반차", "병가", "공가", "경조", "대휴", "교육", "세미나", "연수", "강의", "예비군", "민방위"
-    ];
+    // 근태·기타(#) 키워드: 외업에 표기하되 KPI 집계에서 제외
+    const ATTENDANCE_ETC_KEYWORDS = ["휴가", "연차", "반차", "병가", "공가", "경조", "대휴", "포상휴가", "교육", "세미나", "연수", "강의", "워크숍", "워크샵", "예비군", "민방위"];
+
+    // 대시보드 및 자동연동 제외 행정·회의 키워드
+    const EXCLUDED_ADMIN_KEYWORDS = ["계약", "착수", "착공", "준공", "납품", "보고회", "제출", "FMS", "fms", "업무협의", "협의", "회의", "미팅", "자문", "대관", "간담회", "송년회", "회식", "건강검진"];
 
     function isAttendanceEtcProject(proj) {
       if (!proj) return false;
-      const clean = String(proj.name || "").replace(/^[*#$]+/, "").trim();
-      return ATTENDANCE_ETC_KEYWORDS.some(kw => clean.includes(kw));
+      const cleanName = String(proj.name || "").replace(/^[*#$]+/, "").trim();
+      return ATTENDANCE_ETC_KEYWORDS.some(kw => cleanName.includes(kw));
     }
 
     function isExcludedAdminProject(proj) {
       if (!proj) return false;
       if (isAttendanceEtcProject(proj)) return false;
       if (proj.category === "SUPPORT") return true;
-      const clean = String(proj.name || "").replace(/^[*#$]+/, "").trim();
-      return EXCLUDED_ADMIN_KEYWORDS.some(kw => clean.includes(kw));
+      const cleanName = String(proj.name || "").replace(/^[*#$]+/, "").trim();
+      return EXCLUDED_ADMIN_KEYWORDS.some(kw => cleanName.includes(kw));
+    }
+
+    function getProjectDisplayName(proj) {
+      if (!proj) return "";
+      const cleanName = String(proj.name || "").replace(/^[*#$]+/, "").trim();
+      if (proj.category === "ETC" || isAttendanceEtcProject(proj)) {
+        return `#${cleanName}`;
+      }
+      return cleanName;
     }
 
     function getCategoryMeta(cat) {
-      if (cat === "ETC") return { label: "근태·기타(#·KPI제외)", cls: "cat-etc" };
-      return { label: "일반", cls: "cat-project" };
+      if (cat === "ETC") return { label: "#근태·기타", cls: "cat-etc" };
+      if (cat === "SUPPORT") return { label: "*지원", cls: "cat-support" };
+      return { label: "프로젝트", cls: "cat-project" };
     }
 
     // =================================================================
@@ -1682,11 +1681,13 @@
     // =================================================================
     function startApp() {
       try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
+        if (typeof firebase !== 'undefined') {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.database();
         }
-        auth = firebase.auth();
-        db = firebase.database();
       } catch (err) {
         console.error("Firebase 초기화 에러:", err);
       }
@@ -1778,11 +1779,13 @@
         if (data) {
           resources = data.resources || resources;
           projects = data.projects || projects;
-          allocations = data.allocations || [];
+          allocations = Array.isArray(data.allocations) ? data.allocations : (data.allocations ? Object.values(data.allocations) : []);
           if (data.portalConfig) {
             portalConfig = { ...portalConfig, ...data.portalConfig };
           }
           ensureProjectDefaults();
+          firebaseLoaded = true;
+          lastKnownFirebaseAllocCount = allocations.length;
 
           const cleanedAi = cleanupErroneousAiFieldForJo();
           const movedSpecial = normalizeSpecialItemsToOutdoor();
@@ -1791,8 +1794,10 @@
             saveToFirebase();
           }
         } else {
+          // [데이터 보호] snapshot이 비어 있어도 초기 기본값으로 자동 덮어쓰지 않음
           ensureProjectDefaults();
-          saveToFirebase();
+          firebaseLoaded = true;
+          console.warn('[Firebase 보호] siteScheduleData가 비어 있어 자동 덮어쓰기를 건너뛰었습니다.');
         }
         document.getElementById('statusDot').style.background = '#40c057';
         document.getElementById('statusText').textContent = '🟢 실시간 클라우드 & 노션 투입현황 DB 연동됨';
@@ -1816,16 +1821,27 @@
       });
     }
 
-    function saveToFirebase() {
-      if (db) {
-        return db.ref('siteScheduleData').set({
-          resources: resources,
-          projects: projects,
-          allocations: allocations,
-          portalConfig: portalConfig
-        });
+    function saveToFirebase(options = {}) {
+      if (!db) return Promise.resolve(false);
+      if (!firebaseLoaded && !options.force) {
+        console.warn('[Firebase 보호] 초기 데이터 로딩 완료 전 저장 시도를 차단했습니다.');
+        showToast('초기 데이터 동기화 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
+        return Promise.resolve(false);
       }
-      return Promise.resolve();
+      if (lastKnownFirebaseAllocCount > 0 && allocations.length === 0 && !options.allowEmptyAllocations) {
+        console.warn('[Firebase 보호] 기존 일정이 0건으로 덮어쓰이는 것을 차단했습니다.');
+        showToast('데이터 보호: 기존 일정 전체가 0건으로 덮어쓰이는 것을 차단했습니다.', 'error');
+        return Promise.resolve(false);
+      }
+      return db.ref('siteScheduleData').set({
+        resources: resources,
+        projects: projects,
+        allocations: allocations,
+        portalConfig: portalConfig
+      }).then(() => {
+        lastKnownFirebaseAllocCount = allocations.length;
+        return true;
+      });
     }
 
     function ensureProjectDefaults() {
@@ -1944,7 +1960,9 @@
 
           // 휴가·교육·예비군(#)은 외업(OUTDOOR)에 표기
           const finalType = isAtt ? 'OUTDOOR' : (item.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
-          const finalSlot = finalType === 'INDOOR' ? (Number(item.slot) || 1) : 1;
+          const finalSlot = finalType === 'INDOOR' ? Math.min(3, Math.max(1, Number(item.slot) || 1)) : 1;
+          const rawId = String(item.dashboardId || item.notionPageId || ('n_' + Date.now() + '_' + idx));
+          const allocId = usedDashIds.has(rawId) ? `${rawId}_${idx}` : rawId;
           usedDashIds.add(allocId);
 
           nextAllocations.push({
@@ -1959,6 +1977,14 @@
             isOvertime: Boolean(item.isOvertime)
           });
         });
+
+        // 유효한 노션 레코드가 0건이면 기존 대시보드 데이터를 보호
+        if (nextAllocations.length === 0) {
+          if (showFeedback) {
+            showToast('노션 DB에 유효한(프로젝트명·투입인원·투입기간 포함) 일정이 없어 기존 대시보드 데이터를 유지했습니다.', 'info');
+          }
+          return;
+        }
 
         allocations = nextAllocations;
         await saveToFirebase();
@@ -1984,17 +2010,21 @@
 
       const proj = projects.find(p => p.id === alloc.projectId);
       const res = resources.find(r => r.id === alloc.resourceId);
-      if (!proj || !res) return null;
+      if (!proj || !res || isExcludedAdminProject(proj)) return null;
+
+      const isAtt = proj.category === 'ETC' || isAttendanceEtcProject(proj);
+      const finalType = isAtt ? 'OUTDOOR' : (alloc.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
+      const finalSlot = finalType === 'INDOOR' ? Math.min(3, Math.max(1, Number(alloc.slot) || 1)) : 1;
 
       const payload = {
         dashboardId: String(alloc.id),
         projectName: proj.name.replace(/^[*#$]+/, '').trim(),
         resourceName: res.name.trim(),
-        type: alloc.type || 'OUTDOOR',
-        slot: Number(alloc.slot) || 1,
-        category: proj.category || 'PROJECT',
+        type: finalType,
+        slot: finalSlot,
+        category: isAtt ? 'ETC' : 'PROJECT',
         startDate: alloc.startDate,
-        endDate: alloc.endDate,
+        endDate: (alloc.endDate && alloc.endDate >= alloc.startDate) ? alloc.endDate : alloc.startDate,
         isOvertime: Boolean(alloc.isOvertime)
       };
 
@@ -2042,49 +2072,64 @@
         showToast('먼저 Cloudflare Worker URL을 저장해 주세요.', 'error');
         return;
       }
-      const unmigrated = allocations.filter(a => !a.notionPageId);
-      if (unmigrated.length === 0) {
-        showToast('이미 모든 일정이 노션 DB와 연결되어 있습니다.', 'info');
+      const itemsPayload = allocations
+        .filter(a => !a.notionPageId)
+        .map(a => {
+          const proj = projects.find(p => p.id === a.projectId);
+          const res = resources.find(r => r.id === a.resourceId);
+          if (!proj || !res || isExcludedAdminProject(proj)) return null;
+          const isAtt = proj.category === 'ETC' || isAttendanceEtcProject(proj);
+          const finalType = isAtt ? 'OUTDOOR' : (a.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
+          const finalSlot = finalType === 'INDOOR' ? Math.min(3, Math.max(1, Number(a.slot) || 1)) : 1;
+          return {
+            dashboardId: String(a.id),
+            projectName: proj.name.replace(/^[*#$]+/, '').trim(),
+            resourceName: res.name.trim(),
+            type: finalType,
+            slot: finalSlot,
+            category: isAtt ? 'ETC' : 'PROJECT',
+            startDate: a.startDate,
+            endDate: (a.endDate && a.endDate >= a.startDate) ? a.endDate : a.startDate,
+            isOvertime: Boolean(a.isOvertime)
+          };
+        })
+        .filter(Boolean);
+
+      if (itemsPayload.length === 0) {
+        showToast('이미 모든 유효 일정이 노션 DB와 연결되어 있습니다.', 'info');
         return;
       }
 
       const btn = document.getElementById('btnBulkMigrateToNotion');
       btn.disabled = true;
-      btn.textContent = `⏳ 업로드 중 (${unmigrated.length}건)...`;
 
       try {
-        const itemsPayload = unmigrated.map(a => {
-          const proj = projects.find(p => p.id === a.projectId);
-          const res = resources.find(r => r.id === a.resourceId);
-          if (!proj || !res) return null;
-          return {
-            dashboardId: String(a.id),
-            projectName: proj.name.replace(/^[*#$]+/, '').trim(),
-            resourceName: res.name.trim(),
-            type: a.type || 'OUTDOOR',
-            slot: Number(a.slot) || 1,
-            category: proj.category || 'PROJECT',
-            startDate: a.startDate,
-            endDate: a.endDate,
-            isOvertime: Boolean(a.isOvertime)
-          };
-        }).filter(Boolean);
+        const BATCH_SIZE = 20;
+        let uploadedCount = 0;
 
-        const res = await fetch(`${baseUrl}/schedules`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: itemsPayload })
-        });
-        const data = await res.json().catch(() => ({ ok: false }));
-        if (!res.ok || !data.ok) throw new Error(data.error || '일괄 업로드 실패');
+        for (let i = 0; i < itemsPayload.length; i += BATCH_SIZE) {
+          const chunk = itemsPayload.slice(i, i + BATCH_SIZE);
+          btn.textContent = `⏳ 업로드 중 (${Math.min(i + chunk.length, itemsPayload.length)}/${itemsPayload.length}건)...`;
 
-        (data.created || []).forEach(c => {
-          const target = allocations.find(a => String(a.id) === String(c.dashboardId));
-          if (target && c.notionPageId) target.notionPageId = c.notionPageId;
-        });
+          const res = await fetch(`${baseUrl}/schedules`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: chunk })
+          });
+          const data = await res.json().catch(() => ({ ok: false }));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || `배치(${i + 1}~${i + chunk.length}건) 업로드 실패`);
+          }
 
-        await saveToFirebase();
-        showToast(`✅ ${itemsPayload.length}건의 일정이 노션 [KCDR 인원 투입현황] DB에 업로드되었습니다!`, 'success');
+          (data.created || []).forEach(c => {
+            const target = allocations.find(a => String(a.id) === String(c.dashboardId));
+            if (target && c.notionPageId) target.notionPageId = c.notionPageId;
+          });
+          uploadedCount += (data.created || []).length;
+          await saveToFirebase();
+        }
+
+        showToast(`✅ ${uploadedCount}건의 일정이 노션 [KCDR 인원 투입현황] DB에 업로드되었습니다!`, 'success');
         syncSchedulesFromNotion(false);
       } catch (err) {
         showToast(`일괄 업로드 실패: ${err.message}`, 'error');
@@ -3761,7 +3806,7 @@
       const modalTitle = document.getElementById('modalAllocTitle');
 
       if (allocId) {
-        const alloc = allocations.find(a => a.id === allocId);
+        const alloc = allocations.find(a => String(a.id) === String(allocId));
         if (!alloc) return;
 
         editingAllocId = allocId;
@@ -3827,7 +3872,7 @@
       }
 
       const hasConflict = allocations.some(a => {
-        if (editingAllocId && a.id === editingAllocId) return false;
+        if (editingAllocId && String(a.id) === String(editingAllocId)) return false;
         if (a.resourceId !== resId) return false;
         const isOverlap = (startDate <= a.endDate) && (endDate >= a.startDate);
         if (!isOverlap) return false;
@@ -3848,7 +3893,7 @@
 
       let targetAlloc = null;
       if (editingAllocId) {
-        targetAlloc = allocations.find(a => a.id === editingAllocId);
+        targetAlloc = allocations.find(a => String(a.id) === String(editingAllocId));
         if (targetAlloc) {
           targetAlloc.type = workType;
           targetAlloc.slot = slot;
@@ -3892,16 +3937,16 @@
     function requestDeleteAllocation() {
       if (!editingAllocId) return;
       const targetId = editingAllocId;
-      const targetAlloc = allocations.find(a => a.id === targetId);
+      const targetAlloc = allocations.find(a => String(a.id) === String(targetId));
       const notionPageId = targetAlloc ? targetAlloc.notionPageId : null;
 
       showConfirm('해당 투입 일정을 삭제(노션 DB에서도 보관 처리)하시겠습니까?', async () => {
-        allocations = allocations.filter(a => a.id !== targetId);
+        allocations = allocations.filter(a => String(a.id) !== String(targetId));
         closeAllocModal();
         render();
         if (!targetAlloc || targetAlloc.endDate >= '2026-12-01') markGcalUnsynced();
 
-        await saveToFirebase();
+        await saveToFirebase({ allowEmptyAllocations: true });
         if (notionPageId) {
           await deleteSingleScheduleFromNotion(notionPageId);
           showToast('노션 투입현황 DB와 대시보드에서 일정이 삭제되었습니다.', 'success');
@@ -3916,6 +3961,10 @@
     // -----------------------------------------------------------------
     function buildPaletteUI(containerId, onSelectCallback, defaultSelectedColor) {
       const container = document.getElementById(containerId);
+      if (!container) {
+        console.warn(`[buildPaletteUI] 대상 요소를 찾을 수 없습니다: #${containerId}`);
+        return;
+      }
       container.innerHTML = '';
       DISTINCT_20_COLORS.forEach(color => {
         const circle = document.createElement('div');
@@ -3934,6 +3983,7 @@
 
     function openSettingsModal(scrollToPortal = false) {
       ensureProjectDefaults();
+      buildPaletteUI('newProjectPalette', (color) => { selectedNewProjectColor = color; }, selectedNewProjectColor);
       renderSettingsLists();
 
       document.getElementById('cfgWorkerUrl').value = portalConfig.workerUrl || '';
@@ -3944,56 +3994,78 @@
 
       document.getElementById('settingsModalBackdrop').style.display = 'flex';
       if (scrollToPortal) {
-        setTimeout(() => {
-          const el = document.getElementById('portalSettingsSection');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+        const sec = document.getElementById('portalSettingsSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
     function closeSettingsModal() {
       document.getElementById('settingsModalBackdrop').style.display = 'none';
-      saveToFirebase();
-      render();
     }
 
     function renderSettingsLists() {
-      const resUI = document.getElementById('resourceListUI');
-      resUI.innerHTML = resources.map((r, index) => `
-        <li>
-          <div class="item-info">
-            <input type="checkbox" ${!r.hidden ? 'checked' : ''} onchange="toggleResourceHidden('${r.id}', this.checked)" title="체크 시 게시판에 표시">
-            <span style="${r.hidden ? 'text-decoration:line-through; color:#adb5bd;' : ''}">${escapeHtml(r.name)}</span>
-          </div>
-          <div class="item-actions">
-            <button class="btn btn-sm" onclick="moveResource(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲</button>
-            <button class="btn btn-sm" onclick="moveResource(${index}, 1)" ${index === resources.length - 1 ? 'disabled' : ''}>▼</button>
-            <button class="btn btn-sm" onclick="openEditResourceModal('${r.id}')">수정</button>
-            <button class="btn btn-sm btn-danger" onclick="requestDeleteResource('${r.id}')">삭제</button>
-          </div>
-        </li>
-      `).join('');
-
-      const projUI = document.getElementById('projectListUI');
-      projUI.innerHTML = projects.map((p, index) => {
-        const cat = getCategoryMeta(p.category);
-        return `
+      const resList = document.getElementById('resourceListUI');
+      if (resList) {
+        resList.innerHTML = resources.map((r, idx) => `
           <li>
             <div class="item-info">
-              <span class="color-badge" style="background-color:${p.color}"></span>
-              <span class="cat-badge ${cat.cls}">${cat.label}</span>
-              <span>${escapeHtml(p.name.replace(/^[*#$]+/, ''))}</span>
-              ${p.budgetMD > 0 ? `<span style="font-size:11px; color:#1971c2; font-weight:600;">(계획 ${formatMD(p.budgetMD)} M/D)</span>` : ''}
+              <input type="checkbox" ${!r.hidden ? 'checked' : ''} onchange="toggleResourceHidden('${r.id}', this.checked)" title="체크 해제 시 일정표에서 숨김">
+              <span style="${r.hidden ? 'text-decoration:line-through; color:#adb5bd;' : 'font-weight:600;'}">${escapeHtml(r.name)}</span>
             </div>
             <div class="item-actions">
-              <button class="btn btn-sm" onclick="moveProject(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲</button>
-              <button class="btn btn-sm" onclick="moveProject(${index}, 1)" ${index === projects.length - 1 ? 'disabled' : ''}>▼</button>
-              <button class="btn btn-sm" onclick="openEditProjectModal('${p.id}')">수정</button>
-              <button class="btn btn-sm btn-danger" onclick="requestDeleteProject('${p.id}')">삭제</button>
+              <button class="btn btn-xs" onclick="moveResource(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+              <button class="btn btn-xs" onclick="moveResource(${idx}, 1)" ${idx === resources.length - 1 ? 'disabled' : ''}>▼</button>
+              <button class="btn btn-xs" onclick="openEditResourceModal('${r.id}')">수정</button>
+              <button class="btn btn-danger btn-xs" onclick="requestDeleteResource('${r.id}')">삭제</button>
             </div>
           </li>
-        `;
-      }).join('');
+        `).join('');
+      }
+
+      const projList = document.getElementById('projectListUI');
+      if (projList) {
+        projList.innerHTML = projects.map((p, idx) => {
+          const catMeta = getCategoryMeta(p.category);
+          return `
+            <li>
+              <div class="item-info">
+                <span class="color-badge" style="background:${p.color};"></span>
+                <span class="cat-badge ${catMeta.cls}">${catMeta.label}</span>
+                <b>${escapeHtml(getProjectDisplayName(p))}</b>
+                <span style="font-size:11px; color:#868e96;">${p.budgetMD > 0 ? `(계획 ${formatMD(p.budgetMD)} M/D)` : ''}</span>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-xs" onclick="moveProject(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                <button class="btn btn-xs" onclick="moveProject(${idx}, 1)" ${idx === projects.length - 1 ? 'disabled' : ''}>▼</button>
+                <button class="btn btn-xs" onclick="openEditProjectModal('${p.id}')">수정</button>
+                <button class="btn btn-danger btn-xs" onclick="requestDeleteProject('${p.id}')">삭제</button>
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+    }
+
+    function moveProject(idx, diff) {
+      const nextIdx = idx + diff;
+      if (nextIdx < 0 || nextIdx >= projects.length) return;
+      const temp = projects[idx];
+      projects[idx] = projects[nextIdx];
+      projects[nextIdx] = temp;
+      saveToFirebase();
+      renderSettingsLists();
+      render();
+    }
+
+    function moveResource(idx, diff) {
+      const nextIdx = idx + diff;
+      if (nextIdx < 0 || nextIdx >= resources.length) return;
+      const temp = resources[idx];
+      resources[idx] = resources[nextIdx];
+      resources[nextIdx] = temp;
+      saveToFirebase();
+      renderSettingsLists();
+      render();
     }
 
     function toggleResourceHidden(id, isVisible) {
@@ -4002,40 +4074,27 @@
         res.hidden = !isVisible;
         saveToFirebase();
         renderSettingsLists();
+        render();
       }
-    }
-
-    function moveResource(index, direction) {
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= resources.length) return;
-      [resources[index], resources[targetIndex]] = [resources[targetIndex], resources[index]];
-      saveToFirebase();
-      renderSettingsLists();
-    }
-
-    function moveProject(index, direction) {
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= projects.length) return;
-      [projects[index], projects[targetIndex]] = [projects[targetIndex], projects[index]];
-      saveToFirebase();
-      renderSettingsLists();
     }
 
     function addResource() {
       const input = document.getElementById('newResourceName');
-      const name = input.value.trim();
+      const name = (input ? input.value : '').trim();
       if (!name) return showToast('자원 이름을 입력하세요.', 'error');
       resources.push({ id: 'r_' + Date.now(), name, hidden: false });
       input.value = '';
       saveToFirebase();
       renderSettingsLists();
+      render();
+      showToast(`"${name}" 인원이 추가되었습니다.`, 'success');
     }
 
-    function openEditResourceModal(id) {
-      const res = resources.find(r => r.id === id);
-      if (!res) return;
-      editingResourceId = id;
-      document.getElementById('editResourceNameInput').value = res.name;
+    function openEditResourceModal(resId) {
+      const target = resources.find(r => r.id === resId);
+      if (!target) return;
+      editingResourceId = resId;
+      document.getElementById('editResourceNameInput').value = target.name || '';
       document.getElementById('editResourceModalBackdrop').style.display = 'flex';
     }
 
@@ -4045,65 +4104,79 @@
     }
 
     function saveEditedResource() {
-      const res = resources.find(r => r.id === editingResourceId);
-      if (!res) return;
-      const newName = document.getElementById('editResourceNameInput').value.trim();
-      if (!newName) return showToast('성명을 입력하세요.', 'error');
-      res.name = newName;
-      saveToFirebase();
+      if (!editingResourceId) return;
+      const newName = (document.getElementById('editResourceNameInput').value || '').trim();
+      if (!newName) {
+        showToast('성명을 입력해 주세요.', 'error');
+        return;
+      }
+      const target = resources.find(r => r.id === editingResourceId);
+      if (target) target.name = newName;
       closeEditResourceModal();
+      saveToFirebase();
       renderSettingsLists();
       render();
+      showToast('인원 성명이 수정되었습니다.', 'success');
     }
 
-    function requestDeleteResource(id) {
-      const res = resources.find(r => r.id === id);
-      if (!res) return;
-      showConfirm(`'${res.name}' 자원을 삭제하시겠습니까? 관련된 모든 일정도 함께 삭제됩니다.`, () => {
-        resources = resources.filter(r => r.id !== id);
-        allocations = allocations.filter(a => a.resourceId !== id);
+    function requestDeleteResource(resId) {
+      const target = resources.find(r => r.id === resId);
+      if (!target) return;
+      showConfirm(`"${target.name}" 인원을 삭제하시겠습니까? (해당 인원의 투입 일정도 함께 삭제됩니다)`, () => {
+        resources = resources.filter(r => r.id !== resId);
+        allocations = allocations.filter(a => a.resourceId !== resId);
         saveToFirebase();
         renderSettingsLists();
         render();
+        showToast('인원이 삭제되었습니다.', 'success');
       });
     }
 
     function addProject() {
-      const catSelect = document.getElementById('newProjectCategory');
-      const nameInput = document.getElementById('newProjectName');
-      const budgetInput = document.getElementById('newProjectBudget');
-      const category = catSelect.value || 'PROJECT';
-      const name = nameInput.value.trim().replace(/^[*#$]+/, '');
-      const budgetMD = parseFloat(budgetInput.value) || 0;
-      if (!name) return showToast('프로젝트 단축어_담당PM을 입력하세요.', 'error');
-
-      if (EXCLUDED_ADMIN_KEYWORDS.some(kw => name.includes(kw))) {
-        return showToast('계약·착수·준공·업무협의·회의·기타는 대시보드 제외 항목입니다. 구글 캘린더에 직접 등록해 주세요.', 'error');
+      const catEl = document.getElementById('newProjectCategory');
+      const nameEl = document.getElementById('newProjectName');
+      const budgetEl = document.getElementById('newProjectBudget');
+      const rawName = (nameEl.value || '').trim();
+      if (!rawName) {
+        showToast('프로젝트 또는 근태 이름을 입력해 주세요.', 'error');
+        return;
       }
+      let category = catEl ? catEl.value : 'PROJECT';
+      const cleanName = rawName.replace(/^[*#$]+/, '').trim();
+      if (ATTENDANCE_ETC_KEYWORDS.some(kw => cleanName.includes(kw))) {
+        category = 'ETC';
+      } else if (EXCLUDED_ADMIN_KEYWORDS.some(kw => cleanName.includes(kw))) {
+        showToast('계약·착수·준공·업무협의·회의·기타는 대시보드 제외 항목입니다. 구글 캘린더에 직접 등록해 주세요.', 'error');
+        return;
+      }
+      const budgetMD = Math.max(0, Number(budgetEl.value) || 0);
 
       projects.push({
         id: 'p_' + Date.now(),
         category,
-        name,
-        color: selectedNewProjectColor,
-        budgetMD: budgetMD
+        name: cleanName,
+        color: selectedNewProjectColor || DISTINCT_20_COLORS[0],
+        budgetMD
       });
-      nameInput.value = '';
-      budgetInput.value = '';
+      nameEl.value = '';
+      budgetEl.value = '';
       saveToFirebase();
       renderSettingsLists();
       render();
+      showToast(`"${cleanName}" 항목이 추가되었습니다.`, 'success');
     }
 
     function openEditProjectModal(projId) {
-      const proj = projects.find(p => p.id === projId);
-      if (!proj) return;
+      const target = projects.find(p => p.id === projId);
+      if (!target) return;
       editingProjectId = projId;
-      document.getElementById('editProjectCategory').value = proj.category || 'PROJECT';
-      document.getElementById('editProjectName').value = proj.name.replace(/^[*#$]+/, '');
-      document.getElementById('editProjectBudget').value = proj.budgetMD || 0;
-      selectedEditProjectColor = proj.color || DISTINCT_20_COLORS[0];
+      selectedEditProjectColor = target.color || DISTINCT_20_COLORS[0];
+
+      document.getElementById('editProjectCategory').value = target.category === 'ETC' ? 'ETC' : 'PROJECT';
+      document.getElementById('editProjectName').value = (target.name || '').replace(/^[*#$]+/, '');
+      document.getElementById('editProjectBudget').value = target.budgetMD || 0;
       buildPaletteUI('editProjectPalette', (color) => { selectedEditProjectColor = color; }, selectedEditProjectColor);
+
       document.getElementById('editProjectModalBackdrop').style.display = 'flex';
     }
 
@@ -4113,33 +4186,43 @@
     }
 
     function saveEditedProject() {
-      const proj = projects.find(p => p.id === editingProjectId);
-      if (!proj) return;
-      const newCat = document.getElementById('editProjectCategory').value || 'PROJECT';
-      const newName = document.getElementById('editProjectName').value.trim().replace(/^[*#$]+/, '');
-      const newBudget = parseFloat(document.getElementById('editProjectBudget').value) || 0;
-      if (!newName) return showToast('프로젝트 단축어_담당PM을 입력하세요.', 'error');
+      if (!editingProjectId) return;
+      const target = projects.find(p => p.id === editingProjectId);
+      if (!target) return;
 
-      proj.category = newCat;
-      proj.name = newName;
-      proj.budgetMD = newBudget;
-      proj.color = selectedEditProjectColor;
+      const cleanName = (document.getElementById('editProjectName').value || '').trim().replace(/^[*#$]+/, '');
+      if (!cleanName) {
+        showToast('프로젝트명을 입력해 주세요.', 'error');
+        return;
+      }
 
-      saveToFirebase();
+      let category = document.getElementById('editProjectCategory').value;
+      if (ATTENDANCE_ETC_KEYWORDS.some(kw => cleanName.includes(kw))) {
+        category = 'ETC';
+      }
+
+      target.category = category;
+      target.name = cleanName;
+      target.budgetMD = Math.max(0, Number(document.getElementById('editProjectBudget').value) || 0);
+      target.color = selectedEditProjectColor;
+
       closeEditProjectModal();
+      saveToFirebase();
       renderSettingsLists();
       render();
+      showToast('프로젝트 정보가 수정되었습니다.', 'success');
     }
 
-    function requestDeleteProject(id) {
-      const proj = projects.find(p => p.id === id);
-      if (!proj) return;
-      showConfirm(`'${proj.name}' 프로젝트를 삭제하시겠습니까? 관련된 모든 일정도 함께 삭제됩니다.`, () => {
-        projects = projects.filter(r => r.id !== id);
-        allocations = allocations.filter(a => a.projectId !== id);
+    function requestDeleteProject(projId) {
+      const target = projects.find(p => p.id === projId);
+      if (!target) return;
+      showConfirm(`"${getProjectDisplayName(target)}" 항목을 삭제하시겠습니까? (연결된 일정도 함께 삭제됩니다)`, () => {
+        projects = projects.filter(p => p.id !== projId);
+        allocations = allocations.filter(a => a.projectId !== projId);
         saveToFirebase();
         renderSettingsLists();
         render();
+        showToast('항목이 삭제되었습니다.', 'success');
       });
     }
 
@@ -4154,8 +4237,10 @@
       if (viewYear === todayYear && viewMonth === todayMonth) {
         scrollToThisWeekMonday();
       } else {
-        document.getElementById('outdoorScrollWrapper').scrollLeft = 0;
-        document.getElementById('indoorScrollWrapper').scrollLeft = 0;
+        const outWrap = document.getElementById('outdoorScrollWrapper');
+        const inWrap = document.getElementById('indoorScrollWrapper');
+        if (outWrap) outWrap.scrollLeft = 0;
+        if (inWrap) inWrap.scrollLeft = 0;
       }
     }
 
@@ -4163,7 +4248,28 @@
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
-    document.addEventListener("DOMContentLoaded", checkAccessAuthorization);
+    // ESC 키로 열려 있는 모달 안전 닫기
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const modalIds = [
+        "confirmModalBackdrop", "gcalDiagModalBackdrop", "taskEditModalBackdrop",
+        "taskFormModalBackdrop", "fullKanbanModalBackdrop", "shareReplyModalBackdrop",
+        "shareEditModalBackdrop", "allNoticesModalBackdrop", "noticeFormModalBackdrop",
+        "noticeDetailModalBackdrop", "editResourceModalBackdrop", "editProjectModalBackdrop",
+        "settingsModalBackdrop", "allocModalBackdrop", "dashboardModalBackdrop"
+      ];
+      modalIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.style.display === "flex") el.style.display = "none";
+      });
+    });
+
+    // 페이지 로드 상태에 관계없이 보안 키 확인 후 안전 실행 (미리보기 환경 호환)
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", checkAccessAuthorization);
+    } else {
+      checkAccessAuthorization();
+    }
   </script>
 </body>
 </html>
