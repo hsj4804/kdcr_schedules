@@ -31,7 +31,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif; }
-    body { padding: 20px; background-color: var(--bg-color); color: #212529; }
+    body { padding: 14px 18px; background-color: var(--bg-color); color: #212529; }
 
     /* 잠금 화면 */
     #lockScreen {
@@ -91,11 +91,11 @@
       background: #e7f5ff;
       border: 1px solid #a5d8ff;
       color: #1971c2;
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -103,31 +103,31 @@
       gap: 8px;
     }
     .status-left { display: flex; align-items: center; gap: 8px; }
-    .status-indicator { width: 10px; height: 10px; border-radius: 50%; background: #fab005; display: inline-block; }
+    .status-indicator { width: 9px; height: 9px; border-radius: 50%; background: #fab005; display: inline-block; }
 
     /* 상단 헤더 및 중앙 컨트롤 */
     .app-header {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      align-items: start;
-      margin-bottom: 14px;
-      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
     }
     @media (max-width: 960px) {
       .app-header { grid-template-columns: 1fr; text-align: center; }
     }
-    .main-title-box h1 { font-size: 24px; font-weight: 900; color: #111111; letter-spacing: -0.4px; }
+    .main-title-box h1 { font-size: 21px; font-weight: 900; color: #111111; letter-spacing: -0.4px; }
     
     .center-controls {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
     }
-    .month-picker { display: flex; align-items: center; gap: 12px; }
-    .month-picker h2 { font-size: 20px; font-weight: 800; min-width: 130px; text-align: center; }
+    .month-picker { display: flex; align-items: center; gap: 10px; }
+    .month-picker h2 { font-size: 18px; font-weight: 800; min-width: 120px; text-align: center; }
     
-    .action-buttons { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .action-buttons { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
     
     .btn {
       padding: 8px 14px;
@@ -162,18 +162,18 @@
     /* =========================================================
        상단 4단 업무 포털 허브 (공지사항 / 업무배분 칸반 / [요청사항] / 퀵링크)
        ========================================================= */
-    .portal-hub-wrap { margin-bottom: 18px; }
+    .portal-hub-wrap { margin-bottom: 14px; }
     .portal-hub-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       padding: 0 2px;
       flex-wrap: wrap;
       gap: 6px;
     }
     .portal-hub-label {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #495057;
       display: flex;
@@ -192,11 +192,11 @@
     .notion-status-pill.connected { background: #d3f9d8; color: #2b8a3e; }
     .portal-hub-grid {
       display: grid;
-      grid-template-columns: 0.85fr 1.9fr 1.05fr 0.75fr;
+      grid-template-columns: 0.95fr 1.4fr 1.05fr 0.8fr;
       gap: 10px;
     }
     @media (max-width: 1400px) {
-      .portal-hub-grid { grid-template-columns: 1fr 1.6fr; }
+      .portal-hub-grid { grid-template-columns: 1fr 1.35fr; }
     }
     @media (max-width: 768px) {
       .portal-hub-grid { grid-template-columns: 1fr; }
@@ -205,23 +205,23 @@
       background: #ffffff;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
-      min-height: 260px;
+      min-height: 205px;
     }
     .portal-card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #f1f3f5;
-      padding-bottom: 7px;
-      margin-bottom: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 7px;
       gap: 6px;
     }
     .portal-card-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: #212529;
       display: flex;
@@ -284,27 +284,27 @@
       flex-shrink: 0;
     }
 
-    /* 2. 업무배분 미니 칸반보드 */
-    .kanban-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+    /* 2. 업무배분 미니 칸반보드 (75% 슬림 스케일 조정) */
+    .kanban-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
     .kanban-col {
       background: #f8f9fa;
       border: 1px solid #dee2e6;
-      border-radius: 8px;
-      padding: 7px;
+      border-radius: 7px;
+      padding: 5px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
-      max-height: 245px;
+      max-height: 185px;
       overflow-y: auto;
     }
     .kanban-col-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13.5px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 5px 8px;
+      padding: 4px 6px;
       border-radius: 5px;
       position: sticky;
       top: 0;
@@ -317,9 +317,9 @@
       background: #ffffff;
       border: 1px solid #ced4da;
       border-radius: 6px;
-      padding: 8px 9px;
-      line-height: 1.35;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      padding: 6px 8px;
+      line-height: 1.3;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -327,13 +327,13 @@
       border-color: #1971c2;
       background: #f8fbff;
       transform: translateY(-1px);
-      box-shadow: 0 3px 6px rgba(25,113,194,0.14);
+      box-shadow: 0 2px 5px rgba(25,113,194,0.14);
     }
     .kanban-card-title {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 800;
       color: #111111;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       word-break: keep-all;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -350,9 +350,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 8px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.2;
       border: 1px solid transparent;
@@ -361,20 +361,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       color: #ffffff;
       flex-shrink: 0;
     }
     .kanban-due-badge {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #495057;
       background: #f1f3f5;
-      padding: 2px 6px;
+      padding: 1px 5px;
       border-radius: 4px;
     }
 
@@ -504,14 +504,14 @@
       background: white;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 24px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
     .section-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -773,10 +773,10 @@
       <div class="portal-hub-bar">
         <div class="portal-hub-label">
           <span>📌 팀 업무 포털 허브</span>
-          <span class="notion-status-pill" id="notionStatusPill">노션 연동 대기 (⚙️ 프로젝트 관리에서 URL 설정)</span>
-          <span class="notion-status-pill" id="notionSchedulePill">📋 노션 투입현황 DB 미연결</span>
-          <button class="btn btn-xs" id="notionSchedulePullBtn" onclick="syncSchedulesFromNotion(true)" title="노션(KCDR 인원 투입현황 DB)에서 직접 수정·추가한 데이터를 대시보드로 불러옵니다">📥 노션 투입현황 불러오기</button>
-          <span class="notion-status-pill" id="gcalStatusPill">📅 구글 캘린더 연동 미설정</span>
+          <span class="notion-status-pill" id="notionStatusPill">노션 연동 대기</span>
+          <span class="notion-status-pill" id="notionSchedulePill">📋 노션 투입현황 미연결</span>
+          <button class="btn btn-xs" id="notionSchedulePullBtn" onclick="syncSchedulesFromNotion(true)" title="노션(KCDR 인원 투입현황 DB)에서 직접 수정·추가한 데이터를 대시보드로 불러옵니다">📥 노션 불러오기</button>
+          <span class="notion-status-pill" id="gcalStatusPill" style="display:none;">📅 구글 캘린더 미설정</span>
           <button class="btn btn-xs" id="gcalTestSyncBtn" onclick="testAndSyncGoogleCalendar()" title="노션 DB에 저장된 프로젝트 투입·근태 일정을 5개 구글 캘린더에 1주일 단위 연속 기간으로 반영">🔄 노션→캘린더 동기화</button>
         </div>
         <button class="btn btn-xs" id="toggleHubBtn" onclick="togglePortalHub()">▲ 허브 접기</button>
@@ -799,8 +799,8 @@
         <!-- 카드 2: 업무배분 현황 (노션 DB 칸반보드: 배정 | 진행중 | 완료) -->
         <div class="portal-card">
           <div class="portal-card-header">
-            <div class="portal-card-title" style="font-size:15px; cursor:pointer;" onclick="openKanbanNotionDbPopup()" title="클릭 시 노션 업무배분 DB 팝업창 열기">
-              📋 업무배분 현황 <span style="font-size:11.5px; font-weight:600; color:#1971c2;">(노션 팝업 ↗)</span>
+            <div class="portal-card-title" style="font-size:13.5px; cursor:pointer;" onclick="openKanbanNotionDbPopup()" title="클릭 시 노션 업무배분 DB 팝업창 열기">
+              📋 업무배분 현황 <span style="font-size:11px; font-weight:600; color:#1971c2;">(노션 팝업 ↗)</span>
             </div>
             <div class="portal-card-actions">
               <button class="btn btn-primary btn-xs" onclick="openTaskFormModal()">+ 배정</button>
@@ -880,10 +880,10 @@
     <div class="section-container no-print">
       <div class="section-title">
         <span class="badge-outdoor">외업</span>
-        <span>[외업] 현장투입인원</span>
+        <span>[외업] 현장투입인원 · 근태(#휴가·교육)</span>
         <button class="btn btn-xs" id="openScheduleNotionDbBtn" onclick="openScheduleNotionDbPopup()" style="display:none; background:#f8f9fa; color:#1864ab; border-color:#74c0fc;">노션 투입현황 DB 팝업 ↗</button>
         <span style="font-size:11.5px; font-weight:500; color:#868e96; margin-left:auto;">
-          범례: 프로젝트(기호없음) · <b>#</b>휴가·교육·예비군(KPI제외) · <span style="background:#ffe3e3; color:#c92a2a; padding:1px 5px; border-radius:3px;">붉은칸</span> 미입력 평일 (계약·착수·준공·협의·회의·기타 제외)
+          범례: 프로젝트(기호없음) · <b>#</b>휴가·교육·예비군(외업표기/KPI제외) · <span style="background:#ffe3e3; color:#c92a2a; padding:1px 5px; border-radius:3px;">붉은칸</span> 미입력 평일
         </span>
       </div>
       <div class="timeline-wrapper" id="outdoorScrollWrapper">
@@ -897,11 +897,11 @@
       </div>
     </div>
 
-    <!-- 2. [내업] 투입인원 섹션 (상·중: 프로젝트 / 하: 휴가·교육·예비군) -->
+    <!-- 2. [내업] 투입인원 섹션 (1·2·3칸: 순수 프로젝트 내업) -->
     <div class="section-container no-print">
       <div class="section-title">
         <span class="badge-indoor">내업</span>
-        <span>[내업] 투입인원 (상·중칸: 프로젝트 / 하단 3칸: 휴가·교육·예비군#)</span>
+        <span>[내업] 투입인원 (1·2·3칸: 프로젝트 내업)</span>
       </div>
       <div class="timeline-wrapper" id="indoorScrollWrapper">
         <table class="timeline-table" id="indoorTable">
@@ -1121,8 +1121,16 @@
         <div class="form-group">
           <label>구분 (외업 / 내업)</label>
           <select id="modalWorkType" onchange="toggleSlotSelect()">
-            <option value="OUTDOOR">[외업] 현장투입</option>
-            <option value="INDOOR">[내업] 사무실 · 근태(휴가/교육)</option>
+            <option value="OUTDOOR">[외업] 현장투입 · 근태(휴가/교육)</option>
+            <option value="INDOOR">[내업] 사무실 프로젝트 작업</option>
+          </select>
+        </div>
+        <div class="form-group" id="slotSelectGroup" style="display:none;">
+          <label>내업 작업 칸 (동시 수행 프로젝트 구분)</label>
+          <select id="modalSlot">
+            <option value="1">1번 칸 (상단 - 프로젝트)</option>
+            <option value="2">2번 칸 (중단 - 프로젝트)</option>
+            <option value="3">3번 칸 (하단 - 프로젝트)</option>
           </select>
         </div>
         <div class="form-group" id="slotSelectGroup" style="display:none;">
@@ -1193,8 +1201,11 @@
             </div>
           </div>
           <div class="form-group">
-            <label>색상 선택 (보색·무지개 기반 20색)</label>
-            <div class="color-palette-grid" id="newProjectPalette"></div>
+            <label>일분류 코드 (일정표 기호 및 KPI 반영 기준)</label>
+            <select id="editProjectCategory">
+              <option value="PROJECT">일반 프로젝트 (일정표: 기호없음 / KPI 반영)</option>
+              <option value="ETC">#근태·기타 - 휴가·교육·예비군 (일정표: # 접두사 / 외업 표기 / KPI 제외)</option>
+            </select>
           </div>
           <ul class="item-list" id="projectListUI"></ul>
         </div>
@@ -1718,14 +1729,14 @@
       return (beforeLen - allocations.length) > 0;
     }
 
-    function normalizeSpecialItemsToIndoorBottom() {
+    function normalizeSpecialItemsToOutdoor() {
       if (specialItemsNormalized) return false;
       specialItemsNormalized = true;
 
       let changed = false;
       const specialProjIds = [];
       projects.forEach(p => {
-        if (isAttendanceEtcProject(p)) {
+        if (isAttendanceEtcProject(p) || p.category === "ETC") {
           specialProjIds.push(p.id);
           if (p.category !== "ETC") {
             p.category = "ETC";
@@ -1737,9 +1748,9 @@
       if (specialProjIds.length > 0) {
         allocations.forEach(a => {
           if (specialProjIds.includes(a.projectId)) {
-            if (a.type !== "INDOOR" || Number(a.slot) !== 3) {
-              a.type = "INDOOR";
-              a.slot = 3;
+            if (a.type !== "OUTDOOR" || Number(a.slot) !== 1) {
+              a.type = "OUTDOOR";
+              a.slot = 1;
               changed = true;
             }
           }
@@ -1774,7 +1785,7 @@
           ensureProjectDefaults();
 
           const cleanedAi = cleanupErroneousAiFieldForJo();
-          const movedSpecial = normalizeSpecialItemsToIndoorBottom();
+          const movedSpecial = normalizeSpecialItemsToOutdoor();
           const cleanedAdmin = cleanupNonProjectAdminItems();
           if (cleanedAi || movedSpecial || cleanedAdmin) {
             saveToFirebase();
@@ -1878,16 +1889,20 @@
         }
 
         const notionItems = Array.isArray(data.items) ? data.items : [];
+        if (notionItems.length === 0) {
+          if (pill) {
+            pill.className = 'notion-status-pill';
+            pill.textContent = '📋 노션 투입현황 (0건 · 일괄업로드 필요)';
+          }
+          if (showFeedback) {
+            showToast('노션 투입현황 DB가 비어 있어 기존 대시보드 데이터를 보호했습니다. [⚙️ 프로젝트 관리 → 기존 일정 일괄 업로드]를 먼저 실행해 주세요.', 'info');
+          }
+          return;
+        }
+
         if (pill) {
           pill.className = 'notion-status-pill connected';
           pill.textContent = `📋 노션 투입현황 연동됨 (${notionItems.length}건)`;
-        }
-
-        if (notionItems.length === 0) {
-          if (showFeedback) {
-            showToast('노션 투입현황 DB에 아직 등록된 일정이 없습니다. [⚙️ 프로젝트 관리]에서 기존 일정을 일괄 업로드할 수 있습니다.', 'info');
-          }
-          return;
         }
 
         // 노션 DB 레코드를 대시보드 resources / projects / allocations로 매핑
@@ -1927,13 +1942,9 @@
             structureChanged = true;
           }
 
-          const finalType = isAtt ? 'INDOOR' : (item.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
-          const finalSlot = isAtt ? 3 : (finalType === 'INDOOR' ? (Number(item.slot) || 1) : 1);
-
-          let allocId = Number(item.dashboardId) || 0;
-          if (!allocId || usedDashIds.has(allocId)) {
-            allocId = Date.now() + idx + Math.floor(Math.random() * 1000);
-          }
+          // 휴가·교육·예비군(#)은 외업(OUTDOOR)에 표기
+          const finalType = isAtt ? 'OUTDOOR' : (item.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
+          const finalSlot = finalType === 'INDOOR' ? (Number(item.slot) || 1) : 1;
           usedDashIds.add(allocId);
 
           nextAllocations.push({
@@ -3318,8 +3329,8 @@
 
           for (let slotNum = 1; slotNum <= 3; slotNum++) {
             const slotDiv = document.createElement('div');
-            slotDiv.className = 'indoor-slot' + (slotNum === 3 ? ' slot-bottom' : '');
-            slotDiv.title = slotNum === 3 ? '하단(3칸): 휴가·교육·예비군(#)' : `${slotNum}번 칸: 일반 프로젝트`;
+            slotDiv.className = 'indoor-slot';
+            slotDiv.title = `내업 ${slotNum}번 칸: 프로젝트 작업`;
             slotDiv.onclick = () => openAllocationModal(null, res.id, currentDateStr, 'INDOOR', slotNum);
 
             const activeAlloc = allocations.find(a =>
@@ -3331,7 +3342,7 @@
             );
 
             if (activeAlloc) {
-              const slotLabel = slotNum === 3 ? '근태·기타' : `내업-${slotNum}칸`;
+              const slotLabel = `내업-${slotNum}칸`;
               const bar = createAllocationBar(activeAlloc, currentDateStr, day, slotLabel);
               if (bar) slotDiv.appendChild(bar);
             }
@@ -3715,14 +3726,9 @@
       if (!proj) return;
 
       const workTypeSelect = document.getElementById('modalWorkType');
-      const slotSelect = document.getElementById('modalSlot');
-
-      if (proj.category === 'ETC') {
-        workTypeSelect.value = 'INDOOR';
+      if (proj.category === 'ETC' || isAttendanceEtcProject(proj)) {
+        workTypeSelect.value = 'OUTDOOR';
         toggleSlotSelect();
-        slotSelect.value = '3';
-      } else if (workTypeSelect.value === 'INDOOR' && slotSelect.value === '3') {
-        slotSelect.value = '1';
       }
     }
 
@@ -3782,13 +3788,8 @@
         slotSelect.value = String(defaultSlot);
         if (resourceId) resSelect.value = resourceId;
 
-        if (defaultWorkType === 'INDOOR' && defaultSlot === 3) {
-          const etcItem = projects.find(p => p.category === 'ETC');
-          if (etcItem) projSelect.value = etcItem.id;
-        } else {
-          const normalProj = projects.find(p => !p.category || p.category === 'PROJECT');
-          if (normalProj) projSelect.value = normalProj.id;
-        }
+        const normalProj = projects.find(p => !p.category || p.category === 'PROJECT');
+        if (normalProj) projSelect.value = normalProj.id;
 
         document.getElementById('modalStartDate').value = dateStr || `${viewYear}-${String(viewMonth).padStart(2, '0')}-01`;
         document.getElementById('modalEndDate').value = dateStr || `${viewYear}-${String(viewMonth).padStart(2, '0')}-15`;
@@ -3820,12 +3821,9 @@
       }
 
       const projObj = projects.find(p => p.id === projId);
-      if (projObj && projObj.category === 'ETC') {
-        workType = 'INDOOR';
-        slot = 3;
-      } else if (workType === 'INDOOR' && slot === 3) {
-        showToast('내업 3번 칸(하단)은 휴가·교육·예비군(#) 전용 칸입니다. 프로젝트는 1·2번 칸을 선택해 주세요.', 'error');
-        return;
+      if (projObj && (projObj.category === 'ETC' || isAttendanceEtcProject(projObj))) {
+        workType = 'OUTDOOR';
+        slot = 1;
       }
 
       const hasConflict = allocations.some(a => {
@@ -4169,17 +4167,3 @@
   </script>
 </body>
 </html>
-```
-
----
-
-### 반영 완료 요약 및 적용 순서
-
-1. **노션 템플릿 생성 (`notion_schedule_template_guide.md`)**:
-   * 노션에 **`KCDR 인원 투입현황`** DB(8개 속성: `프로젝트명`, `투입인원`, `구분`, `투입기간`, `내업슬롯`, `분류`, `추가투입`, `대시보드ID`)를 만들고 **`KCDR_대시보드_연동`**을 연결합니다.
-   * Cloudflare Worker 환경변수에 **`SCHEDULE_DB_ID`**를 추가한 뒤 최신 **`src/index.js`**를 배포합니다.
-2. **대시보드 양방향 연동 (`index.html`)**:
-   * 외업·내업 일정을 등록·수정·삭제할 때마다 **노션 `KCDR 인원 투입현황` DB에 자동으로 반영**됩니다.
-   * 기존 대시보드 데이터는 **`⚙️ 프로젝트 관리 → [📤 기존 대시보드 일정 → 노션 DB 일괄 업로드]`** 버튼 한 번으로 노션 DB에 일괄 이관되며, 노션에서 직접 수정한 내용은 상단 **`📥 노션 투입현황 불러오기`** 버튼으로 즉시 가져올 수 있습니다.
-3. **구글 캘린더 연동 (`google_calendar_sync_guide.md` v7)**:
-   * Google Apps Script `Code.gs`를 **v7 코드**로 업데이트해 새 버전 배포하시면, 이제 **`🔄 노션→캘린더 동기화`** 클릭 시 **노션 DB에 저장된 데이터를 직접 조회·가공**하여 5개 구글 캘린더(`현장조사`·`보고서 일정`·`구조검토`·`휴가일정`·`교육`)에 반영합니다.
