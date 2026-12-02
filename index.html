@@ -2081,7 +2081,44 @@
 
           // 휴가·교육·예비군(#)은 외업(OUTDOOR)에 표기
           const finalType = isAtt ? 'OUTDOOR' : (item.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
-          const finalSlot = finalType === 'INDOOR' ? Math.min(3, Math.max(1, Number(item.slot) || 1)) : 1;
+          let finalSlot = finalType === 'INDOOR' ? Math.min(2, Math.max(1, Number(item.slot) || 1)) : 1;
+          const sDate = item.startDate;
+          const eDate = (item.endDate && item.endDate >= sDate) ? item.endDate : sDate;
+
+          // [중복·겹침 원천 차단] 동일 인원·프로젝트·구분·기간 완전 중복 스킵
+          const isExactDup = nextAllocations.some(a =>
+            a.resourceId === resObj.id &&
+            a.projectId === projObj.id &&
+            a.type === finalType &&
+            a.startDate === sDate &&
+            a.endDate === eDate
+          );
+          if (isExactDup) return;
+
+          // 동일 인원·동일 칸 기간 겹침 차단 (내업은 빈 칸 1↔2 자동 배정, 둘 다 차면 스킵)
+          if (finalType === 'OUTDOOR') {
+            const outOverlap = nextAllocations.some(a =>
+              a.resourceId === resObj.id &&
+              a.type === 'OUTDOOR' &&
+              sDate <= a.endDate &&
+              eDate >= a.startDate
+            );
+            if (outOverlap) return;
+          } else {
+            const slotBusy = (sl) => nextAllocations.some(a =>
+              a.resourceId === resObj.id &&
+              a.type === 'INDOOR' &&
+              a.slot === sl &&
+              sDate <= a.endDate &&
+              eDate >= a.startDate
+            );
+            if (slotBusy(finalSlot)) {
+              const altSlot = finalSlot === 1 ? 2 : 1;
+              if (!slotBusy(altSlot)) finalSlot = altSlot;
+              else return;
+            }
+          }
+
           const rawId = String(item.dashboardId || item.notionPageId || ('n_' + Date.now() + '_' + idx));
           const allocId = usedDashIds.has(rawId) ? `${rawId}_${idx}` : rawId;
           usedDashIds.add(allocId);
@@ -2093,8 +2130,8 @@
             slot: finalSlot,
             resourceId: resObj.id,
             projectId: projObj.id,
-            startDate: item.startDate,
-            endDate: item.endDate >= item.startDate ? item.endDate : item.startDate,
+            startDate: sDate,
+            endDate: eDate,
             isOvertime: Boolean(item.isOvertime)
           });
         });
@@ -2514,23 +2551,39 @@
           const sDate = it.startDate;
           const eDate = (it.endDate && it.endDate >= sDate) ? it.endDate : sDate;
 
-          // 동일 인원·프로젝트·구분·기간 중복 건너뛰기
-          const exists = allocations.some(a =>
-            a.resourceId === resObj.id &&
-            a.projectId === projObj.id &&
-            (a.type || 'OUTDOOR') === finalType &&
-            a.startDate === sDate &&
-            a.endDate === eDate
-          );
-          if (exists) return;
+          // [중복·겹침 원천 차단] 동일 인원·구분 기간 겹침 검사
+          if (finalType === 'OUTDOOR') {
+            const outConflict = allocations.some(a =>
+              a.resourceId === resObj.id &&
+              (a.type || 'OUTDOOR') === 'OUTDOOR' &&
+              sDate <= a.endDate &&
+              eDate >= a.startDate
+            );
+            if (outConflict) return;
+          }
 
           let finalSlot = 1;
           if (finalType === 'INDOOR') {
-            const slot1Busy = allocations.some(a =>
-              a.resourceId === resObj.id && a.type === 'INDOOR' && (Number(a.slot) || 1) === 1 &&
-              sDate <= a.endDate && eDate >= a.startDate
+            // 동일 프로젝트·기간 내업 중복 차단
+            const sameProjOverlap = allocations.some(a =>
+              a.resourceId === resObj.id &&
+              a.type === 'INDOOR' &&
+              a.projectId === projObj.id &&
+              sDate <= a.endDate &&
+              eDate >= a.startDate
             );
-            finalSlot = slot1Busy ? 2 : 1;
+            if (sameProjOverlap) return;
+
+            const slotBusy = (sl) => allocations.some(a =>
+              a.resourceId === resObj.id &&
+              a.type === 'INDOOR' &&
+              Math.min(2, Math.max(1, Number(a.slot) || 1)) === sl &&
+              sDate <= a.endDate &&
+              eDate >= a.startDate
+            );
+            if (!slotBusy(1)) finalSlot = 1;
+            else if (!slotBusy(2)) finalSlot = 2;
+            else return; // 1·2칸 모두 사용 중이면 겹침 방지를 위해 스킵
           }
 
           const newAlloc = {
@@ -4193,7 +4246,9 @@
       currentEditingNotionPageId = null;
     }
 
+    let isSavingAllocation = false;
     async function saveAllocation() {
+      if (isSavingAllocation) return;
       let workType = document.getElementById('modalWorkType').value;
       let slot = (workType === 'INDOOR') ? Number(document.getElementById('modalSlot').value) : 1;
       const resId = document.getElementById('modalResource').value;
@@ -4259,25 +4314,30 @@
         allocations.push(targetAlloc);
       }
 
-      closeAllocModal();
-      render();
-      if (endDate >= '2026-12-01') markGcalUnsynced();
+      isSavingAllocation = true;
+      try {
+        closeAllocModal();
+        render();
+        if (endDate >= '2026-12-01') markGcalUnsynced();
 
-      // 1차로 Firebase에 즉시 저장 (노션 응답 대기 중 유실 방지)
-      await saveToFirebase();
+        // 1차로 Firebase에 즉시 저장 (노션 응답 대기 중 유실 방지)
+        await saveToFirebase();
 
-      // 2차로 노션 투입현황 DB에 저장 후 notionPageId 기록
-      if (targetAlloc) {
-        const pushResult = await pushSingleScheduleToNotion(targetAlloc);
-        if (pushResult && pushResult.ok && pushResult.notionPageId) {
-          targetAlloc.notionPageId = pushResult.notionPageId;
-          await saveToFirebase();
-          showToast('✅ 노션 [KCDR 인원 투입현황] DB와 대시보드에 동시 저장되었습니다.', 'success');
-        } else if (pushResult && pushResult.error) {
-          showToast(`⚠️ 대시보드 저장됨 / 노션 저장 실패: ${pushResult.error}`, 'error');
-        } else {
-          showToast('일정이 대시보드에 저장되었습니다. (제외 키워드 또는 Worker URL 미설정 여부 확인)', 'info');
+        // 2차로 노션 투입현황 DB에 저장 후 notionPageId 기록
+        if (targetAlloc) {
+          const pushResult = await pushSingleScheduleToNotion(targetAlloc);
+          if (pushResult && pushResult.ok && pushResult.notionPageId) {
+            targetAlloc.notionPageId = pushResult.notionPageId;
+            await saveToFirebase();
+            showToast('✅ 노션 [KCDR 인원 투입현황] DB와 대시보드에 동시 저장되었습니다.', 'success');
+          } else if (pushResult && pushResult.error) {
+            showToast(`⚠️ 대시보드 저장됨 / 노션 저장 실패: ${pushResult.error}`, 'error');
+          } else {
+            showToast('일정이 대시보드에 저장되었습니다. (제외 키워드 또는 중복·겹침 차단 여부 확인)', 'info');
+          }
         }
+      } finally {
+        isSavingAllocation = false;
       }
     }
 
