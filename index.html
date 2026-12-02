@@ -1293,13 +1293,16 @@
         <div class="manage-section">
           <h4>📁 프로젝트 및 근태 분류 관리 (단축어_PM 표기 · 계획 M/D)</h4>
           <div class="form-group" style="margin-bottom:8px;">
-            <div class="add-row">
-              <select id="newProjectCategory" style="flex:1.1; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+            <div class="add-row" style="flex-wrap:wrap;">
+              <select id="newProjectCategory" style="flex:1.1; min-width:125px; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
                 <option value="PROJECT">일반 프로젝트 (기호없음)</option>
                 <option value="ETC">#근태·기타 (휴가·교육·예비군/KPI제외)</option>
               </select>
-              <input type="text" id="newProjectName" placeholder="단축어_PM (예: 김포_홍)" style="flex:1.8; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
-              <input type="number" id="newProjectBudget" placeholder="계획 M/D" min="0" step="0.5" style="flex:0.8; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+              <input type="text" id="newProjectName" placeholder="프로젝트명 (예: 김포공항)" style="flex:1.5; min-width:130px; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+              <select id="newProjectPm" style="flex:1.1; min-width:115px; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" title="담당 PM 선택">
+                <option value="">PM 미지정</option>
+              </select>
+              <input type="number" id="newProjectBudget" placeholder="계획 M/D" min="0" step="0.5" style="flex:0.7; min-width:75px; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
               <button class="btn btn-primary btn-sm" onclick="addProject()">추가</button>
             </div>
           </div>
@@ -1357,8 +1360,14 @@
           </select>
         </div>
         <div class="form-group">
-          <label>프로젝트 단축어_담당PM (예: 김포_홍)</label>
+          <label>프로젝트명 (예: 김포공항)</label>
           <input type="text" id="editProjectName">
+        </div>
+        <div class="form-group">
+          <label>담당 PM 선택</label>
+          <select id="editProjectPm">
+            <option value="">PM 미지정</option>
+          </select>
         </div>
         <div class="form-group">
           <label>계획 공수 (예산 M/D, 미설정 시 0)</label>
@@ -1959,6 +1968,7 @@
       projects.forEach((p) => {
         if (p.budgetMD === undefined) p.budgetMD = 0;
         if (!p.category) p.category = "PROJECT";
+        if (p.pm === undefined) p.pm = "";
       });
     }
 
@@ -3950,6 +3960,7 @@
               <div style="display:flex; align-items:center; gap:6px;">
                 <span class="color-badge" style="background:${p.color};"></span>
                 <b>${escapeHtml(p.displayName)}</b>
+                ${p.pm ? `<span style="font-size:10px; color:#364fc7; background:#edf2ff; padding:1px 4px; border-radius:3px; font-weight:700;">PM:${escapeHtml(p.pm.split(' ')[0])}</span>` : ''}
               </div>
             </td>
             <td>${p.budgetMD > 0 ? formatMD(p.budgetMD) : '-'}</td>
@@ -4012,6 +4023,7 @@
 
         return {
           '프로젝트명': p.displayName,
+          '담당PM': p.pm || '-',
           '계획(M/D)': p.budgetMD || 0,
           '외업(M/D)': Number(formatMD(p.outdoor)),
           '내업(M/D)': Number(formatMD(p.indoor)),
@@ -4338,7 +4350,23 @@
       document.getElementById('settingsModalBackdrop').style.display = 'none';
     }
 
+    function populatePmSelectOptions(selectId, selectedValue = '') {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const opts = ['<option value="">PM 미지정</option>'];
+      resources.forEach(r => {
+        const name = String(r.name || '').trim();
+        if (name) opts.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`);
+      });
+      if (selectedValue && !resources.some(r => String(r.name || '').trim() === selectedValue)) {
+        opts.push(`<option value="${escapeHtml(selectedValue)}">${escapeHtml(selectedValue)}</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      sel.value = selectedValue || '';
+    }
+
     function renderSettingsLists() {
+      populatePmSelectOptions('newProjectPm', (document.getElementById('newProjectPm') || {}).value || '');
       const resList = document.getElementById('resourceListUI');
       if (resList) {
         resList.innerHTML = resources.map((r, idx) => `
@@ -4367,6 +4395,7 @@
                 <span class="color-badge" style="background:${p.color};"></span>
                 <span class="cat-badge ${catMeta.cls}">${catMeta.label}</span>
                 <b>${escapeHtml(getProjectDisplayName(p))}</b>
+                ${p.pm ? `<span style="font-size:10.5px; background:#edf2ff; color:#364fc7; padding:1px 5px; border-radius:4px; font-weight:700;">PM: ${escapeHtml(p.pm)}</span>` : ''}
                 <span style="font-size:11px; color:#868e96;">${p.budgetMD > 0 ? `(계획 ${formatMD(p.budgetMD)} M/D)` : ''}</span>
               </div>
               <div class="item-actions">
@@ -4470,6 +4499,7 @@
     function addProject() {
       const catEl = document.getElementById('newProjectCategory');
       const nameEl = document.getElementById('newProjectName');
+      const pmEl = document.getElementById('newProjectPm');
       const budgetEl = document.getElementById('newProjectBudget');
       const rawName = (nameEl.value || '').trim();
       if (!rawName) {
@@ -4490,10 +4520,12 @@
         id: 'p_' + Date.now(),
         category,
         name: cleanName,
+        pm: category === 'ETC' ? '' : ((pmEl ? pmEl.value : '') || ''),
         color: selectedNewProjectColor || DISTINCT_20_COLORS[0],
         budgetMD
       });
       nameEl.value = '';
+      if (pmEl) pmEl.value = '';
       budgetEl.value = '';
       saveToFirebase();
       renderSettingsLists();
@@ -4509,6 +4541,7 @@
 
       document.getElementById('editProjectCategory').value = target.category === 'ETC' ? 'ETC' : 'PROJECT';
       document.getElementById('editProjectName').value = (target.name || '').replace(/^[*#$]+/, '');
+      populatePmSelectOptions('editProjectPm', target.pm || '');
       document.getElementById('editProjectBudget').value = target.budgetMD || 0;
       buildPaletteUI('editProjectPalette', (color) => { selectedEditProjectColor = color; }, selectedEditProjectColor);
 
@@ -4538,6 +4571,7 @@
 
       target.category = category;
       target.name = cleanName;
+      target.pm = category === 'ETC' ? '' : ((document.getElementById('editProjectPm') || {}).value || '');
       target.budgetMD = Math.max(0, Number(document.getElementById('editProjectBudget').value) || 0);
       target.color = selectedEditProjectColor;
 
