@@ -1757,7 +1757,6 @@
     let hubCollapsed = false;
     let scheduleNotionDbUrl = "";
 
-    let erroneousAiCleanupDone = false;
     let specialItemsNormalized = false;
     let adminItemsCleaned = false;
 
@@ -1832,24 +1831,6 @@
       }
     }
 
-    function cleanupErroneousAiFieldForJo() {
-      if (erroneousAiCleanupDone) return false;
-      erroneousAiCleanupDone = true;
-
-      const joIds = resources.filter(r => String(r.name || "").includes("조현석")).map(r => r.id);
-      const aiProjIds = projects.filter(p => String(p.name || "").toUpperCase().replace(/\s+/g, "").includes("AI현장")).map(p => p.id);
-      if (joIds.length === 0 || aiProjIds.length === 0) return false;
-
-      const beforeLen = allocations.length;
-      allocations = allocations.filter(a => {
-        const isJo = joIds.includes(a.resourceId);
-        const isAi = aiProjIds.includes(a.projectId);
-        const isOutdoor = !a.type || a.type === "OUTDOOR";
-        return !(isJo && isAi && isOutdoor);
-      });
-      return (beforeLen - allocations.length) > 0;
-    }
-
     function normalizeSpecialItemsToOutdoor() {
       if (specialItemsNormalized) return false;
       specialItemsNormalized = true;
@@ -1907,10 +1888,9 @@
           firebaseLoaded = true;
           lastKnownFirebaseAllocCount = allocations.length;
 
-          const cleanedAi = cleanupErroneousAiFieldForJo();
           const movedSpecial = normalizeSpecialItemsToOutdoor();
           const cleanedAdmin = cleanupNonProjectAdminItems();
-          if (cleanedAi || movedSpecial || cleanedAdmin) {
+          if (movedSpecial || cleanedAdmin) {
             saveToFirebase();
           }
         } else {
@@ -2172,7 +2152,7 @@
 
       const isAtt = proj.category === 'ETC' || isAttendanceEtcProject(proj);
       const finalType = isAtt ? 'OUTDOOR' : (alloc.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
-      const finalSlot = finalType === 'INDOOR' ? Math.min(3, Math.max(1, Number(alloc.slot) || 1)) : 1;
+      const finalSlot = finalType === 'INDOOR' ? Math.min(2, Math.max(1, Number(alloc.slot) || 1)) : 1;
 
       const payload = {
         dashboardId: String(alloc.id),
@@ -2195,6 +2175,12 @@
           });
           const d = await r.json().catch(() => ({ ok: false, error: '응답 파싱 실패' }));
           if (r.ok && d.ok) return { ok: true, notionPageId: alloc.notionPageId };
+
+          const errMsg = String(d.error || d.message || '');
+          const isNotFound = r.status === 404 || errMsg.includes('object_not_found') || errMsg.includes('찾을 수 없');
+          if (!isNotFound) {
+            return { ok: false, notionPageId: alloc.notionPageId, error: errMsg || `HTTP ${r.status}` };
+          }
         }
 
         const createRes = await fetch(`${baseUrl}/schedules`, {
@@ -2206,10 +2192,10 @@
         if (createRes.ok && created.ok && created.created && created.created[0]) {
           return { ok: true, notionPageId: created.created[0].notionPageId };
         }
-        return { ok: false, notionPageId: null, error: created.error || `HTTP ${createRes.status}` };
+        return { ok: false, notionPageId: alloc.notionPageId || null, error: created.error || `HTTP ${createRes.status}` };
       } catch (err) {
         console.error('Push single schedule to Notion error:', err);
-        return { ok: false, notionPageId: null, error: err.message };
+        return { ok: false, notionPageId: alloc.notionPageId || null, error: err.message };
       }
     }
 
@@ -2239,7 +2225,7 @@
           if (!proj || !res || isExcludedAdminProject(proj)) return null;
           const isAtt = proj.category === 'ETC' || isAttendanceEtcProject(proj);
           const finalType = isAtt ? 'OUTDOOR' : (a.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
-          const finalSlot = finalType === 'INDOOR' ? Math.min(3, Math.max(1, Number(a.slot) || 1)) : 1;
+          const finalSlot = finalType === 'INDOOR' ? Math.min(2, Math.max(1, Number(a.slot) || 1)) : 1;
           return {
             dashboardId: String(a.id),
             projectName: proj.name.replace(/^[*#$]+/, '').trim(),
@@ -2482,6 +2468,11 @@
         const startDate = formatDate(viewYear, viewMonth, 1);
         const endDate = formatDate(viewYear, viewMonth, totalDays);
         const memberNames = resources.map(r => r.name);
+        const projectPmMap = {};
+        projects.forEach(p => {
+          const cleanName = String(p.name || '').replace(/^[*#$]+/, '').trim();
+          if (cleanName && p.pm) projectPmMap[cleanName] = p.pm;
+        });
 
         const res = await fetch(webhookUrl, {
           method: 'POST',
@@ -2491,7 +2482,8 @@
             action: 'pull_to_dashboard',
             startDate,
             endDate,
-            memberNames
+            memberNames,
+            projectPmMap
           })
         });
         const text = await res.text();
@@ -2550,55 +2542,61 @@
           const finalType = isAtt ? 'OUTDOOR' : (it.type === 'INDOOR' ? 'INDOOR' : 'OUTDOOR');
           const sDate = it.startDate;
           const eDate = (it.endDate && it.endDate >= sDate) ? it.endDate : sDate;
+          const segments = splitDateRangeExcludingWeekends(sDate, eDate);
 
-          // [중복·겹침 원천 차단] 동일 인원·구분 기간 겹침 검사
-          if (finalType === 'OUTDOOR') {
-            const outConflict = allocations.some(a =>
-              a.resourceId === resObj.id &&
-              (a.type || 'OUTDOOR') === 'OUTDOOR' &&
-              sDate <= a.endDate &&
-              eDate >= a.startDate
-            );
-            if (outConflict) return;
-          }
+          segments.forEach((seg, segIdx) => {
+            const segStart = seg.startDate;
+            const segEnd = seg.endDate;
 
-          let finalSlot = 1;
-          if (finalType === 'INDOOR') {
-            // 동일 프로젝트·기간 내업 중복 차단
-            const sameProjOverlap = allocations.some(a =>
-              a.resourceId === resObj.id &&
-              a.type === 'INDOOR' &&
-              a.projectId === projObj.id &&
-              sDate <= a.endDate &&
-              eDate >= a.startDate
-            );
-            if (sameProjOverlap) return;
+            // [중복·겹침 원천 차단] 동일 인원·구분 기간 겹침 검사
+            if (finalType === 'OUTDOOR') {
+              const outConflict = allocations.some(a =>
+                a.resourceId === resObj.id &&
+                (a.type || 'OUTDOOR') === 'OUTDOOR' &&
+                segStart <= a.endDate &&
+                segEnd >= a.startDate
+              );
+              if (outConflict) return;
+            }
 
-            const slotBusy = (sl) => allocations.some(a =>
-              a.resourceId === resObj.id &&
-              a.type === 'INDOOR' &&
-              Math.min(2, Math.max(1, Number(a.slot) || 1)) === sl &&
-              sDate <= a.endDate &&
-              eDate >= a.startDate
-            );
-            if (!slotBusy(1)) finalSlot = 1;
-            else if (!slotBusy(2)) finalSlot = 2;
-            else return; // 1·2칸 모두 사용 중이면 겹침 방지를 위해 스킵
-          }
+            let finalSlot = 1;
+            if (finalType === 'INDOOR') {
+              // 동일 프로젝트·기간 내업 중복 차단
+              const sameProjOverlap = allocations.some(a =>
+                a.resourceId === resObj.id &&
+                a.type === 'INDOOR' &&
+                a.projectId === projObj.id &&
+                segStart <= a.endDate &&
+                segEnd >= a.startDate
+              );
+              if (sameProjOverlap) return;
 
-          const newAlloc = {
-            id: 'cal_' + baseTs + '_' + idx,
-            type: finalType,
-            slot: finalSlot,
-            resourceId: resObj.id,
-            projectId: projObj.id,
-            startDate: sDate,
-            endDate: eDate,
-            isOvertime: false
-          };
-          allocations.push(newAlloc);
-          newlyAdded.push(newAlloc);
-          addedCount++;
+              const slotBusy = (sl) => allocations.some(a =>
+                a.resourceId === resObj.id &&
+                a.type === 'INDOOR' &&
+                Math.min(2, Math.max(1, Number(a.slot) || 1)) === sl &&
+                segStart <= a.endDate &&
+                segEnd >= a.startDate
+              );
+              if (!slotBusy(1)) finalSlot = 1;
+              else if (!slotBusy(2)) finalSlot = 2;
+              else return; // 1·2칸 모두 사용 중이면 겹침 방지를 위해 스킵
+            }
+
+            const newAlloc = {
+              id: `cal_${baseTs}_${idx}_${segIdx}`,
+              type: finalType,
+              slot: finalSlot,
+              resourceId: resObj.id,
+              projectId: projObj.id,
+              startDate: segStart,
+              endDate: segEnd,
+              isOvertime: false
+            };
+            allocations.push(newAlloc);
+            newlyAdded.push(newAlloc);
+            addedCount++;
+          });
         });
 
         if (addedCount === 0) {
@@ -4595,32 +4593,72 @@
       editingResourceId = null;
     }
 
-    function saveEditedResource() {
+    async function saveEditedResource() {
       if (!editingResourceId) return;
+      const resId = editingResourceId;
       const newName = (document.getElementById('editResourceNameInput').value || '').trim();
       if (!newName) {
         showToast('성명을 입력해 주세요.', 'error');
         return;
       }
-      const target = resources.find(r => r.id === editingResourceId);
+      const target = resources.find(r => r.id === resId);
+      const prevName = target ? (target.name || '') : '';
+      const nameChanged = Boolean(target && prevName !== newName);
       if (target) target.name = newName;
       closeEditResourceModal();
       saveToFirebase();
       renderSettingsLists();
       render();
+
+      if (nameChanged) {
+        const linkedAllocs = allocations.filter(a => a.resourceId === resId && a.notionPageId);
+        if (linkedAllocs.length > 0) {
+          markGcalUnsynced();
+          let syncedCount = 0;
+          let idUpdated = false;
+          for (const a of linkedAllocs) {
+            const r = await pushSingleScheduleToNotion(a);
+            if (r && r.ok) {
+              if (r.notionPageId && r.notionPageId !== a.notionPageId) {
+                a.notionPageId = r.notionPageId;
+                idUpdated = true;
+              }
+              syncedCount++;
+            }
+          }
+          if (idUpdated) await saveToFirebase();
+          showToast(`인원 성명이 수정되었습니다. (노션 일정 ${syncedCount}/${linkedAllocs.length}건 동기화)`, 'success');
+          return;
+        }
+      }
       showToast('인원 성명이 수정되었습니다.', 'success');
     }
 
     function requestDeleteResource(resId) {
       const target = resources.find(r => r.id === resId);
       if (!target) return;
-      showConfirm(`"${target.name}" 인원을 삭제하시겠습니까? (해당 인원의 투입 일정도 함께 삭제됩니다)`, () => {
+      showConfirm(`"${target.name}" 인원을 삭제하시겠습니까? (해당 인원의 투입 일정도 함께 삭제됩니다)`, async () => {
+        const removedAllocs = allocations.filter(a => a.resourceId === resId);
         resources = resources.filter(r => r.id !== resId);
         allocations = allocations.filter(a => a.resourceId !== resId);
         saveToFirebase();
         renderSettingsLists();
         render();
-        showToast('인원이 삭제되었습니다.', 'success');
+        if (removedAllocs.length > 0) markGcalUnsynced();
+
+        let archivedCount = 0;
+        for (const a of removedAllocs) {
+          if (a.notionPageId) {
+            await deleteSingleScheduleFromNotion(a.notionPageId);
+            archivedCount++;
+          }
+        }
+        showToast(
+          archivedCount > 0
+            ? `인원이 삭제되었습니다. (노션 일정 ${archivedCount}건 보관 처리)`
+            : '인원이 삭제되었습니다.',
+          'success'
+        );
       });
     }
 
@@ -4681,9 +4719,10 @@
       editingProjectId = null;
     }
 
-    function saveEditedProject() {
+    async function saveEditedProject() {
       if (!editingProjectId) return;
-      const target = projects.find(p => p.id === editingProjectId);
+      const projId = editingProjectId;
+      const target = projects.find(p => p.id === projId);
       if (!target) return;
 
       const cleanName = (document.getElementById('editProjectName').value || '').trim().replace(/^[*#$]+/, '');
@@ -4697,6 +4736,10 @@
         category = 'ETC';
       }
 
+      const prevName = target.name || '';
+      const prevCategory = target.category || 'PROJECT';
+      const notionSyncNeeded = (prevName !== cleanName) || (prevCategory !== category);
+
       target.category = category;
       target.name = cleanName;
       target.pm = category === 'ETC' ? '' : ((document.getElementById('editProjectPm') || {}).value || '');
@@ -4707,19 +4750,56 @@
       saveToFirebase();
       renderSettingsLists();
       render();
+
+      if (notionSyncNeeded) {
+        const linkedAllocs = allocations.filter(a => a.projectId === projId && a.notionPageId);
+        if (linkedAllocs.length > 0) {
+          markGcalUnsynced();
+          let syncedCount = 0;
+          let idUpdated = false;
+          for (const a of linkedAllocs) {
+            const r = await pushSingleScheduleToNotion(a);
+            if (r && r.ok) {
+              if (r.notionPageId && r.notionPageId !== a.notionPageId) {
+                a.notionPageId = r.notionPageId;
+                idUpdated = true;
+              }
+              syncedCount++;
+            }
+          }
+          if (idUpdated) await saveToFirebase();
+          showToast(`프로젝트 정보가 수정되었습니다. (노션 일정 ${syncedCount}/${linkedAllocs.length}건 동기화)`, 'success');
+          return;
+        }
+      }
       showToast('프로젝트 정보가 수정되었습니다.', 'success');
     }
 
     function requestDeleteProject(projId) {
       const target = projects.find(p => p.id === projId);
       if (!target) return;
-      showConfirm(`"${getProjectDisplayName(target)}" 항목을 삭제하시겠습니까? (연결된 일정도 함께 삭제됩니다)`, () => {
+      showConfirm(`"${getProjectDisplayName(target)}" 항목을 삭제하시겠습니까? (연결된 일정도 함께 삭제됩니다)`, async () => {
+        const removedAllocs = allocations.filter(a => a.projectId === projId);
         projects = projects.filter(p => p.id !== projId);
         allocations = allocations.filter(a => a.projectId !== projId);
         saveToFirebase();
         renderSettingsLists();
         render();
-        showToast('항목이 삭제되었습니다.', 'success');
+        if (removedAllocs.length > 0) markGcalUnsynced();
+
+        let archivedCount = 0;
+        for (const a of removedAllocs) {
+          if (a.notionPageId) {
+            await deleteSingleScheduleFromNotion(a.notionPageId);
+            archivedCount++;
+          }
+        }
+        showToast(
+          archivedCount > 0
+            ? `항목이 삭제되었습니다. (노션 일정 ${archivedCount}건 보관 처리)`
+            : '항목이 삭제되었습니다.',
+          'success'
+        );
       });
     }
 
@@ -4745,19 +4825,29 @@
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
-    // ESC 키로 열려 있는 모달 안전 닫기
+    // ESC 키로 열려 있는 모달 안전 닫기 (전용 close 함수로 상태 초기화)
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      const modalIds = [
-        "confirmModalBackdrop", "gcalDiagModalBackdrop", "taskEditModalBackdrop",
-        "taskFormModalBackdrop", "fullKanbanModalBackdrop", "shareReplyModalBackdrop",
-        "shareEditModalBackdrop", "allNoticesModalBackdrop", "noticeFormModalBackdrop",
-        "noticeDetailModalBackdrop", "editResourceModalBackdrop", "editProjectModalBackdrop",
-        "settingsModalBackdrop", "allocModalBackdrop", "dashboardModalBackdrop"
+      const modalClosers = [
+        ["confirmModalBackdrop", closeConfirmModal],
+        ["gcalDiagModalBackdrop", closeGcalDiagModal],
+        ["taskEditModalBackdrop", closeTaskEditModal],
+        ["taskFormModalBackdrop", closeTaskFormModal],
+        ["fullKanbanModalBackdrop", closeFullKanbanModal],
+        ["shareReplyModalBackdrop", closeShareReplyModal],
+        ["shareEditModalBackdrop", closeShareEditModal],
+        ["allNoticesModalBackdrop", closeAllNoticesModal],
+        ["noticeFormModalBackdrop", closeNoticeFormModal],
+        ["noticeDetailModalBackdrop", closeNoticeDetailModal],
+        ["editResourceModalBackdrop", closeEditResourceModal],
+        ["editProjectModalBackdrop", closeEditProjectModal],
+        ["settingsModalBackdrop", closeSettingsModal],
+        ["allocModalBackdrop", closeAllocModal],
+        ["dashboardModalBackdrop", closeDashboardModal]
       ];
-      modalIds.forEach(id => {
+      modalClosers.forEach(([id, closeFn]) => {
         const el = document.getElementById(id);
-        if (el && el.style.display === "flex") el.style.display = "none";
+        if (el && el.style.display === "flex") closeFn();
       });
     });
 
