@@ -4134,6 +4134,31 @@
       });
     }
 
+    function isNonProjectEtc(projOrId) {
+      const p = (projOrId && typeof projOrId === 'object') ? projOrId : projects.find(x => x.id === projOrId);
+      if (!p) return false;
+      return p.category === 'ETC' || isAttendanceEtcProject(p);
+    }
+
+    function findOutdoorNonProjectConflict(resourceId, startDate, endDate, excludeAllocId = null) {
+      return allocations.find(a => {
+        if (excludeAllocId && String(a.id) === String(excludeAllocId)) return false;
+        if (a.resourceId !== resourceId) return false;
+        if ((a.type || 'OUTDOOR') !== 'OUTDOOR') return false;
+        if (!(startDate <= a.endDate && endDate >= a.startDate)) return false;
+        return isNonProjectEtc(a.projectId);
+      }) || null;
+    }
+
+    function findIndoorConflictForRange(resourceId, startDate, endDate, excludeAllocId = null) {
+      return allocations.find(a => {
+        if (excludeAllocId && String(a.id) === String(excludeAllocId)) return false;
+        if (a.resourceId !== resourceId) return false;
+        if ((a.type || 'OUTDOOR') !== 'INDOOR') return false;
+        return (startDate <= a.endDate && endDate >= a.startDate);
+      }) || null;
+    }
+
     function renderIndoorBody(totalDays, holidays) {
       const tbody = document.getElementById('indoorBody');
       tbody.innerHTML = '';
@@ -4161,14 +4186,16 @@
             td.classList.add('unfilled-alert');
           }
 
+          const outdoorEtcAlloc = findOutdoorNonProjectConflict(res.id, currentDateStr, currentDateStr);
+          const outdoorEtcProj = outdoorEtcAlloc ? projects.find(p => p.id === outdoorEtcAlloc.projectId) : null;
+          const outdoorEtcName = outdoorEtcProj ? getProjectDisplayName(outdoorEtcProj) : '비프로젝트(근태·기타)';
+
           const slotsWrap = document.createElement('div');
           slotsWrap.className = 'indoor-slots';
 
           for (let slotNum = 1; slotNum <= 2; slotNum++) {
             const slotDiv = document.createElement('div');
             slotDiv.className = 'indoor-slot';
-            slotDiv.title = `내업 ${slotNum}번 칸: 프로젝트 작업`;
-            slotDiv.onclick = () => openAllocationModal(null, res.id, currentDateStr, 'INDOOR', slotNum);
 
             const activeAlloc = allocations.find(a =>
               a.resourceId === res.id &&
@@ -4178,10 +4205,37 @@
               currentDateStr <= a.endDate
             );
 
-            if (activeAlloc) {
-              const slotLabel = `내업-${slotNum}칸`;
-              const bar = createAllocationBar(activeAlloc, currentDateStr, day, slotLabel);
-              if (bar) slotDiv.appendChild(bar);
+            if (outdoorEtcAlloc) {
+              slotDiv.title = `외업 [${outdoorEtcName}] 일정으로 내업 등록 불가`;
+              slotDiv.onclick = () => {
+                showToast(`[내업 등록 불가] ${res.name}님은 ${currentDateStr}에 외업 [${outdoorEtcName}] 일정이 등록되어 있어 내업을 등록할 수 없습니다.`, 'error');
+              };
+              if (slotNum === 2) {
+                // 외업 비프로젝트(휴가·교육·예비군 등)를 내업 2번칸에 동일하게 연동 표기 (캘린더 미반영)
+                const mirrorBar = createAllocationBar(outdoorEtcAlloc, currentDateStr, day, '외업연동·내업불가');
+                if (mirrorBar) {
+                  mirrorBar.style.opacity = '0.92';
+                  mirrorBar.title = `[외업연동 · 내업2칸] ${outdoorEtcName} (${outdoorEtcAlloc.startDate} ~ ${outdoorEtcAlloc.endDate})\n※ 휴가·교육·예비군 등 비프로젝트 기간에는 내업 등록 불가 (캘린더 중복 미반영)\n클릭 시 원본 외업 일정 수정/삭제`;
+                  slotDiv.appendChild(mirrorBar);
+                }
+              } else {
+                // 1번칸은 내업 등록 차단 시각 표시 (기존 레거시 내업이 남아있는 경우에만 삭제 가능하도록 표시)
+                slotDiv.style.backgroundColor = 'rgba(148, 163, 184, 0.14)';
+                slotDiv.style.cursor = 'not-allowed';
+                if (activeAlloc) {
+                  const bar = createAllocationBar(activeAlloc, currentDateStr, day, '내업-1칸(충돌)');
+                  if (bar) slotDiv.appendChild(bar);
+                }
+              }
+            } else {
+              slotDiv.title = `내업 ${slotNum}번 칸: 프로젝트 작업`;
+              slotDiv.onclick = () => openAllocationModal(null, res.id, currentDateStr, 'INDOOR', slotNum);
+
+              if (activeAlloc) {
+                const slotLabel = `내업-${slotNum}칸`;
+                const bar = createAllocationBar(activeAlloc, currentDateStr, day, slotLabel);
+                if (bar) slotDiv.appendChild(bar);
+              }
             }
             slotsWrap.appendChild(slotDiv);
           }
@@ -4586,6 +4640,17 @@
         return;
       }
 
+      if (!allocId && defaultWorkType === 'INDOOR' && resourceId && dateStr) {
+        const etcConflict = findOutdoorNonProjectConflict(resourceId, dateStr, dateStr);
+        if (etcConflict) {
+          const resName = resources.find(r => r.id === resourceId)?.name || '해당 인원';
+          const etcProj = projects.find(p => p.id === etcConflict.projectId);
+          const etcName = etcProj ? getProjectDisplayName(etcProj) : '비프로젝트(근태·기타)';
+          showToast(`[내업 등록 불가] ${resName}님은 ${dateStr}에 외업 [${etcName}] 일정이 등록되어 있어 내업을 등록할 수 없습니다.`, 'error');
+          return;
+        }
+      }
+
       const resSelect = document.getElementById('modalResource');
       resSelect.innerHTML = resources.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
 
@@ -4703,8 +4768,30 @@
       // 주말 포함 기간 입력 시 토·일을 제외하고 평일 구간별 자동 분할
       const segments = splitDateRangeExcludingWeekends(startDate, endDate);
 
-      // 분할된 모든 평일 구간에 대해 중복·겹침 선행 검사
+      // 분할된 모든 평일 구간에 대해 중복·겹침 및 외업 비프로젝트(휴가·교육·예비군 등) <-> 내업 상호 차단 검사
+      const conflictRes = resources.find(r => r.id === resId)?.name || "해당 인원";
       for (const seg of segments) {
+        // 1) 내업 등록 시: 같은 기간에 외업 비프로젝트(휴가·교육·예비군 등)가 있으면 원천 차단
+        if (workType === 'INDOOR') {
+          const etcConflict = findOutdoorNonProjectConflict(resId, seg.startDate, seg.endDate, editingAllocId);
+          if (etcConflict) {
+            const etcProj = projects.find(p => p.id === etcConflict.projectId);
+            const etcName = etcProj ? getProjectDisplayName(etcProj) : '비프로젝트(근태·기타)';
+            showToast(`[내업 등록 불가] ${conflictRes}님은 ${etcConflict.startDate} ~ ${etcConflict.endDate} 기간에 외업 [${etcName}] 일정이 있어 내업을 등록할 수 없습니다.`, 'error');
+            return;
+          }
+        }
+        // 2) 외업 비프로젝트(휴가·교육·예비군 등) 등록 시: 같은 기간에 이미 내업 일정이 있으면 차단
+        if (workType === 'OUTDOOR' && isNonProjectEtc(projObj)) {
+          const indoorConflict = findIndoorConflictForRange(resId, seg.startDate, seg.endDate, editingAllocId);
+          if (indoorConflict) {
+            const inProj = projects.find(p => p.id === indoorConflict.projectId);
+            const inName = inProj ? getProjectDisplayName(inProj) : '내업 일정';
+            showToast(`[등록 불가] ${conflictRes}님은 ${indoorConflict.startDate} ~ ${indoorConflict.endDate} 기간에 이미 내업 [${inName}] 일정이 등록되어 있습니다. 내업 일정을 먼저 삭제·수정해 주세요.`, 'error');
+            return;
+          }
+        }
+
         const hasConflict = allocations.some(a => {
           if (editingAllocId && String(a.id) === String(editingAllocId)) return false;
           if (a.resourceId !== resId) return false;
@@ -4720,7 +4807,6 @@
         });
 
         if (hasConflict) {
-          const conflictRes = resources.find(r => r.id === resId)?.name || "해당 인원";
           showToast(`[투입 불가] ${conflictRes}님은 평일 구간(${seg.startDate} ~ ${seg.endDate})의 같은 칸에 이미 일정이 등록되어 있습니다.`, 'error');
           return;
         }
