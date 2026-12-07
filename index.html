@@ -2988,6 +2988,7 @@
             }
           } else {
             portalTasks = Array.isArray(taskData.items) ? taskData.items : [];
+            harvestNotionUserIdsFromTasks(portalTasks);
             if (kbNoticeEl && kbMiniEl) {
               kbNoticeEl.style.display = 'none';
               kbMiniEl.style.display = 'grid';
@@ -3262,31 +3263,70 @@
       return cleanedCore || n;
     }
 
+    // 노션 업무배분 카드에서 확인된 게스트/멤버 UUID를 resources[]에 자동 학습·영구 저장
+    function harvestNotionUserIdsFromTasks(tasks) {
+      if (!Array.isArray(tasks) || !Array.isArray(resources) || resources.length === 0) return;
+      let changed = false;
+      tasks.forEach(t => {
+        const names = String(t.assignee || '').split(',').map(s => s.trim()).filter(Boolean);
+        const ids = Array.isArray(t.assigneeIds) ? t.assigneeIds : [];
+        if (names.length === 0 || names.length !== ids.length) return;
+        names.forEach((rawName, idx) => {
+          const uid = String(ids[idx] || '').trim();
+          if (!uid) return;
+          const resolved = resolveFullAssigneeName(rawName);
+          const matchedRes = resources.find(r => {
+            const core = String(r.name || '').replace(/^\[[^\]]+\]\s*/, '').trim().split(/\s+/)[0];
+            return core === resolved;
+          });
+          if (matchedRes && matchedRes.notionUserId !== uid) {
+            matchedRes.notionUserId = uid;
+            changed = true;
+          }
+        });
+      });
+      if (changed && typeof saveToFirebase === 'function' && firebaseLoaded) {
+        saveToFirebase();
+      }
+    }
+
     // 업무배분 모달 담당자 드롭다운을 프로젝트 관리 명단(resources) 기준으로 구성
-    function populateTaskAssigneeOptions(selectId, selectedRaw = '') {
+    function populateTaskAssigneeOptions(selectId, selectedRaw = '', selectedUserId = '') {
       const sel = document.getElementById(selectId);
       if (!sel) return;
-      const opts = ['<option value="">미지정</option>'];
+      const opts = ['<option value="" data-notion-user-id="">미지정</option>'];
       const resolvedSelected = resolveFullAssigneeName(String(selectedRaw || '').split(',')[0]);
+      const targetUid = String(selectedUserId || '').trim();
       let matchedValue = '';
 
       resources.forEach(r => {
         const fullName = String(r.name || '').trim();
         if (!fullName) return;
         const core = fullName.replace(/^\[[^\]]+\]\s*/, '').split(/\s+/)[0];
-        opts.push(`<option value="${escapeHtml(core)}">${escapeHtml(fullName)}</option>`);
-        if (resolvedSelected && (core === resolvedSelected || fullName === selectedRaw.trim())) {
+        const uid = String(r.notionUserId || '').trim();
+        const label = uid ? `${fullName} ✓` : fullName;
+        opts.push(`<option value="${escapeHtml(core)}" data-notion-user-id="${escapeHtml(uid)}">${escapeHtml(label)}</option>`);
+        if (targetUid && uid && uid === targetUid) {
+          matchedValue = core;
+        } else if (!matchedValue && resolvedSelected && (core === resolvedSelected || fullName === selectedRaw.trim())) {
           matchedValue = core;
         }
       });
 
       if (resolvedSelected && !matchedValue) {
-        opts.push(`<option value="${escapeHtml(resolvedSelected)}">${escapeHtml(resolvedSelected)}</option>`);
+        opts.push(`<option value="${escapeHtml(resolvedSelected)}" data-notion-user-id="${escapeHtml(targetUid)}">${escapeHtml(resolvedSelected)}</option>`);
         matchedValue = resolvedSelected;
       }
 
       sel.innerHTML = opts.join('');
       sel.value = matchedValue || '';
+    }
+
+    function getSelectedTaskAssigneeUserId(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return '';
+      const opt = sel.options[sel.selectedIndex];
+      return (opt?.dataset?.notionUserId || '').trim();
     }
 
     function getAssigneeBadgeHtml(assigneeStr) {
@@ -3478,7 +3518,8 @@
       document.getElementById('teTitle').value = task.title || '';
       document.getElementById('teContent').value = task.content || '';
       document.getElementById('teStatus').value = bucket === 'DONE' ? '완료' : (bucket === 'DOING' ? '진행중' : '할일');
-      populateTaskAssigneeOptions('teAssignee', task.assignee || '');
+      const firstUid = Array.isArray(task.assigneeIds) ? (task.assigneeIds[0] || '') : '';
+      populateTaskAssigneeOptions('teAssignee', task.assignee || '', firstUid);
       document.getElementById('teDueDate').value = task.rawDueDate || '';
 
       const isReal = Boolean(portalConfig.workerUrl && task.id && !String(task.id).startsWith('t'));
@@ -3508,6 +3549,7 @@
       const content = (document.getElementById('teContent').value || '').trim();
       const status = document.getElementById('teStatus').value;
       const assignee = (document.getElementById('teAssignee').value || '').trim();
+      const assigneeUserId = getSelectedTaskAssigneeUserId('teAssignee');
       const dueDate = (document.getElementById('teDueDate').value || '').trim();
 
       if (!title) {
@@ -3523,12 +3565,16 @@
         const res = await fetch(`${baseUrl}/tasks/${editingTaskId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, content, status, assignee, dueDate })
+          body: JSON.stringify({ title, content, status, assignee, assigneeUserId, dueDate })
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '업무 수정 실패');
         closeTaskEditModal();
-        showToast(`노션 DB와 대시보드에 [${status}] 상태로 반영되었습니다.`, 'success');
+        if (data.assigneeWarning) {
+          showToast(`⚠️ ${data.assigneeWarning}`, 'error');
+        } else {
+          showToast(`노션 DB와 대시보드에 [${status}] 상태로 반영되었습니다.`, 'success');
+        }
         await fetchPortalData(false);
       } catch (err) {
         showToast(`수정 실패: ${err.message}`, 'error');
@@ -3578,6 +3624,7 @@
       const content = (document.getElementById('tfContent').value || '').trim();
       const status = document.getElementById('tfStatus').value;
       const assignee = (document.getElementById('tfAssignee').value || '').trim();
+      const assigneeUserId = getSelectedTaskAssigneeUserId('tfAssignee');
       const dueDate = document.getElementById('tfDueDate').value;
 
       if (!title) {
@@ -3593,12 +3640,16 @@
         const res = await fetch(`${baseUrl}/tasks`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, content, status, assignee, dueDate })
+          body: JSON.stringify({ title, content, status, assignee, assigneeUserId, dueDate })
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '업무 등록 실패');
         closeTaskFormModal();
-        showToast('새 업무가 노션 업무배분 DB에 등록되었습니다.', 'success');
+        if (data.assigneeWarning) {
+          showToast(`⚠️ 업무는 등록됐으나 담당자 주의: ${data.assigneeWarning}`, 'error');
+        } else {
+          showToast('새 업무가 노션 업무배분 DB에 등록되었습니다.', 'success');
+        }
         await fetchPortalData(false);
       } catch (err) {
         showToast(`업무 등록 실패: ${err.message}`, 'error');
