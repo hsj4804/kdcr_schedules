@@ -3108,96 +3108,28 @@
 
     async function fetchProjectProgress(showFeedback = false) {
       const pjtBase = 'https://kcdr-pjt-report.hsj4804.workers.dev';
-      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
       try {
-        // 1순위: 노션 과업 마스터 DB + 최신 주간공정보고 실시간 병합
-        const [notionRes, stateRes] = await Promise.all([
-          fetch(`${pjtBase}/api/notion-projects`),
-          fetch(`${pjtBase}/api/state`)
-        ]);
-        const notionData = notionRes.ok ? await notionRes.json().catch(() => ({})) : {};
-        const stateData = stateRes.ok ? await stateRes.json().catch(() => ({})) : {};
-        const notionRows = Array.isArray(notionData.rows) ? notionData.rows : [];
-        const stateProjects = Array.isArray(stateData?.data?.projects) ? stateData.data.projects : [];
-        const periodInfo = stateData?.periodInfo || {};
-        const lastSavedAt = String(stateData?.lastSavedAt || '').slice(0, 16);
-
-        if (notionRows.length > 0) {
-          const normKey = (s) => String(s || '').replace(/[^가-힣a-zA-Z0-9]/g, '').toLowerCase();
-          const stateMap = new Map();
-          stateProjects.forEach(sp => stateMap.set(normKey(sp.name), sp));
-
-          const items = notionRows.map(nr => {
-            const nk = normKey(nr.name);
-            let sp = stateMap.get(nk);
-            if (!sp) {
-              sp = stateProjects.find(x => {
-                const xk = normKey(x.name);
-                return xk && nk && (xk.includes(nk.slice(0, 8)) || nk.includes(xk.slice(0, 8)));
-              }) || null;
-            }
-            const periodParts = String(nr.period || '').split('~').map(s => s.trim());
-            const startDate = periodParts[0] || sp?.startDate || '';
-            const endDate = periodParts[1] || sp?.endDate || '';
-            const rateNum = (nr.rate !== '' && nr.rate !== undefined && nr.rate !== null)
-              ? Number(nr.rate)
-              : (Number(sp?.progress?.writtenRate ?? sp?.progress?.override ?? 0) || 0);
-            const contractAmount = (nr.amount !== '' && nr.amount !== undefined && nr.amount !== null)
-              ? (Number(String(nr.amount).replace(/[^0-9.-]/g, '')) || 0)
-              : (Number(sp?.contractAmount) || 0);
-
-            return {
-              name: nr.name || sp?.name || '',
-              pjNo: nr.pjNo || '',
-              client: nr.client || sp?.client || sp?.clientShort || '',
-              pm: nr.pm || sp?.managers?.pm || sp?.weeklyManager || '',
-              status: nr.status || sp?.status || '진행',
-              progressRate: Number.isFinite(rateNum) ? rateNum : 0,
-              startDate,
-              endDate,
-              contractAmount,
-              doneText: String(sp?.doneText || sp?.weeklyText || nr.doneText || '').trim(),
-              todoText: String(sp?.todoText || nr.todoText || '').trim()
-            };
-          });
-
-          const activeItems = items.filter(x => !(Number(x.progressRate) >= 100 || String(x.status || '').includes('완료')));
-          activeItems.sort((a, b) => {
-            const rank = (x) => String(x.status).includes('예정') ? 1 : 0;
-            return rank(a) - rank(b);
-          });
-
-          portalProjectProgress = activeItems;
+        // 서버 가공 뷰 API 1회 호출 (노션 원본 보존 · 100%/완료 용역 서버 측 자동 제외 · 최신 주간보고 병합)
+        const res = await fetch(`${pjtBase}/api/dashboard-progress`);
+        const data = await res.json().catch(() => ({ ok: false }));
+        if (res.ok && data.ok && Array.isArray(data.items)) {
+          portalProjectProgress = data.items;
           portalProjectProgressMeta = {
-            label: periodInfo.label ? `${periodInfo.label} 주간보고` : '최신 주간보고',
-            summaryDate: lastSavedAt ? `${lastSavedAt.slice(0, 10)} · 노션 실시간` : '노션 실시간'
+            label: data.label || '최신 주간보고',
+            summaryDate: data.summaryDate || '노션 가공뷰'
           };
           renderProjectProgressList();
-          if (showFeedback) showToast(`최신 주간공정보고(${portalProjectProgressMeta.label} · 진행중 ${activeItems.length}개 용역)를 노션에서 불러왔습니다.`, 'success');
+          if (showFeedback) {
+            showToast(`최신 주간보고(${portalProjectProgressMeta.label} · 진행중 ${data.activeCount}건 / 완료 ${data.completedExcludedCount}건 제외)를 반영했습니다.`, 'success');
+          }
           return;
         }
-
-        // 2순위 폴백: 중계 워커 /project-progress
-        if (baseUrl) {
-          const res = await fetch(`${baseUrl}/project-progress`);
-          const data = await res.json().catch(() => ({ ok: false }));
-          if (res.ok && data.ok && Array.isArray(data.items) && data.items.length > 0) {
-            portalProjectProgress = data.items;
-            portalProjectProgressMeta = {
-              label: data.label || '최신 주간보고',
-              summaryDate: data.summaryDate || '노션 실시간'
-            };
-            renderProjectProgressList();
-            if (showFeedback) showToast(`최신 주간공정보고(${portalProjectProgressMeta.label})를 반영했습니다.`, 'success');
-            return;
-          }
-        }
         renderProjectProgressList();
-        if (showFeedback) showToast('최신 주간공정보고를 불러오지 못해 내장 스냅샷을 표시합니다.', 'info');
+        if (showFeedback) showToast('주간공정보고 가공뷰를 불러오지 못해 기존 목록을 표시합니다.', 'info');
       } catch (err) {
         console.warn('Project progress fetch fallback:', err);
         renderProjectProgressList();
-        if (showFeedback) showToast('주간공정보고 연결 지연으로 내장 스냅샷을 표시합니다.', 'info');
+        if (showFeedback) showToast('주간공정보고 연결 지연으로 기존 목록을 표시합니다.', 'info');
       }
     }
 
