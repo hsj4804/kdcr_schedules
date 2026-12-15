@@ -222,9 +222,9 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 300px;
+      max-height: none;
       min-height: 295px;
-      overflow-y: auto;
+      overflow-y: visible;
       padding-right: 2px;
       flex: 1;
     }
@@ -1034,7 +1034,7 @@
       </div>
 
       <div class="action-buttons">
-        <button class="btn btn-primary" onclick="openDailyLogModal()" title="매일 출근 할일 확인 후 일일업무일지 작성 및 퇴근 전 일일업무보고 제출">📝 일일업무일지·보고</button>
+        <button class="btn btn-primary" onclick="openDailyLogModal()" title="프로젝트별 일일업무일지 작성 및 조회 (노션 실시간 연동)">📝 일일업무일지</button>
         <button class="btn" onclick="scrollToThisWeekMonday()">📅 금주 월요일로 이동</button>
         <button class="btn" onclick="copyTeamShareLink()">🔗 팀 공유 링크 복사</button>
         <span id="loggedInUserBadge" style="display:none; align-items:center; gap:6px; background:#f1f3f5; border:1px solid #ced4da; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; color:#212529;">
@@ -1155,14 +1155,14 @@
           </div>
         </div>
 
-        <!-- 카드 5: 용역진행현황 (월간공정보고 최신 자료 연동) -->
+        <!-- 카드 5: 용역진행현황 (최신 주간공정보고 · 노션 실시간 연동) -->
         <div class="portal-card">
           <div class="portal-card-header">
             <div class="portal-card-title" style="font-size:13.5px;">
-              📊 용역진행현황 <span id="projectProgressMetaBadge" style="font-size:10.5px; font-weight:600; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:8px;">2026년 12월 월간보고 · 2026-11-25</span>
+              📊 용역진행현황 <span id="projectProgressMetaBadge" style="font-size:10.5px; font-weight:600; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:8px;">최신 주간보고 · 노션 연동</span>
             </div>
             <div class="portal-card-actions">
-              <button class="btn btn-xs" onclick="fetchProjectProgress(true)" title="최신 월간공정보고 새로고침">↻</button>
+              <button class="btn btn-xs" onclick="fetchProjectProgress(true)" title="최신 주간공정보고(노션) 새로고침">↻</button>
             </div>
           </div>
           <div class="progress-list" id="projectProgressListUI"></div>
@@ -1636,22 +1636,20 @@
       </div>
     </div>
 
-    <!-- 일일업무일지 및 일일업무보고 모달 (노션 DB 실시간 연동) -->
+    <!-- 일일업무일지 모달 (노션 DB 실시간 연동 · 프로젝트별 체크리스트) -->
     <div class="modal-backdrop no-print" id="dailyLogModalBackdrop">
-      <div class="modal" style="width: 820px; max-width: 96vw;">
+      <div class="modal" style="width: 920px; max-width: 96vw;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #f1f3f5; padding-bottom:8px;">
-          <h3 style="margin:0; border:none; padding:0;">📝 일일업무일지 · 일일업무보고 (노션 실시간 연동)</h3>
-          <div style="display:flex; gap:6px;">
+          <h3 style="margin:0; border:none; padding:0;">📝 일일업무일지 (노션 실시간 연동)</h3>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="dailyLogScopeBadge" style="font-size:11px; font-weight:700; color:#1864ab; background:#e7f5ff; padding:2px 8px; border-radius:999px;">본인 일지</span>
             <button class="btn btn-xs" onclick="fetchDailyLogs(true)">↻ 새로고침</button>
             <a id="dailyLogNotionDbLink" href="https://www.notion.so/43790781fdcc8183909ced4993acab9e" target="_blank" rel="noopener" class="btn btn-xs" style="text-decoration:none; color:#1864ab; border-color:#74c0fc;">노션 DB 열기 ↗</a>
           </div>
         </div>
-        <div style="background:#e7f5ff; border:1px solid #a5d8ff; border-radius:6px; padding:8px 10px; font-size:12px; color:#1864ab; margin-bottom:12px; line-height:1.5;">
-          <b>🌅 표준 일일 루틴:</b> ① 출근 후 <b>업무배분현황(할일)</b> 확인 → ② <b>일일업무일지(출근·계획)</b> 작성 → ③ 퇴근 전 <b>일일업무보고(보고완료)</b> 제출
-        </div>
-        <div style="display:grid; grid-template-columns: 1fr 1.1fr; gap:14px;">
+        <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:14px;">
           <div style="background:#f8f9fa; border:1px solid #dee2e6; border-radius:8px; padding:12px;">
-            <div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#212529;" id="dailyLogFormTitle">✏️ 새 일일업무일지 / 보고 작성</div>
+            <div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#212529;" id="dailyLogFormTitle">✏️ 일일업무일지 작성</div>
             <input type="hidden" id="dlEditId" value="">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
               <div class="form-group" style="margin-bottom:0;">
@@ -1659,52 +1657,48 @@
                 <input type="date" id="dlDate">
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label>작성자</label>
-                <select id="dlAuthor"></select>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label>구분</label>
-                <select id="dlCategory">
-                  <option value="일일업무일지">일일업무일지 (출근·진행)</option>
-                  <option value="일일업무보고">일일업무보고 (퇴근 보고)</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label>상태</label>
-                <select id="dlStatus">
-                  <option value="출근·계획">출근·계획</option>
-                  <option value="진행중">진행중</option>
-                  <option value="보고완료">보고완료</option>
-                </select>
+                <label>작성자 (로그인 본인 고정)</label>
+                <input type="text" id="dlAuthor" readonly style="background:#e9ecef; font-weight:800; color:#212529; cursor:not-allowed;">
               </div>
             </div>
             <div class="form-group" style="margin-bottom:8px;">
-              <label>관련 프로젝트</label>
-              <input type="text" id="dlProject" placeholder="예: (정기) 청소년 센터, 김포공항">
+              <label>관련 프로젝트 (진행중인 프로젝트 선택)</label>
+              <select id="dlProjectSelect" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:8px; background:#ffffff; border:1px solid #dee2e6; border-radius:6px; padding:8px;">
+              <label style="margin-bottom:4px; display:block;">프로젝트별 체크리스트 항목 추가 (앞에 1. 2. 3. 자동 번호 부여)</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="dlChecklistInput" placeholder="예: 현장 외관조사 및 균열도 정리 (Enter 추가)" style="flex:1; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDailyLogChecklistItem(); }">
+                <button class="btn btn-primary btn-xs" type="button" onclick="addDailyLogChecklistItem()">+ 항목 추가</button>
+              </div>
+              <div id="dlChecklistItemsUI" style="margin-top:6px; display:flex; flex-direction:column; gap:4px; max-height:130px; overflow-y:auto;"></div>
             </div>
             <div class="form-group" style="margin-bottom:8px;">
-              <label>금일 수행업무 (할일 기준 계획/실적)</label>
-              <textarea id="dlTodayWork" rows="3" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" placeholder="오늘 진행할/완료한 주요 업무를 기록하세요"></textarea>
+              <label>금일 수행업무 (입력된 전체 내용 자동 출력 · 직접 편집 가능)</label>
+              <textarea id="dlTodayWork" rows="5" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px; line-height:1.45;" placeholder="1. (진단) 김포공항 정밀안전진단 현장 외관조사 및 균열도 정리&#10;2. (진단) 9호선 2단계 구조해석 모델 검토 및 내력 산정&#10;3. (정기) 매입임대주택 하자검사 보고서 초안 작성 및 사진대지 편집"></textarea>
             </div>
             <div class="form-group" style="margin-bottom:8px;">
-              <label>특이사항 · 이슈</label>
-              <textarea id="dlIssues" rows="2" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" placeholder="협의 필요 사항, 현장 특이사항 등"></textarea>
+              <label>특이사항 및 이슈</label>
+              <textarea id="dlIssues" rows="3" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px; line-height:1.45;" placeholder="휴가, 공가, 생일, 반차, 교육, 현장 특이사항 등을 입력해 주세요."></textarea>
             </div>
             <div class="form-group" style="margin-bottom:10px;">
               <label>익일 계획</label>
-              <textarea id="dlNextPlan" rows="2" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" placeholder="내일 수행 예정 업무"></textarea>
+              <textarea id="dlNextPlan" rows="3" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px; line-height:1.45;" placeholder="1. 내일 수행 예정 프로젝트 및 주요 업무를 입력해 주세요."></textarea>
             </div>
             <div style="display:flex; gap:6px; justify-content:flex-end;">
               <button class="btn btn-xs" type="button" onclick="resetDailyLogForm()">초기화</button>
-              <button class="btn btn-primary btn-sm" id="dlSaveBtn" onclick="saveDailyLog()">노션에 저장·보고</button>
+              <button class="btn btn-primary btn-sm" id="dlSaveBtn" onclick="saveDailyLog()">일일업무일지 저장</button>
             </div>
           </div>
-          <div style="display:flex; flex-direction:column; min-height:360px; max-height:460px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:13px; font-weight:800;">📋 최근 일일업무일지·보고 현황</span>
-              <input type="date" id="dlFilterDate" onchange="fetchDailyLogs(false)" style="padding:3px 6px; font-size:11.5px; border:1px solid #ced4da; border-radius:4px;">
+          <div style="display:flex; flex-direction:column; min-height:420px; max-height:560px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+              <span style="font-size:13px; font-weight:800;">📋 일일업무일지 목록</span>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <select id="dlFilterAuthor" onchange="renderDailyLogsList()" style="display:none; padding:3px 6px; font-size:11.5px; border:1px solid #ced4da; border-radius:4px;">
+                  <option value="">전체 인원</option>
+                </select>
+                <input type="date" id="dlFilterDate" onchange="fetchDailyLogs(false)" style="padding:3px 6px; font-size:11.5px; border:1px solid #ced4da; border-radius:4px;">
+              </div>
             </div>
             <div id="dailyLogListUI" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px;">
               <div style="font-size:12px; color:#868e96; text-align:center; padding:30px 0;">불러오는 중...</div>
@@ -3049,29 +3043,96 @@
     }
 
     async function fetchProjectProgress(showFeedback = false) {
+      const pjtBase = 'https://kcdr-pjt-report.hsj4804.workers.dev';
       const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
-      if (!baseUrl) {
-        renderProjectProgressList();
-        return;
-      }
       try {
-        const res = await fetch(`${baseUrl}/project-progress`);
-        const data = await res.json().catch(() => ({ ok: false }));
-        if (res.ok && data.ok && Array.isArray(data.items) && data.items.length > 0) {
-          portalProjectProgress = data.items;
+        // 1순위: 노션 과업 마스터 DB + 최신 주간공정보고 실시간 병합
+        const [notionRes, stateRes] = await Promise.all([
+          fetch(`${pjtBase}/api/notion-projects`),
+          fetch(`${pjtBase}/api/state`)
+        ]);
+        const notionData = notionRes.ok ? await notionRes.json().catch(() => ({})) : {};
+        const stateData = stateRes.ok ? await stateRes.json().catch(() => ({})) : {};
+        const notionRows = Array.isArray(notionData.rows) ? notionData.rows : [];
+        const stateProjects = Array.isArray(stateData?.data?.projects) ? stateData.data.projects : [];
+        const periodInfo = stateData?.periodInfo || {};
+        const lastSavedAt = String(stateData?.lastSavedAt || '').slice(0, 16);
+
+        if (notionRows.length > 0) {
+          const normKey = (s) => String(s || '').replace(/[^가-힣a-zA-Z0-9]/g, '').toLowerCase();
+          const stateMap = new Map();
+          stateProjects.forEach(sp => stateMap.set(normKey(sp.name), sp));
+
+          const items = notionRows.map(nr => {
+            const nk = normKey(nr.name);
+            let sp = stateMap.get(nk);
+            if (!sp) {
+              sp = stateProjects.find(x => {
+                const xk = normKey(x.name);
+                return xk && nk && (xk.includes(nk.slice(0, 8)) || nk.includes(xk.slice(0, 8)));
+              }) || null;
+            }
+            const periodParts = String(nr.period || '').split('~').map(s => s.trim());
+            const startDate = periodParts[0] || sp?.startDate || '';
+            const endDate = periodParts[1] || sp?.endDate || '';
+            const rateNum = (nr.rate !== '' && nr.rate !== undefined && nr.rate !== null)
+              ? Number(nr.rate)
+              : (Number(sp?.progress?.writtenRate ?? sp?.progress?.override ?? 0) || 0);
+            const contractAmount = (nr.amount !== '' && nr.amount !== undefined && nr.amount !== null)
+              ? (Number(String(nr.amount).replace(/[^0-9.-]/g, '')) || 0)
+              : (Number(sp?.contractAmount) || 0);
+
+            return {
+              name: nr.name || sp?.name || '',
+              pjNo: nr.pjNo || '',
+              client: nr.client || sp?.client || sp?.clientShort || '',
+              pm: nr.pm || sp?.managers?.pm || sp?.weeklyManager || '',
+              status: nr.status || sp?.status || '진행',
+              progressRate: Number.isFinite(rateNum) ? rateNum : 0,
+              startDate,
+              endDate,
+              contractAmount,
+              doneText: String(sp?.doneText || sp?.weeklyText || nr.doneText || '').trim(),
+              todoText: String(sp?.todoText || nr.todoText || '').trim()
+            };
+          });
+
+          items.sort((a, b) => {
+            const rank = (x) => (String(x.status).includes('완료') || Number(x.progressRate) >= 100) ? 2 : (String(x.status).includes('예정') ? 1 : 0);
+            return rank(a) - rank(b);
+          });
+
+          portalProjectProgress = items;
           portalProjectProgressMeta = {
-            label: data.label || portalProjectProgressMeta.label,
-            summaryDate: data.summaryDate || portalProjectProgressMeta.summaryDate
+            label: periodInfo.label ? `${periodInfo.label} 주간보고` : '최신 주간보고',
+            summaryDate: lastSavedAt ? `${lastSavedAt.slice(0, 10)} · 노션 실시간` : '노션 실시간'
           };
           renderProjectProgressList();
-          if (showFeedback) showToast(`최신 월간공정보고(${portalProjectProgressMeta.label})를 반영했습니다.`, 'success');
-        } else if (showFeedback) {
-          showToast('최신 월간공정보고를 불러오지 못해 내장 스냅샷을 표시합니다.', 'info');
+          if (showFeedback) showToast(`최신 주간공정보고(${portalProjectProgressMeta.label} · ${items.length}개 용역)를 노션에서 불러왔습니다.`, 'success');
+          return;
         }
+
+        // 2순위 폴백: 중계 워커 /project-progress
+        if (baseUrl) {
+          const res = await fetch(`${baseUrl}/project-progress`);
+          const data = await res.json().catch(() => ({ ok: false }));
+          if (res.ok && data.ok && Array.isArray(data.items) && data.items.length > 0) {
+            portalProjectProgress = data.items;
+            portalProjectProgressMeta = {
+              label: data.label || '최신 주간보고',
+              summaryDate: data.summaryDate || '노션 실시간'
+            };
+            renderProjectProgressList();
+            if (showFeedback) showToast(`최신 주간공정보고(${portalProjectProgressMeta.label})를 반영했습니다.`, 'success');
+            return;
+          }
+        }
+        renderProjectProgressList();
+        if (showFeedback) showToast('최신 주간공정보고를 불러오지 못해 내장 스냅샷을 표시합니다.', 'info');
       } catch (err) {
         console.warn('Project progress fetch fallback:', err);
         renderProjectProgressList();
-        if (showFeedback) showToast('월간공정보고 연결 지연으로 내장 최신 스냅샷을 표시합니다.', 'info');
+        if (showFeedback) showToast('주간공정보고 연결 지연으로 내장 스냅샷을 표시합니다.', 'info');
       }
     }
 
@@ -6046,13 +6107,58 @@
     }
 
     // =================================================================
-    // 12. 일일업무일지 · 일일업무보고 (노션 DB 실시간 연동)
+    // 12. 일일업무일지 (노션 DB 실시간 연동 · 프로젝트별 체크리스트 · 열람권한 분리)
     // =================================================================
     let dailyLogsCache = [];
+    let dailyLogChecklistItems = []; // [{ project: string, text: string, checked: boolean }]
+
+    // 전체 인원 일일업무일지 열람 권한: 관리자(조현석), 부서장(박병목), 팀장(홍성환)
+    function canViewAllDailyLogs() {
+      const core = currentLoggedInUser?.coreName || '';
+      return isAdminUser() || ['조현석', '박병목', '홍성환'].includes(core);
+    }
+
+    function populateDailyLogProjectSelect() {
+      const sel = document.getElementById('dlProjectSelect');
+      if (!sel) return;
+      // 진행중인 프로젝트만 드롭다운에 표시 (비프로젝트 ETC 및 완료 용역 제외)
+      const activeProjs = (projects || []).filter(p => !isNonProjectEtc(p) && !p.completed);
+      const opts = ['<option value="">-- 진행중인 프로젝트 선택 --</option>'];
+      activeProjs.forEach(p => {
+        const disp = getProjectDisplayName(p);
+        opts.push(`<option value="${escapeHtml(disp)}">${escapeHtml(disp)}</option>`);
+      });
+      opts.push('<option value="일반·공통업무">일반·공통업무</option>');
+      sel.innerHTML = opts.join('');
+    }
+
+    function populateDailyLogAuthorFilter() {
+      const sel = document.getElementById('dlFilterAuthor');
+      if (!sel) return;
+      if (!canViewAllDailyLogs()) {
+        sel.style.display = 'none';
+        return;
+      }
+      sel.style.display = 'inline-block';
+      const curVal = sel.value || '';
+      const opts = ['<option value="">전체 인원</option>'];
+      (resources || []).forEach(r => {
+        const core = normalizeLoginCoreName(r.name);
+        if (core) opts.push(`<option value="${escapeHtml(core)}">${escapeHtml(r.name)}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      sel.value = curVal;
+    }
 
     function openDailyLogModal() {
-      const todayStr = formatDate(todayYear, todayMonth, todayDay);
-      populateTaskAssigneeOptions('dlAuthor', currentLoggedInUser?.coreName || '');
+      populateDailyLogProjectSelect();
+      populateDailyLogAuthorFilter();
+      const scopeBadge = document.getElementById('dailyLogScopeBadge');
+      if (scopeBadge) {
+        scopeBadge.textContent = canViewAllDailyLogs()
+          ? '전체 인원 열람 가능 (관리자·부서장·팀장)'
+          : `${currentLoggedInUser?.coreName || '본인'} 일지 전용`;
+      }
       resetDailyLogForm();
       const filterEl = document.getElementById('dlFilterDate');
       if (filterEl && !filterEl.value) filterEl.value = '';
@@ -6067,17 +6173,91 @@
     function resetDailyLogForm() {
       const todayStr = formatDate(todayYear, todayMonth, todayDay);
       document.getElementById('dlEditId').value = '';
-      document.getElementById('dailyLogFormTitle').textContent = '✏️ 새 일일업무일지 / 보고 작성';
+      document.getElementById('dailyLogFormTitle').textContent = '✏️ 일일업무일지 작성';
       document.getElementById('dlDate').value = todayStr;
-      if (currentLoggedInUser?.coreName) {
-        document.getElementById('dlAuthor').value = currentLoggedInUser.coreName;
+      const authorEl = document.getElementById('dlAuthor');
+      if (authorEl) {
+        authorEl.value = currentLoggedInUser?.displayName || currentLoggedInUser?.coreName || '';
       }
-      document.getElementById('dlCategory').value = '일일업무일지';
-      document.getElementById('dlStatus').value = '출근·계획';
-      document.getElementById('dlProject').value = '';
+      const projSel = document.getElementById('dlProjectSelect');
+      if (projSel) projSel.selectedIndex = 0;
+      const chkInp = document.getElementById('dlChecklistInput');
+      if (chkInp) chkInp.value = '';
+      dailyLogChecklistItems = [];
+      renderDailyLogChecklistUI();
       document.getElementById('dlTodayWork').value = '';
       document.getElementById('dlIssues').value = '';
       document.getElementById('dlNextPlan').value = '';
+    }
+
+    function addDailyLogChecklistItem() {
+      const proj = (document.getElementById('dlProjectSelect')?.value || '').trim() || '일반·공통업무';
+      const inp = document.getElementById('dlChecklistInput');
+      const text = String(inp ? inp.value : '').trim();
+      if (!text) {
+        showToast('추가할 업무 내용을 입력해 주세요.', 'error');
+        return;
+      }
+      dailyLogChecklistItems.push({ project: proj, text, checked: false });
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderDailyLogChecklistUI();
+      syncChecklistToTodayWork();
+    }
+
+    function toggleDailyLogChecklistItem(idx) {
+      if (!dailyLogChecklistItems[idx]) return;
+      dailyLogChecklistItems[idx].checked = !dailyLogChecklistItems[idx].checked;
+      renderDailyLogChecklistUI();
+      syncChecklistToTodayWork();
+    }
+
+    function removeDailyLogChecklistItem(idx) {
+      dailyLogChecklistItems.splice(idx, 1);
+      renderDailyLogChecklistUI();
+      syncChecklistToTodayWork();
+    }
+
+    function renderDailyLogChecklistUI() {
+      const wrap = document.getElementById('dlChecklistItemsUI');
+      if (!wrap) return;
+      if (dailyLogChecklistItems.length === 0) {
+        wrap.innerHTML = '<div style="font-size:11px; color:#868e96; padding:3px 2px;">프로젝트 선택 후 업무를 입력하면 1. 2. 3. 번호로 아래에 자동 누적됩니다.</div>';
+        return;
+      }
+      // 프로젝트별 순번 부여
+      const projCounter = {};
+      wrap.innerHTML = dailyLogChecklistItems.map((it, idx) => {
+        projCounter[it.project] = (projCounter[it.project] || 0) + 1;
+        const num = projCounter[it.project];
+        return `
+          <div style="display:flex; align-items:center; gap:6px; background:#f8f9fa; border:1px solid #e9ecef; border-radius:4px; padding:4px 6px; font-size:12px;">
+            <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggleDailyLogChecklistItem(${idx})">
+            <span style="font-size:10.5px; background:#e7f5ff; color:#1864ab; padding:1px 5px; border-radius:3px; font-weight:700; white-space:nowrap;">${escapeHtml(it.project)}</span>
+            <span style="flex:1; ${it.checked ? 'text-decoration:line-through; color:#868e96;' : 'color:#212529;'}"><b>${num}.</b> ${escapeHtml(it.text)}</span>
+            <button type="button" class="btn btn-xs" onclick="removeDailyLogChecklistItem(${idx})" style="padding:0 5px; color:#c92a2a;">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncChecklistToTodayWork() {
+      const ta = document.getElementById('dlTodayWork');
+      if (!ta) return;
+      if (dailyLogChecklistItems.length === 0) return;
+      const groups = new Map();
+      dailyLogChecklistItems.forEach(it => {
+        if (!groups.has(it.project)) groups.set(it.project, []);
+        groups.get(it.project).push(it);
+      });
+      const lines = [];
+      for (const [proj, items] of groups.entries()) {
+        lines.push(`[${proj}]`);
+        items.forEach((it, idx) => {
+          const mark = it.checked ? '[완료] ' : '';
+          lines.push(`${idx + 1}. ${mark}${it.text}`);
+        });
+      }
+      ta.value = lines.join('\n');
     }
 
     async function fetchDailyLogs(showFeedback = false) {
@@ -6087,8 +6267,13 @@
         if (listEl) listEl.innerHTML = '<div style="font-size:12px; color:#d9480f; padding:12px;">Worker URL이 설정되지 않았습니다.</div>';
         return;
       }
+      const params = new URLSearchParams();
       const filterDate = (document.getElementById('dlFilterDate')?.value || '').trim();
-      const qs = filterDate ? `?date=${encodeURIComponent(filterDate)}` : '';
+      if (filterDate) params.set('date', filterDate);
+      if (!canViewAllDailyLogs() && currentLoggedInUser?.coreName) {
+        params.set('author', currentLoggedInUser.coreName);
+      }
+      const qs = params.toString() ? `?${params.toString()}` : '';
       try {
         const res = await fetch(`${baseUrl}/daily-logs${qs}`);
         const data = await res.json();
@@ -6116,44 +6301,52 @@
     function renderDailyLogsList() {
       const listEl = document.getElementById('dailyLogListUI');
       if (!listEl) return;
-      if (dailyLogsCache.length === 0) {
-        listEl.innerHTML = '<div style="font-size:12px; color:#868e96; text-align:center; padding:32px 0;">등록된 일일업무일지/보고가 없습니다.</div>';
+      const canAll = canViewAllDailyLogs();
+      const myCore = currentLoggedInUser?.coreName || '';
+      const filterAuthor = canAll ? (document.getElementById('dlFilterAuthor')?.value || '').trim() : myCore;
+
+      const visible = dailyLogsCache.filter(item => {
+        const itemAuthorCore = normalizeLoginCoreName(item.author || '');
+        if (!canAll) return itemAuthorCore === myCore;
+        if (filterAuthor) return itemAuthorCore === filterAuthor;
+        return true;
+      });
+
+      if (visible.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px; color:#868e96; text-align:center; padding:32px 0;">등록된 일일업무일지가 없습니다.</div>';
         return;
       }
-      listEl.innerHTML = dailyLogsCache.map(item => {
-        const stColor = item.status === '보고완료' ? '#2b8a3e' : (item.status === '진행중' ? '#1864ab' : '#e67700');
-        const stBg = item.status === '보고완료' ? '#ebfbee' : (item.status === '진행중' ? '#e7f5ff' : '#fff9db');
-        return `
-          <div style="background:#fff; border:1px solid #dee2e6; border-radius:7px; padding:9px 10px; font-size:12px; cursor:pointer;" onclick="editDailyLogItem('${item.id}')">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+      listEl.innerHTML = visible.map(item => `
+          <div style="background:#fff; border:1px solid #dee2e6; border-radius:7px; padding:10px 12px; font-size:12px; cursor:pointer;" onclick="editDailyLogItem('${item.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; border-bottom:1px solid #f1f3f5; padding-bottom:4px;">
               <b style="color:#111; font-size:12.5px;">${escapeHtml(item.date)} · ${escapeHtml(item.author || '미지정')}</b>
-              <div style="display:flex; gap:4px; align-items:center;">
-                <span style="font-size:10.5px; padding:1px 6px; border-radius:4px; background:#f1f3f5; color:#495057; font-weight:700;">${escapeHtml(item.category)}</span>
-                <span style="font-size:10.5px; padding:1px 6px; border-radius:4px; background:${stBg}; color:${stColor}; font-weight:800;">${escapeHtml(item.status)}</span>
-              </div>
+              ${item.project ? `<span style="font-size:10.5px; padding:1px 6px; border-radius:4px; background:#e7f5ff; color:#1864ab; font-weight:700;">${escapeHtml(item.project)}</span>` : ''}
             </div>
-            ${item.project ? `<div style="font-size:11px; color:#1864ab; font-weight:700; margin-bottom:3px;">📁 ${escapeHtml(item.project)}</div>` : ''}
-            <div style="color:#212529; white-space:pre-line; line-height:1.4;">${escapeHtml(item.todayWork || '(수행업무 미기재)')}</div>
-            ${item.issues ? `<div style="color:#c92a2a; font-size:11px; margin-top:4px;">⚠️ 이슈: ${escapeHtml(item.issues)}</div>` : ''}
-            ${item.nextPlan ? `<div style="color:#495057; font-size:11px; margin-top:3px;">➡️ 익일: ${escapeHtml(item.nextPlan)}</div>` : ''}
+            <div style="color:#212529; white-space:pre-line; line-height:1.5;">${escapeHtml(item.todayWork || '(수행업무 미기재)')}</div>
+            ${item.issues ? `<div style="color:#c92a2a; font-size:11.5px; margin-top:5px; background:#fff5f5; padding:4px 6px; border-radius:4px;">📌 특이사항·이슈: ${escapeHtml(item.issues)}</div>` : ''}
+            ${item.nextPlan ? `<div style="color:#495057; font-size:11.5px; margin-top:4px;">➡️ 익일 계획: ${escapeHtml(item.nextPlan)}</div>` : ''}
           </div>
-        `;
-      }).join('');
+      `).join('');
     }
 
     function editDailyLogItem(id) {
       const item = dailyLogsCache.find(x => x.id === id);
       if (!item) return;
+      const myCore = currentLoggedInUser?.coreName || '';
+      const itemCore = normalizeLoginCoreName(item.author || '');
+      if (itemCore !== myCore && !isAdminUser()) {
+        showToast('본인이 작성한 일일업무일지만 수정할 수 있습니다.', 'info');
+        return;
+      }
       document.getElementById('dlEditId').value = item.id;
-      document.getElementById('dailyLogFormTitle').textContent = '✏️ 일일업무일지 / 보고 수정 (퇴근 보고 전환 가능)';
+      document.getElementById('dailyLogFormTitle').textContent = '✏️ 일일업무일지 수정';
       document.getElementById('dlDate').value = item.date || formatDate(todayYear, todayMonth, todayDay);
-      document.getElementById('dlAuthor').value = resolveFullAssigneeName(item.author || '');
-      document.getElementById('dlCategory').value = item.category || '일일업무일지';
-      document.getElementById('dlStatus').value = item.status || '출근·계획';
-      document.getElementById('dlProject').value = item.project || '';
+      document.getElementById('dlAuthor').value = item.author || currentLoggedInUser?.displayName || myCore;
       document.getElementById('dlTodayWork').value = item.todayWork || '';
       document.getElementById('dlIssues').value = item.issues || '';
       document.getElementById('dlNextPlan').value = item.nextPlan || '';
+      dailyLogChecklistItems = [];
+      renderDailyLogChecklistUI();
     }
 
     async function saveDailyLog() {
@@ -6161,17 +6354,20 @@
       if (!baseUrl) return showToast('먼저 Worker URL을 설정해 주세요.', 'error');
       const editId = (document.getElementById('dlEditId').value || '').trim();
       const date = document.getElementById('dlDate').value || formatDate(todayYear, todayMonth, todayDay);
-      const author = (document.getElementById('dlAuthor').value || '').trim();
-      const authorUserId = getSelectedTaskAssigneeUserId('dlAuthor');
-      const category = document.getElementById('dlCategory').value;
-      const status = document.getElementById('dlStatus').value;
-      const project = (document.getElementById('dlProject').value || '').trim();
+      const author = currentLoggedInUser?.displayName || currentLoggedInUser?.coreName || (document.getElementById('dlAuthor').value || '').trim();
+      const myRes = (resources || []).find(r => normalizeLoginCoreName(r.name) === (currentLoggedInUser?.coreName || ''));
+      const authorUserId = myRes?.notionUserId || '';
+
+      const projListFromChecklist = Array.from(new Set(dailyLogChecklistItems.map(it => it.project).filter(Boolean)));
+      const selectedProj = (document.getElementById('dlProjectSelect')?.value || '').trim();
+      const project = projListFromChecklist.length > 0 ? projListFromChecklist.join(', ') : selectedProj;
+
       const todayWork = (document.getElementById('dlTodayWork').value || '').trim();
       const issues = (document.getElementById('dlIssues').value || '').trim();
       const nextPlan = (document.getElementById('dlNextPlan').value || '').trim();
 
       if (!author || !todayWork) {
-        showToast('작성자와 금일 수행업무를 입력해 주세요.', 'error');
+        showToast('금일 수행업무를 입력해 주세요.', 'error');
         return;
       }
 
@@ -6184,18 +6380,28 @@
         const res = await fetch(url, {
           method,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ date, author, authorUserId, category, status, project, todayWork, issues, nextPlan })
+          body: JSON.stringify({
+            date,
+            author,
+            authorUserId,
+            category: '일일업무일지',
+            status: '진행중',
+            project,
+            todayWork,
+            issues,
+            nextPlan
+          })
         });
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || '저장 실패');
-        showToast(`✅ 노션에 [${category} · ${status}] 저장되었습니다.`, 'success');
+        showToast('✅ 일일업무일지가 노션에 저장되었습니다.', 'success');
         resetDailyLogForm();
         await fetchDailyLogs(false);
       } catch (e) {
         showToast(`저장 실패: ${e.message}`, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '노션에 저장·보고';
+        btn.textContent = '일일업무일지 저장';
       }
     }
 
