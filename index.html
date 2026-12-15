@@ -1222,9 +1222,9 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-dashboard" onclick="openDashboardModal()">📊 투입공수 · KPI 대시보드</button>
-        <button class="btn" onclick="openResourceManageModal()">👤 자원(인원) 관리</button>
-        <button class="btn" onclick="openProjectManageModal()">📁 프로젝트 및 근태분류 관리</button>
-        <button class="btn" onclick="openPortalLinkModal()">🔗 링크 설정 및 캘린더 자동연동</button>
+        <button class="btn admin-only-btn" id="btnAdminResources" onclick="openResourceManageModal()">👤 자원(인원) 관리</button>
+        <button class="btn admin-only-btn" id="btnAdminProjects" onclick="openProjectManageModal()">📁 프로젝트 및 근태분류 관리</button>
+        <button class="btn admin-only-btn" id="btnAdminPortalLinks" onclick="openPortalLinkModal()">🔗 링크 설정 및 캘린더 자동연동</button>
       </div>
     </div>
 
@@ -1988,13 +1988,24 @@
       } catch (e) {}
     }
 
+    function isAdminUser() {
+      if (!currentLoggedInUser) return false;
+      return currentLoggedInUser.role === "admin" || currentLoggedInUser.coreName === "조현석";
+    }
+
     function updateLoggedInUserUI() {
       const badge = document.getElementById("loggedInUserBadge");
       const nameEl = document.getElementById("loggedInUserName");
+      const isAdmin = isAdminUser();
       if (badge && nameEl && currentLoggedInUser) {
-        nameEl.textContent = `👤 ${currentLoggedInUser.displayName || currentLoggedInUser.coreName}`;
+        const icon = isAdmin ? "👑" : "👤";
+        const roleLabel = isAdmin ? "관리자" : "사용자";
+        nameEl.textContent = `${icon} ${currentLoggedInUser.displayName || currentLoggedInUser.coreName} (${roleLabel})`;
         badge.style.display = "inline-flex";
       }
+      document.querySelectorAll(".admin-only-btn").forEach(btn => {
+        btn.style.display = isAdmin ? "inline-flex" : "none";
+      });
     }
 
     function checkAccessAuthorization() {
@@ -2043,9 +2054,11 @@
 
         if (accountRecord && accountRecord.hash === inputHash) {
           if (errEl) errEl.style.display = "none";
+          const userRole = (accountRecord.role === "admin" || coreName === "조현석") ? "admin" : "user";
           currentLoggedInUser = {
             coreName,
             displayName: accountRecord.displayName || coreName,
+            role: userRole,
             hash: inputHash
           };
           safeSetUserSession(currentLoggedInUser, remember);
@@ -2085,7 +2098,9 @@
     }
 
     async function saveChangedPassword() {
-      if (!currentLoggedInUser?.coreName) return;
+      if (!currentLoggedInUser?.coreName) {
+        return showToast("먼저 로그인해 주세요.", "error");
+      }
       const curPw = (document.getElementById("cpCurrentPw").value || "").trim();
       const newPw = (document.getElementById("cpNewPw").value || "").trim();
       const confirmPw = (document.getElementById("cpConfirmPw").value || "").trim();
@@ -2095,26 +2110,79 @@
 
       const coreName = currentLoggedInUser.coreName;
       const curHash = await computeAccountHash(coreName, curPw);
-      if (curHash !== currentLoggedInUser.hash) {
-        return showToast("현재 비밀번호가 일치하지 않습니다.", "error");
-      }
 
-      const nextHash = await computeAccountHash(coreName, newPw);
       try {
         await ensureFirebaseSignedIn();
-        await db.ref(`userAccounts/${coreName}`).update({
+        if (!db) ensureFirebaseInitForAuth();
+        if (!db) throw new Error("Firebase DB 연결을 초기화할 수 없습니다.");
+
+        // 최신 Firebase 해시 또는 세션/기본 해시와 대조
+        let expectedHash = currentLoggedInUser.hash;
+        try {
+          const snap = await db.ref(`userAccounts/${coreName}`).once("value");
+          if (snap.exists() && snap.val()?.hash) expectedHash = snap.val().hash;
+        } catch (_) {}
+        if (!expectedHash && DEFAULT_ACCOUNT_HASHES[coreName]) {
+          expectedHash = DEFAULT_ACCOUNT_HASHES[coreName].hash;
+        }
+
+        if (curHash !== expectedHash) {
+          return showToast("현재 비밀번호가 일치하지 않습니다.", "error");
+        }
+
+        const nextHash = await computeAccountHash(coreName, newPw);
+        const userRole = isAdminUser() ? "admin" : "user";
+        await db.ref(`userAccounts/${coreName}`).set({
           coreName,
           displayName: currentLoggedInUser.displayName || coreName,
+          role: userRole,
           hash: nextHash,
           isInitialPw: false,
           updatedAt: new Date().toISOString()
         });
         currentLoggedInUser.hash = nextHash;
+        currentLoggedInUser.role = userRole;
         safeSetUserSession(currentLoggedInUser, Boolean(localStorage.getItem(AUTH_SESSION_KEY)));
         closeChangePasswordModal();
         showToast("✅ 비밀번호가 안전하게 변경되었습니다.", "success");
       } catch (e) {
         showToast(`비밀번호 변경 실패: ${e.message}`, "error");
+      }
+    }
+
+    async function adminSetMemberPassword(resId) {
+      if (!isAdminUser()) {
+        return showToast("관리자 계정(조현석)만 직원 비밀번호를 설정할 수 있습니다.", "error");
+      }
+      const target = resources.find(r => r.id === resId);
+      if (!target) return;
+      const coreName = normalizeLoginCoreName(target.name);
+      const newPw = window.prompt(`[관리자] "${target.name}" (${coreName}) 계정의 새 비밀번호를 입력하세요 (4자 이상):`);
+      if (newPw === null) return;
+      const cleanPw = String(newPw).trim();
+      if (cleanPw.length < 4) {
+        return showToast("비밀번호는 4자 이상 입력해 주세요.", "error");
+      }
+      try {
+        await ensureFirebaseSignedIn();
+        if (!db) ensureFirebaseInitForAuth();
+        const nextHash = await computeAccountHash(coreName, cleanPw);
+        const role = (coreName === "조현석") ? "admin" : "user";
+        await db.ref(`userAccounts/${coreName}`).set({
+          coreName,
+          displayName: target.name,
+          role,
+          hash: nextHash,
+          isInitialPw: false,
+          updatedAt: new Date().toISOString()
+        });
+        if (currentLoggedInUser && currentLoggedInUser.coreName === coreName) {
+          currentLoggedInUser.hash = nextHash;
+          safeSetUserSession(currentLoggedInUser, Boolean(localStorage.getItem(AUTH_SESSION_KEY)));
+        }
+        showToast(`✅ "${target.name}" 계정의 비밀번호가 설정되었습니다.`, "success");
+      } catch (e) {
+        showToast(`비밀번호 설정 실패: ${e.message}`, "error");
       }
     }
 
@@ -5527,6 +5595,7 @@
     }
 
     function openResourceManageModal() {
+      if (!isAdminUser()) return showToast("관리자 계정(조현석) 전용 메뉴입니다.", "error");
       ensureProjectDefaults();
       renderSettingsLists();
       document.getElementById('resourceManageModalBackdrop').style.display = 'flex';
@@ -5536,6 +5605,7 @@
     }
 
     function openProjectManageModal() {
+      if (!isAdminUser()) return showToast("관리자 계정(조현석) 전용 메뉴입니다.", "error");
       ensureProjectDefaults();
       buildPaletteUI('newProjectPalette', (color) => { selectedNewProjectColor = color; }, selectedNewProjectColor);
       populateProjectTypeSelect('newProjectType', '');
@@ -5548,6 +5618,7 @@
     }
 
     function openPortalLinkModal() {
+      if (!isAdminUser()) return showToast("관리자 계정(조현석) 전용 메뉴입니다.", "error");
       document.getElementById('cfgWorkerUrl').value = portalConfig.workerUrl || '';
       document.getElementById('cfgGcalWebhookUrl').value = portalConfig.gcalWebhookUrl || '';
       document.getElementById('cfgCalendarUrl').value = portalConfig.calendarUrl || '';
@@ -5589,20 +5660,29 @@
       populatePmSelectOptions('newProjectPm', (document.getElementById('newProjectPm') || {}).value || '');
       const resList = document.getElementById('resourceListUI');
       if (resList) {
-        resList.innerHTML = resources.map((r, idx) => `
+        resList.innerHTML = resources.map((r, idx) => {
+          const core = normalizeLoginCoreName(r.name);
+          const isAdm = (core === '조현석');
+          const roleBadge = isAdm
+            ? '<span style="font-size:10px; background:#fff3bf; color:#e67700; border:1px solid #ffd43b; padding:1px 5px; border-radius:4px; font-weight:800;">관리자</span>'
+            : '<span style="font-size:10px; background:#f1f3f5; color:#495057; border:1px solid #dee2e6; padding:1px 5px; border-radius:4px; font-weight:700;">사용자</span>';
+          return `
           <li>
             <div class="item-info">
               <input type="checkbox" ${!r.hidden ? 'checked' : ''} onchange="toggleResourceHidden('${r.id}', this.checked)" title="체크 해제 시 일정표에서 숨김">
               <span style="${r.hidden ? 'text-decoration:line-through; color:#adb5bd;' : 'font-weight:600;'}">${escapeHtml(r.name)}</span>
+              ${roleBadge}
             </div>
             <div class="item-actions">
+              <button class="btn btn-xs" onclick="adminSetMemberPassword('${r.id}')" title="이 직원의 비밀번호 설정/초기화">🔑 비번</button>
               <button class="btn btn-xs" onclick="moveResource(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
               <button class="btn btn-xs" onclick="moveResource(${idx}, 1)" ${idx === resources.length - 1 ? 'disabled' : ''}>▼</button>
               <button class="btn btn-xs" onclick="openEditResourceModal('${r.id}')">수정</button>
               <button class="btn btn-danger btn-xs" onclick="requestDeleteResource('${r.id}')">삭제</button>
             </div>
           </li>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const projList = document.getElementById('projectListUI');
