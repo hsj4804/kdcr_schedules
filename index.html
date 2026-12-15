@@ -408,41 +408,44 @@
       flex-shrink: 0;
     }
 
-    /* 2. 업무배분 미니 칸반보드 (75% 슬림 스케일 조정) */
+    /* 2. 업무배분 미니 칸반보드 (2카드 완전 노출 + 상태별 배경색) */
     .kanban-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
     .kanban-col {
       background: #f8f9fa;
       border: 1px solid #dee2e6;
       border-radius: 7px;
-      padding: 5px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
-      min-height: 295px;
-      max-height: 300px;
+      min-height: 365px;
+      max-height: 385px;
       overflow-y: auto;
     }
+    .kanban-col.col-todo { background: #ebfbee; border-color: #b2f2bb; }
+    .kanban-col.col-doing { background: #e7f5ff; border-color: #a5d8ff; }
+    .kanban-col.col-done { background: #f1f3f5; border-color: #ced4da; }
     .kanban-col-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
       font-weight: 800;
-      padding: 4px 6px;
+      padding: 4px 7px;
       border-radius: 5px;
       position: sticky;
       top: 0;
       z-index: 2;
     }
-    .kanban-col-head.todo { background: #e9ecef; color: #343a40; }
+    .kanban-col-head.todo { background: #d3f9d8; color: #2b8a3e; }
     .kanban-col-head.doing { background: #d0ebff; color: #1864ab; }
-    .kanban-col-head.done { background: #d3f9d8; color: #2b8a3e; }
+    .kanban-col-head.done { background: #dee2e6; color: #495057; }
     .kanban-card-item {
       background: #ffffff;
       border: 1px solid #ced4da;
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 7px 9px;
       line-height: 1.3;
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
       cursor: pointer;
@@ -454,18 +457,41 @@
       transform: translateY(-1px);
       box-shadow: 0 2px 5px rgba(25,113,194,0.14);
     }
+    .kanban-card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid #e9ecef;
+    }
     .kanban-card-title {
       font-size: 13px;
       font-weight: 800;
       color: #111111;
-      padding-bottom: 5px;
-      margin-bottom: 5px;
-      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
       word-break: keep-all;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+    .kanban-card-due-top {
+      font-size: 11px;
+      font-weight: 700;
+      color: #495057;
+      background: #f1f3f5;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 1px 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.3;
     }
     .kanban-card-row {
       display: flex;
@@ -496,12 +522,76 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       line-height: 1.2;
-      border: 1px solid transparent;
+      background: #f1f3f5 !important;
+      border: 1px solid #adb5bd !important;
+      color: #111111 !important;
+    }
+    .assignee-icon {
+      background: #212529 !important;
+      color: #ffffff !important;
+    }
+    /* 토글 스위치 (완료된 용역) */
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      color: #495057;
+      user-select: none;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .toggle-slider {
+      width: 32px;
+      height: 18px;
+      background: #ced4da;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+      display: inline-block;
+    }
+    .toggle-slider::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: #495057;
+    }
+    .toggle-switch input:checked + .toggle-slider::after {
+      transform: translateX(14px);
+    }
+    /* 드래그 가능 모달 헤더 */
+    .draggable-modal-header {
+      cursor: move;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f1f3f5;
+      padding: 6px 8px 10px;
+      margin: -6px -8px 14px;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
     }
     .assignee-icon {
       display: inline-flex;
@@ -898,15 +988,20 @@
 </head>
 <body>
 
-  <!-- 0. 전용 시크릿 URL 토큰 잠금 화면 -->
+  <!-- 0. 팀원 개인 계정 로그인 잠금 화면 -->
   <div id="lockScreen">
     <div class="lock-card">
-      <div class="lock-icon">🔒</div>
+      <div class="lock-icon">🔐</div>
       <div class="lock-title">KCDR 건축팀 DASH BOARD</div>
-      <div class="lock-desc">팀 전용 보안 링크로만 접근할 수 있습니다.<br>전달받으신 팀 공유 링크를 사용하거나 보안 키를 입력하세요.</div>
-      <input type="password" id="lockKeyInput" class="lock-input" placeholder="팀 보안 키 입력" onkeydown="if(event.key==='Enter') unlockWithInput()">
-      <div id="lockErrorMsg" class="lock-error">보안 키가 일치하지 않습니다.</div>
-      <button class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="unlockWithInput()">접속하기</button>
+      <div class="lock-desc">팀원 개인 계정으로 로그인해 주세요.<br><b>아이디</b>: 한글 성명 (예: 조현석) · <b>초기 비밀번호</b>: 휴대폰 뒷자리 4자리</div>
+      <input type="text" id="lockUserIdInput" class="lock-input" placeholder="아이디 (한글 성명)" autocomplete="username" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') document.getElementById('lockKeyInput').focus()">
+      <input type="password" id="lockKeyInput" class="lock-input" placeholder="비밀번호 (초기: 휴대폰 뒷자리 4자리)" autocomplete="current-password" onkeydown="if(event.key==='Enter') unlockWithInput()">
+      <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; color:#495057; margin:4px 0 10px; cursor:pointer;">
+        <input type="checkbox" id="lockRememberCheck" checked>
+        <span>이 브라우저에서 로그인 상태 유지</span>
+      </label>
+      <div id="lockErrorMsg" class="lock-error">아이디 또는 비밀번호가 일치하지 않습니다.</div>
+      <button class="btn btn-primary" id="lockLoginBtn" style="width:100%; padding:11px; font-size:14px;" onclick="unlockWithInput()">로그인</button>
     </div>
   </div>
 
@@ -939,8 +1034,14 @@
       </div>
 
       <div class="action-buttons">
+        <button class="btn btn-primary" onclick="openDailyLogModal()" title="매일 출근 할일 확인 후 일일업무일지 작성 및 퇴근 전 일일업무보고 제출">📝 일일업무일지·보고</button>
         <button class="btn" onclick="scrollToThisWeekMonday()">📅 금주 월요일로 이동</button>
         <button class="btn" onclick="copyTeamShareLink()">🔗 팀 공유 링크 복사</button>
+        <span id="loggedInUserBadge" style="display:none; align-items:center; gap:6px; background:#f1f3f5; border:1px solid #ced4da; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; color:#212529;">
+          <span id="loggedInUserName"></span>
+          <button class="btn btn-xs" onclick="openChangePasswordModal()" style="padding:1px 6px; font-size:11px;">비번변경</button>
+          <button class="btn btn-xs" onclick="logoutDashboardUser()" style="padding:1px 6px; font-size:11px; color:#c92a2a;">로그아웃</button>
+        </span>
       </div>
     </div>
 
@@ -1039,15 +1140,15 @@
           </div>
           <div id="kanbanConfigNotice" style="display:none; font-size:12px; color:#d9480f; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; padding:10px; line-height:1.45; margin-top:4px;"></div>
           <div class="kanban-mini-grid" id="kanbanMiniGrid">
-            <div class="kanban-col">
+            <div class="kanban-col col-todo">
               <div class="kanban-col-head todo"><span>📌 할일</span><span id="kbCountTodo">0</span></div>
               <div id="kbListTodo" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
-            <div class="kanban-col">
+            <div class="kanban-col col-doing">
               <div class="kanban-col-head doing"><span>🚀 진행중</span><span id="kbCountDoing">0</span></div>
               <div id="kbListDoing" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
-            <div class="kanban-col">
+            <div class="kanban-col col-done">
               <div class="kanban-col-head done"><span>✅ 완료</span><span id="kbCountDone">0</span></div>
               <div id="kbListDone" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
@@ -1117,11 +1218,13 @@
     <!-- 하단 관리 및 KPI 대시보드 바 -->
     <div class="bottom-admin-bar no-print">
       <div style="font-size:12.5px; color:#495057; font-weight:600;">
-        📊 월간 공수·KPI 보고서 출력 및 프로젝트·연동 URL 관리
+        📊 월간 공수·KPI 보고서 및 팀 관리 설정
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-dashboard" onclick="openDashboardModal()">📊 프로젝트별 투입공수 및 KPI 대시보드</button>
-        <button class="btn" onclick="openSettingsModal()">⚙️ 프로젝트 관리</button>
+        <button class="btn btn-dashboard" onclick="openDashboardModal()">📊 투입공수 · KPI 대시보드</button>
+        <button class="btn" onclick="openResourceManageModal()">👤 자원(인원) 관리</button>
+        <button class="btn" onclick="openProjectManageModal()">📁 프로젝트 및 근태분류 관리</button>
+        <button class="btn" onclick="openPortalLinkModal()">🔗 링크 설정 및 캘린더 자동연동</button>
       </div>
     </div>
 
@@ -1352,12 +1455,18 @@
       </div>
     </div>
 
-    <!-- 일정 추가/수정/삭제 모달 (저장 시 노션 투입현황 DB 실시간 동시 반영) -->
-    <div class="modal-backdrop no-print" id="allocModalBackdrop">
-      <div class="modal">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f3f5; padding-bottom:8px; margin-bottom:14px;">
-          <h3 id="modalAllocTitle" style="margin:0; border:none; padding:0;">투입 일정 설정</h3>
-          <button class="btn btn-xs" id="btnOpenAllocInNotion" onclick="openCurrentAllocInNotion()" style="display:none; background:#f8f9fa; color:#1864ab; border-color:#74c0fc;">노션 레코드 열기 ↗</button>
+    <!-- 일정 추가/수정/삭제 모달 (드래그 이동 + 연속입력 지원 + 저장 시 노션 DB 동시 반영) -->
+    <div class="modal-backdrop no-print" id="allocModalBackdrop" style="background: rgba(15, 23, 42, 0.28);">
+      <div class="modal" id="allocModalBox" style="position:relative; box-shadow: 0 14px 36px rgba(0,0,0,0.22);">
+        <div class="draggable-modal-header" id="allocModalDragHandle" title="상단을 잡고 드래그하여 창을 이동할 수 있습니다">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:13px; color:#868e96;">⠿</span>
+            <h3 id="modalAllocTitle" style="margin:0; border:none; padding:0;">투입 일정 설정</h3>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-xs" id="btnOpenAllocInNotion" onclick="openCurrentAllocInNotion()" style="display:none; background:#f8f9fa; color:#1864ab; border-color:#74c0fc;">노션 열기 ↗</button>
+            <button class="btn btn-xs" onclick="closeAllocModal()" title="창 닫기" style="font-weight:800;">✕</button>
+          </div>
         </div>
         <div class="form-group">
           <label>구분 (외업 / 내업)</label>
@@ -1381,13 +1490,15 @@
           <label>프로젝트 / 근태 선택</label>
           <select id="modalProject" onchange="onModalProjectChange()"></select>
         </div>
-        <div class="form-group">
-          <label>시작일</label>
-          <input type="date" id="modalStartDate">
-        </div>
-        <div class="form-group">
-          <label>종료일</label>
-          <input type="date" id="modalEndDate">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>시작일</label>
+            <input type="date" id="modalStartDate">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>종료일</label>
+            <input type="date" id="modalEndDate">
+          </div>
         </div>
         <div class="form-group" style="background:#f8f9fa; padding:9px 10px; border-radius:6px; border:1px solid #e9ecef;">
           <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:12.5px; color:#212529;">
@@ -1395,62 +1506,111 @@
             <span>* 추가투입(야간근무) 포함 <span style="font-size:11px; color:#1971c2;">(내업 일정에 * 표기 · KPI +0.3점/일 가산)</span></span>
           </label>
         </div>
+        <div style="font-size:11px; color:#495057; background:#e7f5ff; border:1px solid #a5d8ff; border-radius:5px; padding:6px 8px; margin-bottom:10px;">
+          💡 상단 바를 드래그해 이동할 수 있으며, <b>저장 후에도 창이 유지</b>되어 연속 입력이 가능합니다.
+        </div>
         <div class="modal-actions">
           <button class="btn btn-danger" id="btnDeleteAlloc" onclick="requestDeleteAllocation()" style="display:none; margin-right:auto;">삭제</button>
-          <button class="btn" onclick="closeAllocModal()">취소</button>
           <button class="btn btn-primary" onclick="saveAllocation()">저장 (노션 DB 동시 반영)</button>
+          <button class="btn" onclick="closeAllocModal()">닫기</button>
         </div>
       </div>
     </div>
 
-    <!-- 프로젝트 관리 모달 -->
-    <div class="modal-backdrop no-print" id="settingsModalBackdrop">
-      <div class="modal">
-        <h3>⚙️ 프로젝트 관리</h3>
-        
-        <!-- 인원 관리 -->
-        <div class="manage-section">
-          <h4>👤 자원(인원) 관리 (체크 해제 시 게시판 숨김 / 데이터 유지)</h4>
+    <!-- 1) 자원(인원) 관리 모달 -->
+    <div class="modal-backdrop no-print" id="resourceManageModalBackdrop">
+      <div class="modal" style="width: 560px; max-width: 95vw;">
+        <h3>👤 자원(인원) 관리</h3>
+        <div class="manage-section" style="margin-bottom:0;">
+          <div style="font-size:12px; color:#495057; margin-bottom:8px;">체크 해제 시 일정표에서 숨김 처리되며 기존 데이터는 유지됩니다.</div>
           <div class="add-row">
-            <input type="text" id="newResourceName" placeholder="새 자원 이름 입력" style="flex:1; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+            <input type="text" id="newResourceName" placeholder="새 자원 이름 입력 (예: 홍길동 대리)" style="flex:1; padding: 7px 9px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
             <button class="btn btn-primary btn-sm" onclick="addResource()">추가</button>
           </div>
           <ul class="item-list" id="resourceListUI"></ul>
         </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeResourceManageModal()">닫기</button>
+        </div>
+      </div>
+    </div>
 
-        <!-- 프로젝트 관리 -->
-        <div class="manage-section">
-          <h4>📁 프로젝트 및 근태 분류 관리 (단축어_PM 표기 · 계획 M/D)</h4>
-          <div class="form-group" style="margin-bottom:8px;">
-            <div class="add-row" style="flex-wrap:wrap;">
-              <select id="newProjectCategory" style="flex:1.1; min-width:125px; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
-                <option value="PROJECT">일반 프로젝트 (기호없음)</option>
-                <option value="ETC">#근태·기타 (휴가·교육·예비군/KPI제외)</option>
-              </select>
-              <input type="text" id="newProjectName" placeholder="프로젝트명 (예: 김포공항)" style="flex:1.5; min-width:130px; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
-              <select id="newProjectPm" style="flex:1.1; min-width:115px; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" title="담당 PM 선택">
-                <option value="">PM 미지정</option>
-              </select>
-              <input type="number" id="newProjectBudget" placeholder="계획 M/D" min="0" step="0.5" style="flex:0.7; min-width:75px; padding: 6px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
-              <button class="btn btn-primary btn-sm" onclick="addProject()">추가</button>
+    <!-- 2) 프로젝트 및 근태분류 관리 모달 (넓은 폭) -->
+    <div class="modal-backdrop no-print" id="projectManageModalBackdrop">
+      <div class="modal" style="width: 920px; max-width: 96vw;">
+        <h3>📁 프로젝트 및 근태분류 관리</h3>
+        <div class="manage-section" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:10px; background:#f8f9fa; padding:12px; border-radius:8px; border:1px solid #dee2e6;">
+            <div style="display:grid; grid-template-columns: 1.1fr 1.1fr 1.6fr 1.1fr; gap:8px; margin-bottom:8px;">
+              <div>
+                <label style="font-size:11.5px;">분류</label>
+                <select id="newProjectCategory" onchange="onNewProjectCategoryChange()" style="width:100%; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+                  <option value="PROJECT">일반 프로젝트</option>
+                  <option value="ETC">#근태·기타 (휴가·교육·예비군)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;">프로젝트 종류 ()</label>
+                <select id="newProjectType" onchange="onProjectTypeSelectChange('new')" style="width:100%; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;"></select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;">프로젝트 약칭 (예: 청소년 센터)</label>
+                <input type="text" id="newProjectName" placeholder="약칭 입력 → (정기) 청소년 센터" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+              </div>
+              <div>
+                <label style="font-size:11.5px;">담당 PM</label>
+                <select id="newProjectPm" style="width:100%; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+                  <option value="">PM 미지정</option>
+                </select>
+              </div>
+            </div>
+            <div id="newCustomTypeRow" style="display:none; gap:6px; align-items:center; margin-bottom:8px; background:#fff9db; border:1px solid #ffe066; padding:6px 8px; border-radius:6px;">
+              <span style="font-size:12px; font-weight:700; color:#e67700;">기타 종류 직접 추가:</span>
+              <input type="text" id="newCustomTypeInput" placeholder="예: 하자검사, 성능평가" style="flex:1; padding:5px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+              <button class="btn btn-primary btn-xs" type="button" onclick="addCustomProjectType('new')">+ 종류 추가</button>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:8px; align-items:end;">
+              <div>
+                <label style="font-size:11.5px;">외업 계획 M/D</label>
+                <input type="number" id="newProjectBudgetOutdoor" placeholder="0" min="0" step="0.5" oninput="updateNewBudgetTotalPreview()" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+              </div>
+              <div>
+                <label style="font-size:11.5px;">내업 계획 M/D</label>
+                <input type="number" id="newProjectBudgetIndoor" placeholder="0" min="0" step="0.5" oninput="updateNewBudgetTotalPreview()" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+              </div>
+              <div>
+                <label style="font-size:11.5px;">계획 M/D 총계 (자동)</label>
+                <div id="newProjectBudgetTotalPreview" style="padding:6px 10px; background:#e7f5ff; border:1px solid #74c0fc; border-radius:4px; font-size:13px; font-weight:800; color:#1864ab; text-align:center;">총계 0 M/D</div>
+              </div>
+              <button class="btn btn-primary" onclick="addProject()" style="height:34px; padding:0 18px;">+ 프로젝트 추가</button>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:10px;">
             <label>신규 프로젝트 색상 선택 (20색 고대비 팔레트)</label>
             <div class="color-palette-grid" id="newProjectPalette"></div>
           </div>
-          <ul class="item-list" id="projectListUI"></ul>
+          <div style="font-size:11.5px; color:#495057; margin-bottom:6px;">
+            💡 <b>완료</b> 토글 스위치를 켜면 해당 용역이 목록 하단으로 자동 이동합니다.
+          </div>
+          <ul class="item-list" id="projectListUI" style="max-height:360px;"></ul>
         </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeProjectManageModal()">닫기</button>
+        </div>
+      </div>
+    </div>
 
-        <!-- 포털 허브 URL 및 노션·구글캘린더 연동 설정 -->
-        <div class="manage-section" id="portalSettingsSection">
-          <h4>🔗 상단 포털 링크 및 노션·구글 캘린더 자동 연동 설정</h4>
+    <!-- 3) 링크 설정 및 캘린더 자동연동 모달 -->
+    <div class="modal-backdrop no-print" id="portalLinkModalBackdrop">
+      <div class="modal" style="width: 620px; max-width: 95vw;">
+        <h3>🔗 링크 설정 및 캘린더 자동연동</h3>
+        <div class="manage-section" id="portalSettingsSection" style="margin-bottom:0;">
           <div class="form-group">
-            <label>Cloudflare Workers 중계 서버 URL (공지·업무배분·요청사항·인원투입현황 노션 DB 연동)</label>
+            <label>Cloudflare Workers 중계 서버 URL (공지·업무배분·요청사항·인원투입현황·일일업무일지 노션 DB 연동)</label>
             <input type="url" id="cfgWorkerUrl" placeholder="예: https://kdcr-notion-proxy.내계정.workers.dev">
           </div>
           <div class="form-group">
-            <label>📅 구글 캘린더 일괄 반영 웹앱 URL (노션 투입현황 DB → 5개 구글 캘린더 · 2026-12-01~)</label>
+            <label>📅 구글 캘린더 일괄 반영 웹앱 URL (노션 투입현황 DB → 5개 구글 캘린더)</label>
             <input type="url" id="cfgGcalWebhookUrl" placeholder="예: https://script.google.com/macros/s/.../exec">
           </div>
           <div class="form-group">
@@ -1465,42 +1625,175 @@
             <label>🌳 업무 위키트리 링크 URL</label>
             <input type="url" id="cfgWikitreeUrl" placeholder="예: https://www.notion.so/...">
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
             <button class="btn btn-sm" id="btnBulkMigrateToNotion" onclick="migrateAllSchedulesToNotion()" style="background:#fff4e6; border-color:#ffd8a8; color:#d9480f;">📤 기존 대시보드 일정 → 노션 DB 일괄 업로드</button>
             <button class="btn btn-primary btn-sm" onclick="savePortalSettings()">링크 및 연동 URL 저장</button>
           </div>
         </div>
-
         <div class="modal-actions">
-          <button class="btn" onclick="closeSettingsModal()">닫기</button>
+          <button class="btn" onclick="closePortalLinkModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 일일업무일지 및 일일업무보고 모달 (노션 DB 실시간 연동) -->
+    <div class="modal-backdrop no-print" id="dailyLogModalBackdrop">
+      <div class="modal" style="width: 820px; max-width: 96vw;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #f1f3f5; padding-bottom:8px;">
+          <h3 style="margin:0; border:none; padding:0;">📝 일일업무일지 · 일일업무보고 (노션 실시간 연동)</h3>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-xs" onclick="fetchDailyLogs(true)">↻ 새로고침</button>
+            <a id="dailyLogNotionDbLink" href="https://www.notion.so/43790781fdcc8183909ced4993acab9e" target="_blank" rel="noopener" class="btn btn-xs" style="text-decoration:none; color:#1864ab; border-color:#74c0fc;">노션 DB 열기 ↗</a>
+          </div>
+        </div>
+        <div style="background:#e7f5ff; border:1px solid #a5d8ff; border-radius:6px; padding:8px 10px; font-size:12px; color:#1864ab; margin-bottom:12px; line-height:1.5;">
+          <b>🌅 표준 일일 루틴:</b> ① 출근 후 <b>업무배분현황(할일)</b> 확인 → ② <b>일일업무일지(출근·계획)</b> 작성 → ③ 퇴근 전 <b>일일업무보고(보고완료)</b> 제출
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1.1fr; gap:14px;">
+          <div style="background:#f8f9fa; border:1px solid #dee2e6; border-radius:8px; padding:12px;">
+            <div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#212529;" id="dailyLogFormTitle">✏️ 새 일일업무일지 / 보고 작성</div>
+            <input type="hidden" id="dlEditId" value="">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>작성일</label>
+                <input type="date" id="dlDate">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>작성자</label>
+                <select id="dlAuthor"></select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>구분</label>
+                <select id="dlCategory">
+                  <option value="일일업무일지">일일업무일지 (출근·진행)</option>
+                  <option value="일일업무보고">일일업무보고 (퇴근 보고)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>상태</label>
+                <select id="dlStatus">
+                  <option value="출근·계획">출근·계획</option>
+                  <option value="진행중">진행중</option>
+                  <option value="보고완료">보고완료</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>관련 프로젝트</label>
+              <input type="text" id="dlProject" placeholder="예: (정기) 청소년 센터, 김포공항">
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>금일 수행업무 (할일 기준 계획/실적)</label>
+              <textarea id="dlTodayWork" rows="3" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" placeholder="오늘 진행할/완료한 주요 업무를 기록하세요"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>특이사항 · 이슈</label>
+              <textarea id="dlIssues" rows="2" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" placeholder="협의 필요 사항, 현장 특이사항 등"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>익일 계획</label>
+              <textarea id="dlNextPlan" rows="2" style="width:100%; padding:7px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;" placeholder="내일 수행 예정 업무"></textarea>
+            </div>
+            <div style="display:flex; gap:6px; justify-content:flex-end;">
+              <button class="btn btn-xs" type="button" onclick="resetDailyLogForm()">초기화</button>
+              <button class="btn btn-primary btn-sm" id="dlSaveBtn" onclick="saveDailyLog()">노션에 저장·보고</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; min-height:360px; max-height:460px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:13px; font-weight:800;">📋 최근 일일업무일지·보고 현황</span>
+              <input type="date" id="dlFilterDate" onchange="fetchDailyLogs(false)" style="padding:3px 6px; font-size:11.5px; border:1px solid #ced4da; border-radius:4px;">
+            </div>
+            <div id="dailyLogListUI" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px;">
+              <div style="font-size:12px; color:#868e96; text-align:center; padding:30px 0;">불러오는 중...</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeDailyLogModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 비밀번호 변경 모달 -->
+    <div class="modal-backdrop no-print" id="changePasswordModalBackdrop" style="z-index: 210;">
+      <div class="modal modal-sm">
+        <h3>🔐 개인 비밀번호 변경</h3>
+        <div class="form-group">
+          <label>현재 비밀번호</label>
+          <input type="password" id="cpCurrentPw" placeholder="현재 비밀번호 입력">
+        </div>
+        <div class="form-group">
+          <label>새 비밀번호 (4자 이상)</label>
+          <input type="password" id="cpNewPw" placeholder="새 비밀번호 입력">
+        </div>
+        <div class="form-group">
+          <label>새 비밀번호 확인</label>
+          <input type="password" id="cpConfirmPw" placeholder="새 비밀번호 재입력">
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeChangePasswordModal()">취소</button>
+          <button class="btn btn-primary" onclick="saveChangedPassword()">비밀번호 변경</button>
         </div>
       </div>
     </div>
 
     <!-- 프로젝트 수정 모달 -->
     <div class="modal-backdrop no-print" id="editProjectModalBackdrop">
-      <div class="modal" style="width: 440px;">
+      <div class="modal" style="width: 560px; max-width: 95vw;">
         <h3>프로젝트 / 근태 수정</h3>
-        <div class="form-group">
-          <label>일분류 코드 (일정표 기호 및 KPI 반영 기준)</label>
-          <select id="editProjectCategory">
-            <option value="PROJECT">일반 프로젝트 (일정표: 기호없음 / KPI 반영)</option>
-            <option value="ETC">#근태·기타 - 휴가·교육·예비군 (일정표: # 접두사 / 외업 표기 / KPI 제외)</option>
-          </select>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>분류 코드</label>
+            <select id="editProjectCategory" onchange="onEditProjectCategoryChange()">
+              <option value="PROJECT">일반 프로젝트 (KPI 반영)</option>
+              <option value="ETC">#근태·기타 (휴가·교육·예비군 / KPI 제외)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>프로젝트 종류 ()</label>
+            <select id="editProjectType" onchange="onProjectTypeSelectChange('edit')"></select>
+          </div>
         </div>
-        <div class="form-group">
-          <label>프로젝트명 (예: 김포공항)</label>
-          <input type="text" id="editProjectName">
+        <div id="editCustomTypeRow" style="display:none; gap:6px; align-items:center; margin-bottom:10px; background:#fff9db; border:1px solid #ffe066; padding:6px 8px; border-radius:6px;">
+          <span style="font-size:12px; font-weight:700; color:#e67700;">기타 종류 추가:</span>
+          <input type="text" id="editCustomTypeInput" placeholder="예: 하자검사, 성능평가" style="flex:1; padding:5px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+          <button class="btn btn-primary btn-xs" type="button" onclick="addCustomProjectType('edit')">+ 추가</button>
         </div>
-        <div class="form-group">
-          <label>담당 PM 선택</label>
-          <select id="editProjectPm">
-            <option value="">PM 미지정</option>
-          </select>
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>프로젝트 약칭 (예: 청소년 센터)</label>
+            <input type="text" id="editProjectName">
+          </div>
+          <div class="form-group">
+            <label>담당 PM 선택</label>
+            <select id="editProjectPm">
+              <option value="">PM 미지정</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label>계획 공수 (예산 M/D, 미설정 시 0)</label>
-          <input type="number" id="editProjectBudget" min="0" step="0.5" placeholder="예: 20">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>외업 계획 M/D</label>
+            <input type="number" id="editProjectBudgetOutdoor" min="0" step="0.5" oninput="updateEditBudgetTotalPreview()" placeholder="0">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>내업 계획 M/D</label>
+            <input type="number" id="editProjectBudgetIndoor" min="0" step="0.5" oninput="updateEditBudgetTotalPreview()" placeholder="0">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>계획 M/D 총계</label>
+            <div id="editProjectBudgetTotalPreview" style="padding:7px 8px; background:#e7f5ff; border:1px solid #74c0fc; border-radius:4px; font-size:13px; font-weight:800; color:#1864ab; text-align:center;">총계 0 M/D</div>
+          </div>
+        </div>
+        <div class="form-group" style="background:#f8f9fa; padding:8px 10px; border-radius:6px; border:1px solid #e9ecef;">
+          <label class="toggle-switch" style="font-size:12.5px;">
+            <input type="checkbox" id="editProjectCompleted">
+            <span class="toggle-slider"></span>
+            <span>완료된 용역으로 표시 (목록 하단으로 자동 이동)</span>
+          </label>
         </div>
         <div class="form-group">
           <label>색상 변경</label>
@@ -1626,29 +1919,91 @@
 
   <script>
     // =================================================================
-    // 0. 보안 접근 키(URL 토큰) 설정
+    // 0. 팀원 개인 계정 로그인 (한글 성명 + SHA-256 비밀번호 해시 · Firebase 연동)
     // =================================================================
-    const ACCESS_KEY = "kdcr2026!";
+    const AUTH_SESSION_KEY = "kdcr_user_session_v2";
+    const DEFAULT_ACCOUNT_HASHES = {
+      "오강호": { displayName: "오강호 소장(Dr.)", hash: "234e4e91c13ec6951c54073a283bd5b2a3e60336905d612b5dde0e11cb3b4771" },
+      "박병목": { displayName: "박병목 전무", hash: "ed866a6c9a71897bd74f2b436d4ef50f26336c14700fb4a4697e8273983e6004" },
+      "홍성환": { displayName: "홍성환 상무", hash: "d39bcd3bf2bfdd5ec53a3b4343dbbd16bc401ea1e2560e0a0707c17358d059ca" },
+      "조현석": { displayName: "조현석 이사", hash: "4c493175782e26c9b8b4308668f20f1cfaf9ddb5b72c42b7ac65522692da3798" },
+      "이현경": { displayName: "이현경 차장", hash: "23cd24b874837586cb80fa59310267af65fb8d9a98349bc000b5b89fbe555e8b" },
+      "남상혁": { displayName: "남상혁 과장", hash: "d3d212e595d59c17becc5a8768465ce4cc2745ff51f7a73ab2313eee16ec7304" },
+      "강태원": { displayName: "강태원 대리", hash: "30598589894ec725c47c7c36a8bf4e012435a68f63bc4f6e36bfc86ddba42740" },
+      "권효중": { displayName: "권효중 주임", hash: "234b447691e7953810528aa5b2ec281f42e27baa8e1effce7b9152b50233166b" },
+      "박준렬": { displayName: "박준렬 주임", hash: "ceaf171df3a88efcb63df3a7b56205c61fdfd82249c87e6f9b88e3f70bba23e9" },
+      "김형준": { displayName: "김형준 사원", hash: "c3ab1db4cbc0ecd19b950beb1e4b4ab883f572d9f21fd1dc2e35aed00505ee56" },
+      "백종민": { displayName: "백종민 사원", hash: "ea6247e80352df0fbec7bc6a6e771b4b0e62dda3e1a0c3470e5bf885d3f21330" },
+      "김예지": { displayName: "[실습생] 김예지", hash: "2da0d8949bd2c51c641118185f363eb6e12748c85534ff52164f946db1f1f032" }
+    };
+    let currentLoggedInUser = null;
 
-    function safeGetAuthKey() {
-      try { return sessionStorage.getItem("kdcr_auth_key"); } catch (e) { return null; }
+    function normalizeLoginCoreName(raw) {
+      return String(raw || "").replace(/^\[[^\]]+\]\s*/, "").trim().split(/\s+/)[0] || "";
     }
-    function safeSetAuthKey(val) {
-      try { sessionStorage.setItem("kdcr_auth_key", val); } catch (e) {}
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function computeAccountHash(coreName, password) {
+      return sha256Hex(`kcdr-arch-2026:${coreName}:${password}`);
+    }
+
+    function ensureFirebaseInitForAuth() {
+      if (typeof firebase === 'undefined') return null;
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      if (!auth) auth = firebase.auth();
+      if (!db) db = firebase.database();
+      return { auth, db };
+    }
+
+    async function ensureFirebaseSignedIn() {
+      const fb = ensureFirebaseInitForAuth();
+      if (!fb || !fb.auth) return false;
+      if (fb.auth.currentUser) return true;
+      try {
+        await fb.auth.signInAnonymously();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeGetUserSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function safeSetUserSession(userObj, remember = true) {
+      try {
+        const serialized = JSON.stringify(userObj);
+        sessionStorage.setItem(AUTH_SESSION_KEY, serialized);
+        if (remember) localStorage.setItem(AUTH_SESSION_KEY, serialized);
+        else localStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function updateLoggedInUserUI() {
+      const badge = document.getElementById("loggedInUserBadge");
+      const nameEl = document.getElementById("loggedInUserName");
+      if (badge && nameEl && currentLoggedInUser) {
+        nameEl.textContent = `👤 ${currentLoggedInUser.displayName || currentLoggedInUser.coreName}`;
+        badge.style.display = "inline-flex";
+      }
     }
 
     function checkAccessAuthorization() {
-      let urlKey = null;
-      try {
-        const params = new URLSearchParams(window.location.search);
-        urlKey = params.get("key");
-      } catch (e) {}
-
-      const savedKey = safeGetAuthKey();
-      if (urlKey === ACCESS_KEY || savedKey === ACCESS_KEY) {
-        safeSetAuthKey(ACCESS_KEY);
+      const saved = safeGetUserSession();
+      if (saved && saved.coreName && saved.hash) {
+        currentLoggedInUser = saved;
         document.getElementById("lockScreen").style.display = "none";
         document.getElementById("appContainer").style.display = "block";
+        updateLoggedInUserUI();
         startApp();
       } else {
         document.getElementById("lockScreen").style.display = "flex";
@@ -1656,40 +2011,117 @@
       }
     }
 
-    function unlockWithInput() {
-      const inputEl = document.getElementById("lockKeyInput");
-      const inputVal = (inputEl ? inputEl.value : "").trim();
+    async function unlockWithInput() {
+      const idEl = document.getElementById("lockUserIdInput");
+      const pwEl = document.getElementById("lockKeyInput");
       const errEl = document.getElementById("lockErrorMsg");
+      const btn = document.getElementById("lockLoginBtn");
+      const remember = Boolean(document.getElementById("lockRememberCheck")?.checked);
 
-      if (inputVal === ACCESS_KEY) {
-        if (errEl) errEl.style.display = "none";
-        safeSetAuthKey(ACCESS_KEY);
+      const coreName = normalizeLoginCoreName(idEl ? idEl.value : "");
+      const pwVal = String(pwEl ? pwEl.value : "").trim();
+      if (!coreName || !pwVal) {
+        if (errEl) { errEl.textContent = "한글 성명과 비밀번호를 모두 입력해 주세요."; errEl.style.display = "block"; }
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = "확인 중..."; }
+      try {
+        const inputHash = await computeAccountHash(coreName, pwVal);
+        let accountRecord = null;
         try {
-          if (window.location.protocol.startsWith("http")) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("key", ACCESS_KEY);
-            window.history.replaceState({}, "", url.toString());
+          await ensureFirebaseSignedIn();
+          if (db) {
+            const snap = await db.ref(`userAccounts/${coreName}`).once("value");
+            if (snap.exists()) accountRecord = snap.val();
           }
-        } catch (e) {}
-        document.getElementById("lockScreen").style.display = "none";
-        document.getElementById("appContainer").style.display = "block";
-        startApp();
-      } else {
-        if (errEl) {
-          errEl.textContent = "보안 키가 일치하지 않습니다. (영문 소문자·숫자·느낌표 확인)";
-          errEl.style.display = "block";
+        } catch (_) {}
+
+        if (!accountRecord && DEFAULT_ACCOUNT_HASHES[coreName]) {
+          accountRecord = { coreName, ...DEFAULT_ACCOUNT_HASHES[coreName] };
         }
+
+        if (accountRecord && accountRecord.hash === inputHash) {
+          if (errEl) errEl.style.display = "none";
+          currentLoggedInUser = {
+            coreName,
+            displayName: accountRecord.displayName || coreName,
+            hash: inputHash
+          };
+          safeSetUserSession(currentLoggedInUser, remember);
+          document.getElementById("lockScreen").style.display = "none";
+          document.getElementById("appContainer").style.display = "block";
+          updateLoggedInUserUI();
+          startApp();
+        } else {
+          if (errEl) {
+            errEl.textContent = "아이디(한글 성명) 또는 비밀번호가 일치하지 않습니다.";
+            errEl.style.display = "block";
+          }
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "로그인"; }
+      }
+    }
+
+    function logoutDashboardUser() {
+      try {
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (e) {}
+      currentLoggedInUser = null;
+      location.reload();
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById("cpCurrentPw").value = "";
+      document.getElementById("cpNewPw").value = "";
+      document.getElementById("cpConfirmPw").value = "";
+      document.getElementById("changePasswordModalBackdrop").style.display = "flex";
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById("changePasswordModalBackdrop").style.display = "none";
+    }
+
+    async function saveChangedPassword() {
+      if (!currentLoggedInUser?.coreName) return;
+      const curPw = (document.getElementById("cpCurrentPw").value || "").trim();
+      const newPw = (document.getElementById("cpNewPw").value || "").trim();
+      const confirmPw = (document.getElementById("cpConfirmPw").value || "").trim();
+      if (!curPw || !newPw) return showToast("현재 비밀번호와 새 비밀번호를 입력해 주세요.", "error");
+      if (newPw.length < 4) return showToast("새 비밀번호는 4자 이상으로 설정해 주세요.", "error");
+      if (newPw !== confirmPw) return showToast("새 비밀번호 확인이 일치하지 않습니다.", "error");
+
+      const coreName = currentLoggedInUser.coreName;
+      const curHash = await computeAccountHash(coreName, curPw);
+      if (curHash !== currentLoggedInUser.hash) {
+        return showToast("현재 비밀번호가 일치하지 않습니다.", "error");
+      }
+
+      const nextHash = await computeAccountHash(coreName, newPw);
+      try {
+        await ensureFirebaseSignedIn();
+        await db.ref(`userAccounts/${coreName}`).update({
+          coreName,
+          displayName: currentLoggedInUser.displayName || coreName,
+          hash: nextHash,
+          isInitialPw: false,
+          updatedAt: new Date().toISOString()
+        });
+        currentLoggedInUser.hash = nextHash;
+        safeSetUserSession(currentLoggedInUser, Boolean(localStorage.getItem(AUTH_SESSION_KEY)));
+        closeChangePasswordModal();
+        showToast("✅ 비밀번호가 안전하게 변경되었습니다.", "success");
+      } catch (e) {
+        showToast(`비밀번호 변경 실패: ${e.message}`, "error");
       }
     }
 
     function copyTeamShareLink() {
-      let shareUrl = window.location.href;
+      let shareUrl = window.location.origin + window.location.pathname;
       try {
-        if (window.location.protocol.startsWith("http")) {
-          const url = new URL(window.location.href);
-          url.searchParams.set("key", ACCESS_KEY);
-          shareUrl = url.toString();
-        }
+        if (!window.location.protocol.startsWith("http")) shareUrl = window.location.href;
       } catch (e) {}
 
       const fallbackCopy = () => {
@@ -1914,6 +2346,10 @@
       const cleanName = String(proj.name || "").replace(/^[*#$]+/, "").trim();
       if (proj.category === "ETC" || isAttendanceEtcProject(proj)) {
         return `#${cleanName}`;
+      }
+      const pType = String(proj.projectType || "").trim();
+      if (pType && !cleanName.startsWith(`(${pType})`)) {
+        return `(${pType}) ${cleanName}`;
       }
       return cleanName;
     }
@@ -3423,22 +3859,21 @@
       document.getElementById('kbCountDone').textContent = doneItems.length;
 
       const renderMiniCards = (list) => {
-        if (list.length === 0) return '<div style="font-size:12px; color:#adb5bd; text-align:center; padding:16px 0;">항목 없음</div>';
+        if (list.length === 0) return '<div style="font-size:12px; color:#868e96; text-align:center; padding:16px 0;">항목 없음</div>';
         return list.map(t => `
           <div class="kanban-card-item" onclick="openTaskEditModal('${t.id}')" title="클릭하여 상태(할일/진행중/완료) 및 내용 수정 또는 노션 팝업 열기">
-            <div class="kanban-card-title">${escapeHtml(t.title)}</div>
+            <div class="kanban-card-header-row">
+              <div class="kanban-card-title">${escapeHtml(t.title)}</div>
+              <span class="kanban-card-due-top">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '기한없음'}</span>
+            </div>
             <div class="kanban-card-meta">
               <div class="kanban-card-row has-divider">
                 <span class="kanban-row-label">내용</span>
                 <span class="kanban-card-content">${t.content ? escapeHtml(t.content) : '<span style="color:#adb5bd;">(내용 없음)</span>'}</span>
               </div>
-              <div class="kanban-card-row has-divider">
+              <div class="kanban-card-row">
                 <span class="kanban-row-label">담당</span>
                 ${getAssigneeBadgeHtml(t.assignee)}
-              </div>
-              <div class="kanban-card-row">
-                <span class="kanban-row-label">기한</span>
-                <span class="kanban-due-badge">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '미지정'}</span>
               </div>
             </div>
           </div>
@@ -3459,18 +3894,17 @@
           const isReal = Boolean(portalConfig.workerUrl && t.id && !String(t.id).startsWith('t'));
           return `
             <div class="kanban-full-card">
-              <div style="font-size:15px; font-weight:800; color:#111111; padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid #e9ecef; cursor:pointer;" onclick="openTaskEditModal('${t.id}')">${escapeHtml(t.title)}</div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid #e9ecef; cursor:pointer;" onclick="openTaskEditModal('${t.id}')">
+                <div style="font-size:15px; font-weight:800; color:#111111; flex:1;">${escapeHtml(t.title)}</div>
+                <span class="kanban-card-due-top" style="font-size:12px;">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '기한없음'}</span>
+              </div>
               <div class="kanban-card-row has-divider">
                 <span class="kanban-row-label">내용</span>
                 <span class="kanban-card-content" style="-webkit-line-clamp:4;">${t.content ? escapeHtml(t.content) : '<span style="color:#adb5bd;">(내용 없음)</span>'}</span>
               </div>
-              <div class="kanban-card-row has-divider">
+              <div class="kanban-card-row">
                 <span class="kanban-row-label">담당</span>
                 <div style="display:flex; flex-wrap:wrap; gap:4px;">${getAssigneeBadgeHtml(t.assignee)}</div>
-              </div>
-              <div class="kanban-card-row">
-                <span class="kanban-row-label">기한</span>
-                <span class="kanban-due-badge">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '미지정'}</span>
               </div>
               <div style="margin-top:9px; padding-top:7px; border-top:1px dashed #e9ecef; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
                 <div style="display:flex; gap:4px;">
@@ -3573,7 +4007,8 @@
         if (data.assigneeWarning) {
           showToast(`⚠️ ${data.assigneeWarning}`, 'error');
         } else {
-          showToast(`노션 DB와 대시보드에 [${status}] 상태로 반영되었습니다.`, 'success');
+          const notifySuffix = data.notified ? ' (🔔 노션 개인 알림 전송)' : '';
+          showToast(`노션 DB와 대시보드에 [${status}] 상태로 반영되었습니다.${notifySuffix}`, 'success');
         }
         await fetchPortalData(false);
       } catch (err) {
@@ -3648,7 +4083,8 @@
         if (data.assigneeWarning) {
           showToast(`⚠️ 업무는 등록됐으나 담당자 주의: ${data.assigneeWarning}`, 'error');
         } else {
-          showToast('새 업무가 노션 업무배분 DB에 등록되었습니다.', 'success');
+          const notifySuffix = data.notified ? ' (🔔 담당자 노션 알림 전송)' : '';
+          showToast(`새 업무가 노션 업무배분 DB에 등록되었습니다.${notifySuffix}`, 'success');
         }
         await fetchPortalData(false);
       } catch (err) {
@@ -4655,7 +5091,11 @@
       resSelect.innerHTML = resources.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
 
       const projSelect = document.getElementById('modalProject');
-      projSelect.innerHTML = projects.map(p => `<option value="${p.id}">${escapeHtml(getProjectDisplayName(p))}</option>`).join('');
+      const orderedProjects = [...projects].sort((a, b) => (a.completed ? 1 : 0) - (b.completed ? 1 : 0));
+      projSelect.innerHTML = orderedProjects.map(p => {
+        const label = p.completed ? `${getProjectDisplayName(p)} [완료]` : getProjectDisplayName(p);
+        return `<option value="${p.id}">${escapeHtml(label)}</option>`;
+      }).join('');
 
       const workTypeSelect = document.getElementById('modalWorkType');
       const slotSelect = document.getElementById('modalSlot');
@@ -4701,8 +5141,44 @@
       }
 
       toggleSlotSelect();
-      document.getElementById('allocModalBackdrop').style.display = 'flex';
+      const backdrop = document.getElementById('allocModalBackdrop');
+      if (backdrop.style.display !== 'flex') {
+        resetAllocModalPosition();
+        backdrop.style.display = 'flex';
+      }
     }
+
+    // 투입일정 모달 상단 드래그 이동 기능
+    let allocModalOffsetX = 0;
+    let allocModalOffsetY = 0;
+    function resetAllocModalPosition() {
+      allocModalOffsetX = 0;
+      allocModalOffsetY = 0;
+      const box = document.getElementById('allocModalBox');
+      if (box) box.style.transform = 'translate(0px, 0px)';
+    }
+    (function initAllocModalDrag() {
+      let dragging = false;
+      let startX = 0, startY = 0, initX = 0, initY = 0;
+      document.addEventListener('mousedown', (e) => {
+        const handle = e.target.closest('#allocModalDragHandle');
+        if (!handle || e.target.closest('button')) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        initX = allocModalOffsetX;
+        initY = allocModalOffsetY;
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        allocModalOffsetX = initX + (e.clientX - startX);
+        allocModalOffsetY = initY + (e.clientY - startY);
+        const box = document.getElementById('allocModalBox');
+        if (box) box.style.transform = `translate(${allocModalOffsetX}px, ${allocModalOffsetY}px)`;
+      });
+      document.addEventListener('mouseup', () => { dragging = false; });
+    })();
 
     function closeAllocModal() {
       document.getElementById('allocModalBackdrop').style.display = 'none';
@@ -4860,7 +5336,14 @@
 
       isSavingAllocation = true;
       try {
-        closeAllocModal();
+        // 저장 후에도 창을 닫지 않고 연속 입력 가능하도록 유지 (수정 모드였다면 다음 입력을 위해 신규 모드로 전환)
+        if (editingAllocId) {
+          editingAllocId = null;
+          currentEditingNotionPageId = null;
+          document.getElementById('modalAllocTitle').textContent = "투입 일정 신규 등록 (연속 입력)";
+          document.getElementById('btnDeleteAlloc').style.display = "none";
+          document.getElementById('btnOpenAllocInNotion').style.display = "none";
+        }
         render();
         if (segments.some(s => s.endDate >= '2026-12-01')) markGcalUnsynced();
 
@@ -4883,11 +5366,11 @@
 
         const splitNote = segments.length > 1 ? ` (주말 제외 평일 ${segments.length}개 구간 분할)` : '';
         if (notionOkCount === savedTargets.length && notionOkCount > 0) {
-          showToast(`✅ 노션과 대시보드에 동시 저장되었습니다.${splitNote}`, 'success');
+          showToast(`✅ 노션과 대시보드에 저장되었습니다.${splitNote} (계속 입력 가능 · 종료 시 닫기 클릭)`, 'success');
         } else if (lastErr) {
           showToast(`⚠️ 대시보드 저장됨${splitNote} / 노션 일부 오류: ${lastErr}`, 'error');
         } else {
-          showToast(`일정이 저장되었습니다.${splitNote}`, 'info');
+          showToast(`일정이 저장되었습니다.${splitNote} (계속 입력 가능)`, 'info');
         }
       } finally {
         isSavingAllocation = false;
@@ -4942,25 +5425,149 @@
     }
 
     function openSettingsModal(scrollToPortal = false) {
+    const DEFAULT_PROJECT_TYPES = ["재건축", "정기", "정밀", "진단", "내진"];
+
+    function getAllProjectTypes() {
+      const custom = Array.isArray(portalConfig.customProjectTypes) ? portalConfig.customProjectTypes : [];
+      return Array.from(new Set([...DEFAULT_PROJECT_TYPES, ...custom.map(x => String(x || '').trim()).filter(Boolean)]));
+    }
+
+    function populateProjectTypeSelect(selectId, selectedType = '') {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const types = getAllProjectTypes();
+      const opts = ['<option value="">(선택 안함)</option>'];
+      types.forEach(t => opts.push(`<option value="${escapeHtml(t)}">(${escapeHtml(t)})</option>`));
+      if (selectedType && selectedType !== '__OTHER__' && !types.includes(selectedType)) {
+        opts.push(`<option value="${escapeHtml(selectedType)}">(${escapeHtml(selectedType)})</option>`);
+      }
+      opts.push('<option value="__OTHER__">+ 기타 (직접 입력 추가)</option>');
+      sel.innerHTML = opts.join('');
+      sel.value = selectedType || '';
+    }
+
+    function onProjectTypeSelectChange(mode) {
+      const sel = document.getElementById(mode === 'edit' ? 'editProjectType' : 'newProjectType');
+      const row = document.getElementById(mode === 'edit' ? 'editCustomTypeRow' : 'newCustomTypeRow');
+      const inp = document.getElementById(mode === 'edit' ? 'editCustomTypeInput' : 'newCustomTypeInput');
+      if (!sel || !row) return;
+      if (sel.value === '__OTHER__') {
+        row.style.display = 'flex';
+        if (inp) { inp.value = ''; inp.focus(); }
+      } else {
+        row.style.display = 'none';
+      }
+    }
+
+    function addCustomProjectType(mode) {
+      const inp = document.getElementById(mode === 'edit' ? 'editCustomTypeInput' : 'newCustomTypeInput');
+      const val = String(inp ? inp.value : '').trim().replace(/[()]/g, '');
+      if (!val) {
+        showToast('추가할 프로젝트 종류를 입력해 주세요.', 'error');
+        return;
+      }
+      if (!Array.isArray(portalConfig.customProjectTypes)) portalConfig.customProjectTypes = [];
+      if (!DEFAULT_PROJECT_TYPES.includes(val) && !portalConfig.customProjectTypes.includes(val)) {
+        portalConfig.customProjectTypes.push(val);
+        saveToFirebase();
+      }
+      populateProjectTypeSelect('newProjectType', mode === 'new' ? val : (document.getElementById('newProjectType')?.value || ''));
+      populateProjectTypeSelect('editProjectType', mode === 'edit' ? val : (document.getElementById('editProjectType')?.value || ''));
+      const row = document.getElementById(mode === 'edit' ? 'editCustomTypeRow' : 'newCustomTypeRow');
+      if (row) row.style.display = 'none';
+      showToast(`프로젝트 종류 "(${val})"가 추가되었습니다.`, 'success');
+    }
+
+    function onNewProjectCategoryChange() {
+      const cat = document.getElementById('newProjectCategory')?.value || 'PROJECT';
+      const typeSel = document.getElementById('newProjectType');
+      if (typeSel) typeSel.disabled = (cat === 'ETC');
+    }
+
+    function onEditProjectCategoryChange() {
+      const cat = document.getElementById('editProjectCategory')?.value || 'PROJECT';
+      const typeSel = document.getElementById('editProjectType');
+      if (typeSel) typeSel.disabled = (cat === 'ETC');
+    }
+
+    function updateNewBudgetTotalPreview() {
+      const o = Math.max(0, Number(document.getElementById('newProjectBudgetOutdoor')?.value) || 0);
+      const i = Math.max(0, Number(document.getElementById('newProjectBudgetIndoor')?.value) || 0);
+      const el = document.getElementById('newProjectBudgetTotalPreview');
+      if (el) el.textContent = `총계 ${formatMD(o + i)} M/D`;
+    }
+
+    function updateEditBudgetTotalPreview() {
+      const o = Math.max(0, Number(document.getElementById('editProjectBudgetOutdoor')?.value) || 0);
+      const i = Math.max(0, Number(document.getElementById('editProjectBudgetIndoor')?.value) || 0);
+      const el = document.getElementById('editProjectBudgetTotalPreview');
+      if (el) el.textContent = `총계 ${formatMD(o + i)} M/D`;
+    }
+
+    function sortCompletedProjectsToBottom() {
+      const active = projects.filter(p => !p.completed);
+      const done = projects.filter(p => Boolean(p.completed));
+      projects = [...active, ...done];
+    }
+
+    function toggleProjectCompleted(projId, isCompleted) {
+      const target = projects.find(p => p.id === projId);
+      if (!target) return;
+      target.completed = Boolean(isCompleted);
+      sortCompletedProjectsToBottom();
+      saveToFirebase();
+      renderSettingsLists();
+      render();
+      showToast(
+        target.completed
+          ? `"${getProjectDisplayName(target)}" 용역이 완료 처리되어 목록 하단으로 이동했습니다.`
+          : `"${getProjectDisplayName(target)}" 용역이 진행 상태로 복원되었습니다.`,
+        'info'
+      );
+    }
+
+    function openResourceManageModal() {
+      ensureProjectDefaults();
+      renderSettingsLists();
+      document.getElementById('resourceManageModalBackdrop').style.display = 'flex';
+    }
+    function closeResourceManageModal() {
+      document.getElementById('resourceManageModalBackdrop').style.display = 'none';
+    }
+
+    function openProjectManageModal() {
       ensureProjectDefaults();
       buildPaletteUI('newProjectPalette', (color) => { selectedNewProjectColor = color; }, selectedNewProjectColor);
+      populateProjectTypeSelect('newProjectType', '');
+      updateNewBudgetTotalPreview();
       renderSettingsLists();
+      document.getElementById('projectManageModalBackdrop').style.display = 'flex';
+    }
+    function closeProjectManageModal() {
+      document.getElementById('projectManageModalBackdrop').style.display = 'none';
+    }
 
+    function openPortalLinkModal() {
       document.getElementById('cfgWorkerUrl').value = portalConfig.workerUrl || '';
       document.getElementById('cfgGcalWebhookUrl').value = portalConfig.gcalWebhookUrl || '';
       document.getElementById('cfgCalendarUrl').value = portalConfig.calendarUrl || '';
       document.getElementById('cfgManualUrl').value = portalConfig.manualUrl || '';
       document.getElementById('cfgWikitreeUrl').value = portalConfig.wikitreeUrl || '';
-
-      document.getElementById('settingsModalBackdrop').style.display = 'flex';
-      if (scrollToPortal) {
-        const sec = document.getElementById('portalSettingsSection');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      document.getElementById('portalLinkModalBackdrop').style.display = 'flex';
+    }
+    function closePortalLinkModal() {
+      document.getElementById('portalLinkModalBackdrop').style.display = 'none';
     }
 
+    // 기존 호출 호환용 래퍼
+    function openSettingsModal(scrollToPortal = false) {
+      if (scrollToPortal) openPortalLinkModal();
+      else openProjectManageModal();
+    }
     function closeSettingsModal() {
-      document.getElementById('settingsModalBackdrop').style.display = 'none';
+      closeResourceManageModal();
+      closeProjectManageModal();
+      closePortalLinkModal();
     }
 
     function populatePmSelectOptions(selectId, selectedValue = '') {
@@ -5002,16 +5609,33 @@
       if (projList) {
         projList.innerHTML = projects.map((p, idx) => {
           const catMeta = getCategoryMeta(p.category);
+          const outMD = Number(p.budgetOutdoorMD) || 0;
+          const inMD = Number(p.budgetIndoorMD) || 0;
+          const totalMD = (outMD + inMD) > 0 ? (outMD + inMD) : (Number(p.budgetMD) || 0);
+          const mdText = totalMD > 0
+            ? (outMD > 0 || inMD > 0
+                ? `외업 ${formatMD(outMD)} / 내업 ${formatMD(inMD)} / 총계 ${formatMD(totalMD)} M/D`
+                : `총계 ${formatMD(totalMD)} M/D`)
+            : '';
+          const isCompleted = Boolean(p.completed);
           return `
-            <li>
-              <div class="item-info">
+            <li style="${isCompleted ? 'background:#f1f3f5; opacity:0.78;' : ''}">
+              <div class="item-info" style="flex-wrap:wrap; gap:6px;">
                 <span class="color-badge" style="background:${p.color};"></span>
                 <span class="cat-badge ${catMeta.cls}">${catMeta.label}</span>
-                <b>${escapeHtml(getProjectDisplayName(p))}</b>
+                <b style="${isCompleted ? 'text-decoration:line-through; color:#6c757d;' : ''}">${escapeHtml(getProjectDisplayName(p))}</b>
+                ${isCompleted ? '<span style="font-size:10.5px; background:#495057; color:#fff; padding:1px 6px; border-radius:4px; font-weight:700;">완료</span>' : ''}
                 ${p.pm ? `<span style="font-size:10.5px; background:#edf2ff; color:#364fc7; padding:1px 5px; border-radius:4px; font-weight:700;">PM: ${escapeHtml(p.pm)}</span>` : ''}
-                <span style="font-size:11px; color:#868e96;">${p.budgetMD > 0 ? `(계획 ${formatMD(p.budgetMD)} M/D)` : ''}</span>
+                ${mdText ? `<span style="font-size:11px; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:4px; font-weight:700;">${mdText}</span>` : ''}
               </div>
-              <div class="item-actions">
+              <div class="item-actions" style="gap:6px; align-items:center;">
+                ${p.category !== 'ETC' ? `
+                  <label class="toggle-switch" title="완료 처리 시 목록 하단으로 자동 이동">
+                    <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleProjectCompleted('${p.id}', this.checked)">
+                    <span class="toggle-slider"></span>
+                    <span>완료</span>
+                  </label>
+                ` : ''}
                 <button class="btn btn-xs" onclick="moveProject(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
                 <button class="btn btn-xs" onclick="moveProject(${idx}, 1)" ${idx === projects.length - 1 ? 'disabled' : ''}>▼</button>
                 <button class="btn btn-xs" onclick="openEditProjectModal('${p.id}')">수정</button>
@@ -5151,12 +5775,14 @@
 
     function addProject() {
       const catEl = document.getElementById('newProjectCategory');
+      const typeEl = document.getElementById('newProjectType');
       const nameEl = document.getElementById('newProjectName');
       const pmEl = document.getElementById('newProjectPm');
-      const budgetEl = document.getElementById('newProjectBudget');
+      const outEl = document.getElementById('newProjectBudgetOutdoor');
+      const inEl = document.getElementById('newProjectBudgetIndoor');
       const rawName = (nameEl.value || '').trim();
       if (!rawName) {
-        showToast('프로젝트 또는 근태 이름을 입력해 주세요.', 'error');
+        showToast('프로젝트 약칭 또는 근태 이름을 입력해 주세요.', 'error');
         return;
       }
       let category = catEl ? catEl.value : 'PROJECT';
@@ -5167,23 +5793,36 @@
         showToast('계약·착수·준공·업무협의·회의·기타는 대시보드 제외 항목입니다. 구글 캘린더에 직접 등록해 주세요.', 'error');
         return;
       }
-      const budgetMD = Math.max(0, Number(budgetEl.value) || 0);
+      const rawType = typeEl ? typeEl.value : '';
+      const projectType = (category === 'ETC' || rawType === '__OTHER__') ? '' : rawType;
+      const budgetOutdoorMD = Math.max(0, Number(outEl ? outEl.value : 0) || 0);
+      const budgetIndoorMD = Math.max(0, Number(inEl ? inEl.value : 0) || 0);
+      const budgetMD = budgetOutdoorMD + budgetIndoorMD;
 
-      projects.push({
+      const newProj = {
         id: 'p_' + Date.now(),
         category,
+        projectType,
         name: cleanName,
         pm: category === 'ETC' ? '' : ((pmEl ? pmEl.value : '') || ''),
         color: selectedNewProjectColor || DISTINCT_20_COLORS[0],
-        budgetMD
-      });
+        budgetOutdoorMD,
+        budgetIndoorMD,
+        budgetMD,
+        completed: false
+      };
+      projects.push(newProj);
+      sortCompletedProjectsToBottom();
       nameEl.value = '';
+      if (typeEl) typeEl.value = '';
       if (pmEl) pmEl.value = '';
-      budgetEl.value = '';
+      if (outEl) outEl.value = '';
+      if (inEl) inEl.value = '';
+      updateNewBudgetTotalPreview();
       saveToFirebase();
       renderSettingsLists();
       render();
-      showToast(`"${cleanName}" 항목이 추가되었습니다.`, 'success');
+      showToast(`"${getProjectDisplayName(newProj)}" 항목이 추가되었습니다.`, 'success');
     }
 
     function openEditProjectModal(projId) {
@@ -5193,9 +5832,17 @@
       selectedEditProjectColor = target.color || DISTINCT_20_COLORS[0];
 
       document.getElementById('editProjectCategory').value = target.category === 'ETC' ? 'ETC' : 'PROJECT';
+      populateProjectTypeSelect('editProjectType', target.projectType || '');
+      onEditProjectCategoryChange();
       document.getElementById('editProjectName').value = (target.name || '').replace(/^[*#$]+/, '');
       populatePmSelectOptions('editProjectPm', target.pm || '');
-      document.getElementById('editProjectBudget').value = target.budgetMD || 0;
+
+      const outMD = Number(target.budgetOutdoorMD) || 0;
+      const inMD = Number(target.budgetIndoorMD) || 0;
+      document.getElementById('editProjectBudgetOutdoor').value = outMD || (inMD === 0 ? (Number(target.budgetMD) || 0) : 0);
+      document.getElementById('editProjectBudgetIndoor').value = inMD;
+      updateEditBudgetTotalPreview();
+      document.getElementById('editProjectCompleted').checked = Boolean(target.completed);
       buildPaletteUI('editProjectPalette', (color) => { selectedEditProjectColor = color; }, selectedEditProjectColor);
 
       document.getElementById('editProjectModalBackdrop').style.display = 'flex';
@@ -5214,7 +5861,7 @@
 
       const cleanName = (document.getElementById('editProjectName').value || '').trim().replace(/^[*#$]+/, '');
       if (!cleanName) {
-        showToast('프로젝트명을 입력해 주세요.', 'error');
+        showToast('프로젝트 약칭을 입력해 주세요.', 'error');
         return;
       }
 
@@ -5222,17 +5869,25 @@
       if (ATTENDANCE_ETC_KEYWORDS.some(kw => cleanName.includes(kw))) {
         category = 'ETC';
       }
+      const rawType = document.getElementById('editProjectType')?.value || '';
+      const projectType = (category === 'ETC' || rawType === '__OTHER__') ? '' : rawType;
 
-      const prevName = target.name || '';
+      const prevDisplay = getProjectDisplayName(target);
       const prevCategory = target.category || 'PROJECT';
-      const notionSyncNeeded = (prevName !== cleanName) || (prevCategory !== category);
 
       target.category = category;
+      target.projectType = projectType;
       target.name = cleanName;
       target.pm = category === 'ETC' ? '' : ((document.getElementById('editProjectPm') || {}).value || '');
-      target.budgetMD = Math.max(0, Number(document.getElementById('editProjectBudget').value) || 0);
+      target.budgetOutdoorMD = Math.max(0, Number(document.getElementById('editProjectBudgetOutdoor')?.value) || 0);
+      target.budgetIndoorMD = Math.max(0, Number(document.getElementById('editProjectBudgetIndoor')?.value) || 0);
+      target.budgetMD = target.budgetOutdoorMD + target.budgetIndoorMD;
+      target.completed = Boolean(document.getElementById('editProjectCompleted')?.checked);
       target.color = selectedEditProjectColor;
 
+      const notionSyncNeeded = (prevDisplay !== getProjectDisplayName(target)) || (prevCategory !== category);
+
+      sortCompletedProjectsToBottom();
       closeEditProjectModal();
       saveToFirebase();
       renderSettingsLists();
@@ -5312,11 +5967,167 @@
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
+    // =================================================================
+    // 12. 일일업무일지 · 일일업무보고 (노션 DB 실시간 연동)
+    // =================================================================
+    let dailyLogsCache = [];
+
+    function openDailyLogModal() {
+      const todayStr = formatDate(todayYear, todayMonth, todayDay);
+      populateTaskAssigneeOptions('dlAuthor', currentLoggedInUser?.coreName || '');
+      resetDailyLogForm();
+      const filterEl = document.getElementById('dlFilterDate');
+      if (filterEl && !filterEl.value) filterEl.value = '';
+      document.getElementById('dailyLogModalBackdrop').style.display = 'flex';
+      fetchDailyLogs(false);
+    }
+
+    function closeDailyLogModal() {
+      document.getElementById('dailyLogModalBackdrop').style.display = 'none';
+    }
+
+    function resetDailyLogForm() {
+      const todayStr = formatDate(todayYear, todayMonth, todayDay);
+      document.getElementById('dlEditId').value = '';
+      document.getElementById('dailyLogFormTitle').textContent = '✏️ 새 일일업무일지 / 보고 작성';
+      document.getElementById('dlDate').value = todayStr;
+      if (currentLoggedInUser?.coreName) {
+        document.getElementById('dlAuthor').value = currentLoggedInUser.coreName;
+      }
+      document.getElementById('dlCategory').value = '일일업무일지';
+      document.getElementById('dlStatus').value = '출근·계획';
+      document.getElementById('dlProject').value = '';
+      document.getElementById('dlTodayWork').value = '';
+      document.getElementById('dlIssues').value = '';
+      document.getElementById('dlNextPlan').value = '';
+    }
+
+    async function fetchDailyLogs(showFeedback = false) {
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      const listEl = document.getElementById('dailyLogListUI');
+      if (!baseUrl) {
+        if (listEl) listEl.innerHTML = '<div style="font-size:12px; color:#d9480f; padding:12px;">Worker URL이 설정되지 않았습니다.</div>';
+        return;
+      }
+      const filterDate = (document.getElementById('dlFilterDate')?.value || '').trim();
+      const qs = filterDate ? `?date=${encodeURIComponent(filterDate)}` : '';
+      try {
+        const res = await fetch(`${baseUrl}/daily-logs${qs}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (listEl) {
+            listEl.innerHTML = `<div style="font-size:12px; color:#d9480f; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; padding:10px; line-height:1.5;">
+              ⚠️ <b>노션 일일업무일지 DB 연결 필요</b><br>${escapeHtml(data.error || '조회 실패')}<br>
+              <a href="https://www.notion.so/43790781fdcc8183909ced4993acab9e" target="_blank" rel="noopener" style="color:#1864ab; font-weight:700;">노션 DB 열기 → 우측 상단 [••• → 연결 → KCDR-Dash-board] 추가 ↗</a>
+            </div>`;
+          }
+          return;
+        }
+        dailyLogsCache = Array.isArray(data.items) ? data.items : [];
+        if (data.dbUrl) {
+          const link = document.getElementById('dailyLogNotionDbLink');
+          if (link) link.href = data.dbUrl;
+        }
+        renderDailyLogsList();
+        if (showFeedback) showToast(`일일업무일지 ${dailyLogsCache.length}건을 불러왔습니다.`, 'success');
+      } catch (e) {
+        if (listEl) listEl.innerHTML = `<div style="font-size:12px; color:#c92a2a; padding:12px;">조회 오류: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function renderDailyLogsList() {
+      const listEl = document.getElementById('dailyLogListUI');
+      if (!listEl) return;
+      if (dailyLogsCache.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px; color:#868e96; text-align:center; padding:32px 0;">등록된 일일업무일지/보고가 없습니다.</div>';
+        return;
+      }
+      listEl.innerHTML = dailyLogsCache.map(item => {
+        const stColor = item.status === '보고완료' ? '#2b8a3e' : (item.status === '진행중' ? '#1864ab' : '#e67700');
+        const stBg = item.status === '보고완료' ? '#ebfbee' : (item.status === '진행중' ? '#e7f5ff' : '#fff9db');
+        return `
+          <div style="background:#fff; border:1px solid #dee2e6; border-radius:7px; padding:9px 10px; font-size:12px; cursor:pointer;" onclick="editDailyLogItem('${item.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <b style="color:#111; font-size:12.5px;">${escapeHtml(item.date)} · ${escapeHtml(item.author || '미지정')}</b>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <span style="font-size:10.5px; padding:1px 6px; border-radius:4px; background:#f1f3f5; color:#495057; font-weight:700;">${escapeHtml(item.category)}</span>
+                <span style="font-size:10.5px; padding:1px 6px; border-radius:4px; background:${stBg}; color:${stColor}; font-weight:800;">${escapeHtml(item.status)}</span>
+              </div>
+            </div>
+            ${item.project ? `<div style="font-size:11px; color:#1864ab; font-weight:700; margin-bottom:3px;">📁 ${escapeHtml(item.project)}</div>` : ''}
+            <div style="color:#212529; white-space:pre-line; line-height:1.4;">${escapeHtml(item.todayWork || '(수행업무 미기재)')}</div>
+            ${item.issues ? `<div style="color:#c92a2a; font-size:11px; margin-top:4px;">⚠️ 이슈: ${escapeHtml(item.issues)}</div>` : ''}
+            ${item.nextPlan ? `<div style="color:#495057; font-size:11px; margin-top:3px;">➡️ 익일: ${escapeHtml(item.nextPlan)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editDailyLogItem(id) {
+      const item = dailyLogsCache.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('dlEditId').value = item.id;
+      document.getElementById('dailyLogFormTitle').textContent = '✏️ 일일업무일지 / 보고 수정 (퇴근 보고 전환 가능)';
+      document.getElementById('dlDate').value = item.date || formatDate(todayYear, todayMonth, todayDay);
+      document.getElementById('dlAuthor').value = resolveFullAssigneeName(item.author || '');
+      document.getElementById('dlCategory').value = item.category || '일일업무일지';
+      document.getElementById('dlStatus').value = item.status || '출근·계획';
+      document.getElementById('dlProject').value = item.project || '';
+      document.getElementById('dlTodayWork').value = item.todayWork || '';
+      document.getElementById('dlIssues').value = item.issues || '';
+      document.getElementById('dlNextPlan').value = item.nextPlan || '';
+    }
+
+    async function saveDailyLog() {
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      if (!baseUrl) return showToast('먼저 Worker URL을 설정해 주세요.', 'error');
+      const editId = (document.getElementById('dlEditId').value || '').trim();
+      const date = document.getElementById('dlDate').value || formatDate(todayYear, todayMonth, todayDay);
+      const author = (document.getElementById('dlAuthor').value || '').trim();
+      const authorUserId = getSelectedTaskAssigneeUserId('dlAuthor');
+      const category = document.getElementById('dlCategory').value;
+      const status = document.getElementById('dlStatus').value;
+      const project = (document.getElementById('dlProject').value || '').trim();
+      const todayWork = (document.getElementById('dlTodayWork').value || '').trim();
+      const issues = (document.getElementById('dlIssues').value || '').trim();
+      const nextPlan = (document.getElementById('dlNextPlan').value || '').trim();
+
+      if (!author || !todayWork) {
+        showToast('작성자와 금일 수행업무를 입력해 주세요.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('dlSaveBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        const url = editId ? `${baseUrl}/daily-logs/${editId}` : `${baseUrl}/daily-logs`;
+        const method = editId ? 'PATCH' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ date, author, authorUserId, category, status, project, todayWork, issues, nextPlan })
+        });
+        const data = await res.json().catch(() => ({ ok: false }));
+        if (!res.ok || !data.ok) throw new Error(data.error || '저장 실패');
+        showToast(`✅ 노션에 [${category} · ${status}] 저장되었습니다.`, 'success');
+        resetDailyLogForm();
+        await fetchDailyLogs(false);
+      } catch (e) {
+        showToast(`저장 실패: ${e.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '노션에 저장·보고';
+      }
+    }
+
     // ESC 키로 열려 있는 모달 안전 닫기 (전용 close 함수로 상태 초기화)
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       const modalClosers = [
         ["confirmModalBackdrop", closeConfirmModal],
+        ["changePasswordModalBackdrop", closeChangePasswordModal],
+        ["dailyLogModalBackdrop", closeDailyLogModal],
         ["projectProgressDetailModalBackdrop", closeProjectProgressDetailModal],
         ["gcalDiagModalBackdrop", closeGcalDiagModal],
         ["taskEditModalBackdrop", closeTaskEditModal],
@@ -5329,7 +6140,9 @@
         ["noticeDetailModalBackdrop", closeNoticeDetailModal],
         ["editResourceModalBackdrop", closeEditResourceModal],
         ["editProjectModalBackdrop", closeEditProjectModal],
-        ["settingsModalBackdrop", closeSettingsModal],
+        ["resourceManageModalBackdrop", closeResourceManageModal],
+        ["projectManageModalBackdrop", closeProjectManageModal],
+        ["portalLinkModalBackdrop", closePortalLinkModal],
         ["allocModalBackdrop", closeAllocModal],
         ["dashboardModalBackdrop", closeDashboardModal]
       ];
