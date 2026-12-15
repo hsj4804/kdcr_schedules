@@ -3074,15 +3074,16 @@
         const dt = portalProjectProgressMeta.summaryDate ? ` · ${portalProjectProgressMeta.summaryDate}` : '';
         badgeEl.textContent = `${lbl}${dt}`;
       }
-      if (!portalProjectProgress || portalProjectProgress.length === 0) {
-        container.innerHTML = '<div style="font-size:12px; color:#adb5bd; text-align:center; padding:18px 4px;">표시할 용역진행현황이 없습니다.</div>';
+      const activeList = (portalProjectProgress || []).filter(p => !(Number(p.progressRate) >= 100 || String(p.status || '').includes('완료')));
+      if (activeList.length === 0) {
+        container.innerHTML = '<div style="font-size:12px; color:#adb5bd; text-align:center; padding:18px 4px;">진행 중인 용역이 없습니다.</div>';
         return;
       }
-      container.innerHTML = portalProjectProgress.map((p, idx) => {
+      container.innerHTML = activeList.map((p) => {
+        const idx = portalProjectProgress.indexOf(p);
         const isPlanned = String(p.status || '').includes('예정');
-        const isDone = Number(p.progressRate) >= 100;
-        const badgeCls = isPlanned ? 'planned' : (isDone ? 'done' : 'active');
-        const badgeTxt = isPlanned ? '계약예정' : (isDone ? '완료 100%' : `${p.status || '진행'} ${Number(p.progressRate) || 0}%`);
+        const badgeCls = isPlanned ? 'planned' : 'active';
+        const badgeTxt = isPlanned ? '계약예정' : `${p.status || '진행'} ${Number(p.progressRate) || 0}%`;
         const periodStr = (p.startDate || p.endDate)
           ? `${(p.startDate || '').slice(2)} ~ ${(p.endDate || '').slice(2)}`
           : '계약예정';
@@ -3160,18 +3161,19 @@
             };
           });
 
-          items.sort((a, b) => {
-            const rank = (x) => (String(x.status).includes('완료') || Number(x.progressRate) >= 100) ? 2 : (String(x.status).includes('예정') ? 1 : 0);
+          const activeItems = items.filter(x => !(Number(x.progressRate) >= 100 || String(x.status || '').includes('완료')));
+          activeItems.sort((a, b) => {
+            const rank = (x) => String(x.status).includes('예정') ? 1 : 0;
             return rank(a) - rank(b);
           });
 
-          portalProjectProgress = items;
+          portalProjectProgress = activeItems;
           portalProjectProgressMeta = {
             label: periodInfo.label ? `${periodInfo.label} 주간보고` : '최신 주간보고',
             summaryDate: lastSavedAt ? `${lastSavedAt.slice(0, 10)} · 노션 실시간` : '노션 실시간'
           };
           renderProjectProgressList();
-          if (showFeedback) showToast(`최신 주간공정보고(${portalProjectProgressMeta.label} · ${items.length}개 용역)를 노션에서 불러왔습니다.`, 'success');
+          if (showFeedback) showToast(`최신 주간공정보고(${portalProjectProgressMeta.label} · 진행중 ${activeItems.length}개 용역)를 노션에서 불러왔습니다.`, 'success');
           return;
         }
 
