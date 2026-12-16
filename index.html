@@ -2676,16 +2676,21 @@
       return n > 0 ? `(${n})` : '';
     }
 
-    function getProjectBarShortParts(proj) {
+    function getProjectBarLabelParts(proj, spanDays = 1) {
       if (!proj) return { numMark: '', text: '' };
       const cleanName = String(proj.name || '').replace(/^[*#$]+/, '').trim();
       if (proj.category === 'ETC' || isAttendanceEtcProject(proj)) {
-        return { numMark: '', text: `#${cleanName.slice(0, 4)}` };
+        return { numMark: '', text: `#${cleanName}` };
       }
       const numMark = getProjectCircledNum(proj);
-      const rawSource = String(proj.fullName || '').trim() || cleanName;
-      const core4 = rawSource.replace(/^\([^)]*\)\s*/, '').replace(/^[*#$]+/, '').replace(/[\s_]+/g, '').slice(0, 4);
-      return { numMark, text: core4 };
+      if (spanDays <= 1) {
+        // 1칸: 원형숫자 + 약어
+        const shortAlias = cleanName.replace(/^\([^)]*\)\s*/, '').replace(/^[*#$]+/, '').trim();
+        return { numMark, text: shortAlias };
+      }
+      // 2칸 이상(긴 바): 원형숫자 + 정식명칭 (미입력 시 표시명/약칭)
+      const officialName = String(proj.fullName || '').trim() || getProjectDisplayName(proj);
+      return { numMark, text: ` ${officialName}` };
     }
 
     function renderProjectLegends() {
@@ -5354,15 +5359,16 @@
       if (isStart || day === 1) {
         const textWrapper = document.createElement('div');
         textWrapper.className = 'bar-text-wrapper';
-        const parts = getProjectBarShortParts(project);
-        const numSpan = parts.numMark ? `<span class="bar-num-mark">${escapeHtml(parts.numMark)}</span>` : '';
-        textWrapper.innerHTML = `${escapeHtml(otIcon)}${numSpan}${escapeHtml(parts.text)}`;
-        // 현재 월 내 이 막대가 차지하는 실제 칸(일수) 폭에 맞춰 최소 여백으로 표시 (겹침 100% 차단)
+        // 현재 월 내 이 막대가 차지하는 실제 칸(일수) 계산
         const monthTotalDays = new Date(viewYear, viewMonth, 0).getDate();
         const monthEndStr = formatDate(viewYear, viewMonth, monthTotalDays);
         const visibleEndStr = alloc.endDate < monthEndStr ? alloc.endDate : monthEndStr;
         const endDayNum = Number(visibleEndStr.slice(8, 10)) || day;
         const spanDays = Math.max(1, endDayNum - day + 1);
+
+        const parts = getProjectBarLabelParts(project, spanDays);
+        const numSpan = parts.numMark ? `<span class="bar-num-mark">${escapeHtml(parts.numMark)}</span>` : '';
+        textWrapper.innerHTML = `${escapeHtml(otIcon)}${numSpan}${escapeHtml(parts.text)}`;
         textWrapper.style.maxWidth = `${Math.max(40, spanDays * 46 - 4)}px`;
         textWrapper.style.overflow = 'hidden';
         textWrapper.style.textOverflow = 'ellipsis';
