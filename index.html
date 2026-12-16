@@ -1035,6 +1035,37 @@
       letter-spacing: -0.45px;
       text-shadow: 0 0 2px rgba(255, 255, 255, 0.96);
     }
+    .bar-num-mark {
+      font-size: 1.3em;
+      font-weight: 900;
+      line-height: 1;
+      margin-right: 1px;
+      vertical-align: -0.06em;
+    }
+    /* 외업·내업 일정표 상단 미니 년월 이동 바 */
+    .section-month-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .section-month-nav button {
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .section-month-nav button:hover { background: rgba(255,255,255,0.32); }
+    .section-month-title { min-width: 78px; text-align: center; }
 
     /* 모달 공통 */
     .modal-backdrop {
@@ -1319,6 +1350,11 @@
       <div class="section-title">
         <span class="badge-outdoor">외업</span>
         <span>[외업] 현장투입인원 · 근태(#휴가·교육) <span id="outdoorMemberCount" style="font-size:12px; color:#1864ab; font-weight:700;"></span></span>
+        <span class="section-month-nav">
+          <button type="button" onclick="changeMonth(-1)" title="이전달">◀</button>
+          <span class="section-month-title">2026년 12월</span>
+          <button type="button" onclick="changeMonth(1)" title="다음달">▶</button>
+        </span>
         <button class="btn btn-xs" id="openScheduleNotionDbBtn" onclick="openScheduleNotionDbPopup()" style="display:none; background:#f8f9fa; color:#1864ab; border-color:#74c0fc;">노션 DB ↗</button>
         <button class="btn btn-xs btn-primary gcal-sync-trigger-btn" id="gcalTestSyncBtn" onclick="syncDashboardToNotionAndCalendar()" title="현재 대시보드 투입일정을 월별 백업 후 노션에 일치화 저장하고 구글 캘린더에 반영합니다">🔄 투입일정 ↔ 캘린더</button>
         <button class="btn btn-xs" id="gcalPullBtn" onclick="openCalendarImportApprovalModal()" style="background:#edf2ff; border-color:#91a7ff; color:#364fc7;" title="구글 캘린더에서 대시보드와 다른 일정을 목록으로 확인·편집·승인하여 가져옵니다">📥 캘린더 일정 가져오기</button>
@@ -1347,6 +1383,11 @@
       <div class="section-title">
         <span class="badge-indoor">내업</span>
         <span>[내업] 투입인원 (1·2칸: 프로젝트 내업 · 야간근무 시 <b>*</b> 표기)</span>
+        <span class="section-month-nav">
+          <button type="button" onclick="changeMonth(-1)" title="이전달">◀</button>
+          <span class="section-month-title">2026년 12월</span>
+          <button type="button" onclick="changeMonth(1)" title="다음달">▶</button>
+        </span>
         <button class="btn btn-xs btn-primary gcal-sync-trigger-btn" id="gcalTestSyncBtnIndoor" onclick="syncDashboardToNotionAndCalendar()" title="대시보드 투입일정을 노션에 일치화 저장 후 구글 캘린더에 반영합니다">🔄 투입일정 ↔ 캘린더</button>
         <button class="btn btn-xs" onclick="openCalendarImportApprovalModal()" style="background:#edf2ff; border-color:#91a7ff; color:#364fc7;">📥 캘린더 일정 가져오기</button>
       </div>
@@ -1689,7 +1730,7 @@
         <h3>📁 프로젝트 및 근태분류 관리</h3>
         <div class="manage-section" style="margin-bottom:0;">
           <div class="form-group" style="margin-bottom:10px; background:#f8f9fa; padding:12px; border-radius:8px; border:1px solid #dee2e6;">
-            <div style="display:grid; grid-template-columns: 1.1fr 1.1fr 1.6fr 1.1fr; gap:8px; margin-bottom:8px;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1.3fr 1.8fr 1fr; gap:8px; margin-bottom:8px;">
               <div>
                 <label style="font-size:11.5px;">분류</label>
                 <select id="newProjectCategory" onchange="onNewProjectCategoryChange()" style="width:100%; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
@@ -1702,8 +1743,12 @@
                 <select id="newProjectType" onchange="onProjectTypeSelectChange('new')" style="width:100%; padding:6px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;"></select>
               </div>
               <div>
-                <label style="font-size:11.5px;">프로젝트 약칭 (예: 청소년 센터)</label>
-                <input type="text" id="newProjectName" placeholder="약칭 입력 → (정기) 청소년 센터" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:13px;">
+                <label style="font-size:11.5px;">프로젝트 약칭</label>
+                <input type="text" id="newProjectName" placeholder="예: 청소년 센터" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+              </div>
+              <div>
+                <label style="font-size:11.5px;">프로젝트 정식명칭 (일정표 바 앞4글자)</label>
+                <input type="text" id="newProjectFullName" placeholder="예: 시립청소년시설 안전점검 용역" style="width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
               </div>
               <div>
                 <label style="font-size:11.5px;">담당 PM</label>
@@ -1916,7 +1961,7 @@
           <input type="text" id="editCustomTypeInput" placeholder="예: 하자검사, 성능평가" style="flex:1; padding:5px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
           <button class="btn btn-primary btn-xs" type="button" onclick="addCustomProjectType('edit')">+ 추가</button>
         </div>
-        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:10px;">
           <div class="form-group">
             <label>프로젝트 약칭 (예: 청소년 센터)</label>
             <input type="text" id="editProjectName">
@@ -1927,6 +1972,10 @@
               <option value="">PM 미지정</option>
             </select>
           </div>
+        </div>
+        <div class="form-group">
+          <label>프로젝트 정식명칭 (일정표 바에 원형숫자 + 앞 4글자 표기)</label>
+          <input type="text" id="editProjectFullName" placeholder="예: 2026년 하반기 시립청소년시설 안전점검 용역">
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
           <div class="form-group" style="margin-bottom:0;">
@@ -2609,15 +2658,16 @@
       return n > 0 ? `(${n})` : '';
     }
 
-    function getProjectBarShortLabel(proj) {
-      if (!proj) return '';
+    function getProjectBarShortParts(proj) {
+      if (!proj) return { numMark: '', text: '' };
       const cleanName = String(proj.name || '').replace(/^[*#$]+/, '').trim();
       if (proj.category === 'ETC' || isAttendanceEtcProject(proj)) {
-        return `#${cleanName.slice(0, 3)}`;
+        return { numMark: '', text: `#${cleanName.slice(0, 4)}` };
       }
       const numMark = getProjectCircledNum(proj);
-      const core3 = cleanName.replace(/^\([^)]*\)\s*/, '').replace(/[\s_]+/g, '').slice(0, 3);
-      return `${numMark}${core3}`;
+      const rawSource = String(proj.fullName || '').trim() || cleanName;
+      const core4 = rawSource.replace(/^\([^)]*\)\s*/, '').replace(/^[*#$]+/, '').replace(/[\s_]+/g, '').slice(0, 4);
+      return { numMark, text: core4 };
     }
 
     function renderProjectLegends() {
@@ -5023,7 +5073,9 @@
     }
 
     function render() {
-      document.getElementById('currentMonthTitle').textContent = `${viewYear}년 ${viewMonth}월`;
+      const monthLabel = `${viewYear}년 ${viewMonth}월`;
+      document.getElementById('currentMonthTitle').textContent = monthLabel;
+      document.querySelectorAll('.section-month-title').forEach(el => { el.textContent = monthLabel; });
       const totalDays = new Date(viewYear, viewMonth, 0).getDate();
       const holidays = getHolidays(viewYear);
 
@@ -5284,15 +5336,16 @@
       if (isStart || day === 1) {
         const textWrapper = document.createElement('div');
         textWrapper.className = 'bar-text-wrapper';
-        const shortLabel = getProjectBarShortLabel(project);
-        textWrapper.textContent = `${otIcon}${shortLabel}`;
+        const parts = getProjectBarShortParts(project);
+        const numSpan = parts.numMark ? `<span class="bar-num-mark">${escapeHtml(parts.numMark)}</span>` : '';
+        textWrapper.innerHTML = `${escapeHtml(otIcon)}${numSpan}${escapeHtml(parts.text)}`;
         // 현재 월 내 이 막대가 차지하는 실제 칸(일수) 폭에 맞춰 최소 여백으로 표시 (겹침 100% 차단)
         const monthTotalDays = new Date(viewYear, viewMonth, 0).getDate();
         const monthEndStr = formatDate(viewYear, viewMonth, monthTotalDays);
         const visibleEndStr = alloc.endDate < monthEndStr ? alloc.endDate : monthEndStr;
         const endDayNum = Number(visibleEndStr.slice(8, 10)) || day;
         const spanDays = Math.max(1, endDayNum - day + 1);
-        textWrapper.style.maxWidth = `${Math.max(38, spanDays * 46 - 4)}px`;
+        textWrapper.style.maxWidth = `${Math.max(40, spanDays * 46 - 4)}px`;
         textWrapper.style.overflow = 'hidden';
         textWrapper.style.textOverflow = 'ellipsis';
         textWrapper.style.display = 'block';
@@ -5301,7 +5354,8 @@
       }
 
       const numPrefix = getProjectCircledNum(project);
-      bar.title = `[${labelPrefix}] ${numPrefix ? numPrefix + ' ' : ''}${dispName} (${alloc.startDate} ~ ${alloc.endDate})${alloc.isOvertime ? ' · 추가투입(야간/연장)' : ''}\n클릭 시 수정/삭제`;
+      const fullTitleNote = project.fullName ? `\n정식명칭: ${project.fullName}` : '';
+      bar.title = `[${labelPrefix}] ${numPrefix ? numPrefix + ' ' : ''}${dispName}${fullTitleNote} (${alloc.startDate} ~ ${alloc.endDate})${alloc.isOvertime ? ' · 추가투입(야간/연장)' : ''}\n클릭 시 수정/삭제`;
       bar.onclick = (e) => {
         e.stopPropagation();
         openAllocationModal(alloc.id);
@@ -6232,6 +6286,7 @@
                 ${numMark ? `<span style="font-size:15px; font-weight:900; color:${p.color}; line-height:1;">${escapeHtml(numMark)}</span>` : ''}
                 <span class="cat-badge ${catMeta.cls}">${catMeta.label}</span>
                 <b style="${isCompleted ? 'text-decoration:line-through; color:#6c757d;' : ''}">${escapeHtml(getProjectDisplayName(p))}</b>
+                ${p.fullName ? `<span style="font-size:11px; color:#64748b;">[${escapeHtml(p.fullName)}]</span>` : ''}
                 ${isCompleted ? '<span style="font-size:10.5px; background:#495057; color:#fff; padding:1px 6px; border-radius:4px; font-weight:700;">완료</span>' : ''}
                 ${p.pm ? `<span style="font-size:10.5px; background:#edf2ff; color:#364fc7; padding:1px 5px; border-radius:4px; font-weight:700;">PM: ${escapeHtml(p.pm)}</span>` : ''}
                 ${mdText ? `<span style="font-size:11px; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:4px; font-weight:700;">${mdText}</span>` : ''}
@@ -6385,10 +6440,12 @@
       const catEl = document.getElementById('newProjectCategory');
       const typeEl = document.getElementById('newProjectType');
       const nameEl = document.getElementById('newProjectName');
+      const fullNameEl = document.getElementById('newProjectFullName');
       const pmEl = document.getElementById('newProjectPm');
       const outEl = document.getElementById('newProjectBudgetOutdoor');
       const inEl = document.getElementById('newProjectBudgetIndoor');
       const rawName = (nameEl.value || '').trim();
+      const fullName = (fullNameEl ? fullNameEl.value : '').trim();
       if (!rawName) {
         showToast('프로젝트 약칭 또는 근태 이름을 입력해 주세요.', 'error');
         return;
@@ -6412,6 +6469,7 @@
         category,
         projectType,
         name: cleanName,
+        fullName: category === 'ETC' ? '' : fullName,
         pm: category === 'ETC' ? '' : ((pmEl ? pmEl.value : '') || ''),
         color: selectedNewProjectColor || DISTINCT_20_COLORS[0],
         budgetOutdoorMD,
@@ -6421,7 +6479,9 @@
       };
       projects.push(newProj);
       sortCompletedProjectsToBottom();
+      ensureProjectNumbers();
       nameEl.value = '';
+      if (fullNameEl) fullNameEl.value = '';
       if (typeEl) typeEl.value = '';
       if (pmEl) pmEl.value = '';
       if (outEl) outEl.value = '';
@@ -6443,6 +6503,8 @@
       populateProjectTypeSelect('editProjectType', target.projectType || '');
       onEditProjectCategoryChange();
       document.getElementById('editProjectName').value = (target.name || '').replace(/^[*#$]+/, '');
+      const editFullEl = document.getElementById('editProjectFullName');
+      if (editFullEl) editFullEl.value = target.fullName || '';
       populatePmSelectOptions('editProjectPm', target.pm || '');
 
       const outMD = Number(target.budgetOutdoorMD) || 0;
@@ -6486,6 +6548,7 @@
       target.category = category;
       target.projectType = projectType;
       target.name = cleanName;
+      target.fullName = category === 'ETC' ? '' : ((document.getElementById('editProjectFullName') || {}).value || '').trim();
       target.pm = category === 'ETC' ? '' : ((document.getElementById('editProjectPm') || {}).value || '');
       target.budgetOutdoorMD = Math.max(0, Number(document.getElementById('editProjectBudgetOutdoor')?.value) || 0);
       target.budgetIndoorMD = Math.max(0, Number(document.getElementById('editProjectBudgetIndoor')?.value) || 0);
