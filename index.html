@@ -5131,6 +5131,17 @@
         const textWrapper = document.createElement('div');
         textWrapper.className = 'bar-text-wrapper';
         textWrapper.textContent = `${otIcon}${dispName}`;
+        // 현재 월 내 이 막대가 차지하는 실제 칸(일수) 폭에 맞춰 텍스트 클리핑 (인접 막대와 글자 겹침 원천 차단)
+        const monthTotalDays = new Date(viewYear, viewMonth, 0).getDate();
+        const monthEndStr = formatDate(viewYear, viewMonth, monthTotalDays);
+        const visibleEndStr = alloc.endDate < monthEndStr ? alloc.endDate : monthEndStr;
+        const endDayNum = Number(visibleEndStr.slice(8, 10)) || day;
+        const spanDays = Math.max(1, endDayNum - day + 1);
+        textWrapper.style.maxWidth = `${Math.max(30, spanDays * 46 - 12)}px`;
+        textWrapper.style.overflow = 'hidden';
+        textWrapper.style.textOverflow = 'ellipsis';
+        textWrapper.style.display = 'block';
+        textWrapper.style.lineHeight = (alloc.type === 'INDOOR') ? '20px' : '26px';
         bar.appendChild(textWrapper);
       }
 
