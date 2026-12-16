@@ -402,13 +402,31 @@
       flex-shrink: 0;
     }
 
-    /* 1. 공지사항 리스트 */
+    /* 1. 공지사항 리스트 (상단 공지만 초기 노출 · 스크롤 시 일반게시글 표시) */
     .notice-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
       flex: 1;
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .notice-pinned-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 175px;
+    }
+    .notice-regular-divider {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #868e96;
+      text-align: center;
+      padding: 6px 0 2px;
+      border-top: 1px dashed #ced4da;
+      margin-top: 4px;
     }
     .notice-item {
       display: flex;
@@ -426,23 +444,56 @@
       background: #e7f5ff;
       border-color: #74c0fc;
     }
+    .notice-item.regular {
+      background: #ffffff;
+      border-color: #f1f3f5;
+    }
     .notice-tag {
       font-size: 10.5px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
-      background: #e7f5ff;
-      color: #1971c2;
+      background: #1971c2;
+      color: #ffffff;
       flex-shrink: 0;
     }
-    .notice-tag.urgent { background: #ffe3e3; color: #c92a2a; }
-    .notice-tag.event { background: #fff3bf; color: #d9480f; }
+    .notice-tag.urgent { background: #c92a2a; color: #ffffff; }
+    .notice-tag.event { background: #f59f00; color: #111111; }
+    .notice-tag.regular-tag { background: #e9ecef; color: #495057; }
     .notice-title {
       flex: 1;
-      font-weight: 600;
-      color: #212529;
+      font-weight: 800;
+      color: #111111;
       white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .notice-item.regular .notice-title {
+      font-weight: 400;
+      color: #495057;
+    }
+    .notice-demote-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #ced4da;
+      background: #ffffff;
+      color: #495057;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .notice-demote-btn:hover { background: #212529; color: #ffffff; border-color: #212529; }
+    @keyframes todayCellPulse {
+      0% { box-shadow: inset 0 0 0 3px #f03e3e, 0 0 0 4px rgba(240, 62, 62, 0.45); background: #fff5f5; }
+      50% { box-shadow: inset 0 0 0 3px #1971c2, 0 0 0 6px rgba(25, 113, 194, 0.35); background: #e7f5ff; }
+      100% { box-shadow: none; }
+    }
+    .today-my-cell-pulse {
+      animation: todayCellPulse 1.6s ease-in-out 2;
+      position: relative;
+      z-index: 4;
+    }
       text-overflow: ellipsis;
     }
     .notice-date {
@@ -757,26 +808,41 @@
       font-size: 12.5px;
     }
 
-    /* 4. 업무 퀵링크 허브 */
-    .quicklink-list { display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: center; }
-    .quicklink-btn {
+    /* 4. 업무 퀵링크 허브 (글자수만큼 컴팩트 버튼 형태 · 한눈에 보기) */
+    .quicklink-list {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+      flex: 1;
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+    .quicklink-btn {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
       align-items: center;
-      padding: 7px 9px;
-      border-radius: 6px;
-      border: 1px solid #e9ecef;
-      background: #f8f9fa;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #a5d8ff;
+      background: #e7f5ff;
       text-decoration: none;
-      color: #212529;
+      color: #0b4f8c;
       transition: all 0.15s;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .quicklink-btn:hover { background: #e7f5ff; border-color: #74c0fc; transform: translateY(-1px); }
-    .quicklink-info { display: flex; flex-direction: column; gap: 1px; }
-    .quicklink-name { font-size: 12px; font-weight: 700; color: #1864ab; }
-    .quicklink-desc { font-size: 10px; color: #495057; line-height: 1.3; }
-    .quicklink-arrow { font-size: 13px; font-weight: 700; color: #1971c2; margin-left: 6px; }
+    .quicklink-btn:hover { background: #1864ab; border-color: #1864ab; color: #ffffff; transform: translateY(-1px); }
+    .quicklink-btn:hover .quicklink-name,
+    .quicklink-btn:hover .quicklink-desc,
+    .quicklink-btn:hover .quicklink-arrow { color: #ffffff; }
+    .quicklink-info { display: inline-flex; align-items: center; gap: 5px; }
+    .quicklink-name { font-size: 12px; font-weight: 800; color: #0b4f8c; }
+    .quicklink-desc { font-size: 10.5px; color: #495057; font-weight: 600; }
+    .quicklink-arrow { font-size: 11px; font-weight: 800; color: #1971c2; }
 
     /* 섹션 레이아웃 */
     .section-container {
@@ -1067,6 +1133,7 @@
       </div>
 
       <div class="action-buttons">
+        <button class="btn" onclick="scrollToTodayMyRow()" style="background:#fff5f5; border-color:#ffa8a8; color:#c92a2a; font-weight:800;" title="외업현황 오늘 날짜의 내 이름 위치로 화면 중앙 이동">📍 TODAY</button>
         <button class="btn btn-primary" onclick="openDailyLogModal()" title="프로젝트별 일일업무일지 작성 및 조회 (노션 실시간 연동)">📝 일일업무일지</button>
         <button class="btn" onclick="scrollToThisWeekMonday()">📅 금주 월요일로 이동</button>
         <button class="btn" onclick="copyTeamShareLink()">🔗 팀 공유 링크 복사</button>
@@ -1131,37 +1198,15 @@
           </div>
         </div>
 
-        <!-- 카드 4: 업무 퀵링크 허브 -->
+        <!-- 카드 4: 업무 퀵링크 허브 (글자수만큼 컴팩트 버튼 동적 렌더링) -->
         <div class="portal-card">
           <div class="portal-card-header">
             <div class="portal-card-title">🔗 업무 퀵링크 허브</div>
             <div class="portal-card-actions">
-              <button class="btn btn-xs" onclick="openSettingsModal(true)" title="URL 설정">URL 설정</button>
+              <button class="btn btn-xs" onclick="openPortalLinkModal()" title="URL 및 퀵링크 추가/설정">URL 설정</button>
             </div>
           </div>
-          <div class="quicklink-list">
-            <div class="quicklink-btn" onclick="openQuickLink('calendarUrl', '구글 캘린더')">
-              <div class="quicklink-info">
-                <span class="quicklink-name">📅 구글 캘린더</span>
-                <span class="quicklink-desc">개인 구글 계정으로 로그인하여 팀 공유 일정 확인</span>
-              </div>
-              <span class="quicklink-arrow">↗</span>
-            </div>
-            <div class="quicklink-btn" onclick="openQuickLink('manualUrl', '업무 매뉴얼')">
-              <div class="quicklink-info">
-                <span class="quicklink-name">📘 업무 매뉴얼</span>
-                <span class="quicklink-desc">노션 계정으로 로그인 필요 · 현장조사·안전진단 표준 매뉴얼</span>
-              </div>
-              <span class="quicklink-arrow">↗</span>
-            </div>
-            <div class="quicklink-btn" onclick="openQuickLink('wikitreeUrl', '업무 위키트리')">
-              <div class="quicklink-info">
-                <span class="quicklink-name">🌳 업무 위키트리</span>
-                <span class="quicklink-desc">노션 계정으로 로그인 필요 · 업무처리 프로세스·행정·공유 게시판</span>
-              </div>
-              <span class="quicklink-arrow">↗</span>
-            </div>
-          </div>
+          <div class="quicklink-list" id="quicklinkListUI"></div>
         </div>
         </div>
 
@@ -1200,10 +1245,11 @@
         <!-- 카드 5: 용역진행현황 (최신 주간공정보고 · 노션 실시간 연동) -->
         <div class="portal-card">
           <div class="portal-card-header">
-            <div class="portal-card-title" style="font-size:13.5px;">
-              📊 용역진행현황 <span id="projectProgressMetaBadge" style="font-size:10.5px; font-weight:600; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:8px;">최신 주간보고 · 노션 연동</span>
+            <div class="portal-card-title" style="font-size:13.5px; cursor:pointer;" onclick="openProjectProgressNotionPopup()" title="클릭 시 노션 과업 마스터 DB 팝업창 열기">
+              📊 용역진행현황 <span style="font-size:11px; font-weight:600; color:#1971c2;">(노션 팝업 ↗)</span> <span id="projectProgressMetaBadge" style="font-size:10.5px; font-weight:600; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:8px;">최신 주간보고 · 노션 연동</span>
             </div>
             <div class="portal-card-actions">
+              <button class="btn btn-xs" onclick="openProjectProgressNotionPopup()" title="노션 과업 마스터 DB 팝업 열기">노션창</button>
               <button class="btn btn-xs" onclick="fetchProjectProgress(true)" title="최신 주간공정보고(노션) 새로고침">↻</button>
             </div>
           </div>
@@ -1281,6 +1327,7 @@
         <div class="notice-detail-body" id="ndBody">내용</div>
         <div class="modal-actions">
           <button class="btn btn-danger" id="ndDeleteBtn" onclick="requestDeleteNotice()" style="display:none; margin-right:auto;">삭제</button>
+          <button class="btn" id="ndDemoteBtn" onclick="toggleCurrentNoticeDemote()" style="display:none;">↓ 공지 내리기</button>
           <button class="btn" id="ndEditBtn" onclick="editCurrentNotice()" style="display:none;">수정</button>
           <a id="ndNotionLink" href="#" target="_blank" rel="noopener" class="btn" style="text-decoration:none; display:none;">노션에서 열기 ↗</a>
           <button class="btn btn-primary" onclick="closeNoticeDetailModal()">닫기</button>
@@ -1666,6 +1713,18 @@
           <div class="form-group">
             <label>🌳 업무 위키트리 링크 URL</label>
             <input type="url" id="cfgWikitreeUrl" placeholder="예: https://www.notion.so/...">
+          </div>
+          <div style="margin-top:12px; padding:10px; background:#f8f9fa; border:1px solid #dee2e6; border-radius:7px;">
+            <div style="font-size:12.5px; font-weight:800; color:#212529; margin-bottom:6px;">➕ 공유 퀵링크 추가 (제목 · URL · 선택 설명)</div>
+            <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:6px; margin-bottom:6px;">
+              <input type="text" id="newQuickLinkTitle" placeholder="버튼 제목 (예: 안전진단 지침)" style="padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+              <input type="url" id="newQuickLinkUrl" placeholder="https://..." style="padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12.5px;">
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <input type="text" id="newQuickLinkDesc" placeholder="상세 설명 (선택 · 비워두면 버튼에 설명 미표기)" style="flex:1; padding:6px 8px; border:1px solid #ced4da; border-radius:4px; font-size:12px;">
+              <button class="btn btn-primary btn-xs" type="button" onclick="addCustomQuickLink()">+ 링크 추가</button>
+            </div>
+            <ul class="item-list" id="customQuickLinkListUI" style="max-height:150px;"></ul>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
             <button class="btn btn-sm" id="btnBulkMigrateToNotion" onclick="migrateAllSchedulesToNotion()" style="background:#fff4e6; border-color:#ffd8a8; color:#d9480f;">📤 기존 대시보드 일정 → 노션 DB 일괄 업로드</button>
@@ -2281,12 +2340,16 @@
 
     function getContrastTextColor(hexColor) {
       if (!hexColor) return "#ffffff";
-      const hex = hexColor.replace("#", "");
-      const r = parseInt(hex.substr(0, 2), 16);
-      const g = parseInt(hex.substr(2, 2), 16);
-      const b = parseInt(hex.substr(4, 2), 16);
-      const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-      return (yiq >= 150) ? "#111111" : "#ffffff";
+      let hex = String(hexColor).trim().replace("#", "");
+      if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+      if (!/^[0-9a-fA-F]{6}$/.test(hex)) return "#111111";
+      const r = parseInt(hex.substr(0, 2), 16) / 255;
+      const g = parseInt(hex.substr(2, 2), 16) / 255;
+      const b = parseInt(hex.substr(4, 2), 16) / 255;
+      const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      // WCAG 보색·고대비 기준: 밝은 배경은 진한 검정(#111111), 어두운 배경은 순백(#ffffff)
+      return luminance > 0.36 ? "#111111" : "#ffffff";
     }
 
     const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
@@ -2591,6 +2654,8 @@
         document.getElementById('statusDot').style.background = '#40c057';
         document.getElementById('statusText').textContent = '실시간 연동됨';
         updateGcalStatusBadge();
+        renderQuickLinks();
+        renderNoticeList();
         render();
 
         const currentUrl = (portalConfig.workerUrl || '').trim();
@@ -3160,17 +3225,22 @@
       document.getElementById('projectProgressDetailModalBackdrop').style.display = 'none';
     }
 
+    function openProjectProgressNotionPopup() {
+      openNotionPopupWindow('https://www.notion.so/42c90781fdcc81cf9555cf3d6d741c7e');
+    }
+
     function renderPortalPreview() {
       updateGcalStatusBadge();
       const pill = document.getElementById('notionStatusPill');
       if (pill && !(portalConfig.workerUrl || '').trim()) {
         pill.className = 'notion-status-pill';
-        pill.textContent = '노션 연동 대기 (⚙️ 프로젝트 관리에서 URL 설정)';
+        pill.textContent = '노션 연동 대기 (🔗 링크 설정에서 URL 확인)';
       }
       renderNoticeList();
       renderKanbanBoard();
       renderShareList();
       renderProjectProgressList();
+      renderQuickLinks();
     }
 
     function togglePortalHub() {
@@ -3596,6 +3666,38 @@
       return '';
     }
 
+    function isNoticeDemoted(noticeId) {
+      const list = Array.isArray(portalConfig.demotedNoticeIds) ? portalConfig.demotedNoticeIds : [];
+      return Boolean(noticeId && list.includes(String(noticeId)));
+    }
+
+    function toggleNoticeDemote(noticeId, event) {
+      if (event) event.stopPropagation();
+      if (!noticeId) return;
+      if (!Array.isArray(portalConfig.demotedNoticeIds)) portalConfig.demotedNoticeIds = [];
+      const idStr = String(noticeId);
+      const idx = portalConfig.demotedNoticeIds.indexOf(idStr);
+      let demotedNow = false;
+      if (idx >= 0) {
+        portalConfig.demotedNoticeIds.splice(idx, 1);
+        demotedNow = false;
+      } else {
+        portalConfig.demotedNoticeIds.push(idStr);
+        demotedNow = true;
+      }
+      saveToFirebase();
+      renderNoticeList();
+      showToast(demotedNow ? '일반 게시글(하단)로 내렸습니다.' : '상단 공지사항으로 올렸습니다.', 'info');
+    }
+
+    function toggleCurrentNoticeDemote() {
+      const n = portalNotices[currentNoticeIdx];
+      if (!n || !n.id) return;
+      toggleNoticeDemote(n.id);
+      const btn = document.getElementById('ndDemoteBtn');
+      if (btn) btn.textContent = isNoticeDemoted(n.id) ? '↑ 공지 올리기' : '↓ 공지 내리기';
+    }
+
     function renderNoticeList() {
       const ul = document.getElementById('noticeListUI');
       if (!ul) return;
@@ -3603,18 +3705,42 @@
         ul.innerHTML = '<li style="font-size:12px; color:#adb5bd; padding:18px 4px; text-align:center;">등록된 공지사항이 없습니다.</li>';
         return;
       }
-      const top5 = portalNotices.slice(0, 5);
-      ul.innerHTML = top5.map((n, idx) => {
+
+      const pinned = [];
+      const regular = [];
+      portalNotices.forEach((n, idx) => {
+        if (isNoticeDemoted(n.id)) regular.push({ n, idx });
+        else pinned.push({ n, idx });
+      });
+
+      const renderRow = ({ n, idx }, isReg) => {
         const tag = n.tag || '안내';
-        const tagClass = getNoticeTagClass(tag);
+        const tagClass = isReg ? 'regular-tag' : getNoticeTagClass(tag);
+        const toggleLabel = isReg ? '↑' : '↓';
+        const toggleTitle = isReg ? '상단 공지사항으로 올리기' : '공지에서 내리기 (일반 게시글로 하단 이동)';
         return `
-          <li class="notice-item" onclick="openNoticeDetail(${idx})" title="${escapeHtml(n.title)}">
+          <li class="notice-item ${isReg ? 'regular' : 'pinned'}" onclick="openNoticeDetail(${idx})" title="${escapeHtml(n.title)}">
             <span class="notice-tag ${tagClass}">${escapeHtml(tag)}</span>
             <span class="notice-title">${escapeHtml(n.title)}</span>
             <span class="notice-date">${escapeHtml(n.date || '')}</span>
+            ${n.id && !String(n.id).startsWith('demo') ? `<button type="button" class="notice-demote-btn" onclick="toggleNoticeDemote('${n.id}', event)" title="${toggleTitle}">${toggleLabel}</button>` : ''}
           </li>
         `;
-      }).join('');
+      };
+
+      const pinnedHtml = pinned.length > 0
+        ? pinned.map(item => renderRow(item, false)).join('')
+        : '<li style="font-size:11.5px; color:#868e96; padding:14px 4px; text-align:center;">상단 고정 공지사항이 없습니다. (아래로 스크롤하여 일반 게시글 확인)</li>';
+
+      if (regular.length === 0) {
+        ul.innerHTML = pinnedHtml;
+      } else {
+        ul.innerHTML = `
+          <div class="notice-pinned-wrap">${pinnedHtml}</div>
+          <div class="notice-regular-divider">── 일반 게시글 (${regular.length}건 · 스크롤) ──</div>
+          ${regular.map(item => renderRow(item, true)).join('')}
+        `;
+      }
     }
 
     function openNoticeDetail(idx) {
@@ -3633,6 +3759,11 @@
       const isReal = Boolean(portalConfig.workerUrl && n.id && !String(n.id).startsWith('demo'));
       document.getElementById('ndEditBtn').style.display = isReal ? 'inline-block' : 'none';
       document.getElementById('ndDeleteBtn').style.display = isReal ? 'inline-block' : 'none';
+      const demoteBtn = document.getElementById('ndDemoteBtn');
+      if (demoteBtn) {
+        demoteBtn.style.display = isReal ? 'inline-block' : 'none';
+        demoteBtn.textContent = isNoticeDemoted(n.id) ? '↑ 공지 올리기' : '↓ 공지 내리기';
+      }
 
       const linkEl = document.getElementById('ndNotionLink');
       if (n.url) {
@@ -4527,6 +4658,102 @@
       window.open(targetUrl, '_blank', 'noopener,noreferrer');
     }
 
+    function renderQuickLinks() {
+      const wrap = document.getElementById('quicklinkListUI');
+      if (!wrap) return;
+      const builtIn = [
+        { title: '📅 구글 캘린더', url: (portalConfig.calendarUrl || '').trim(), key: 'calendarUrl', desc: '' },
+        { title: '📘 업무 매뉴얼', url: (portalConfig.manualUrl || '').trim(), key: 'manualUrl', desc: '' },
+        { title: '🌳 업무 위키트리', url: (portalConfig.wikitreeUrl || '').trim(), key: 'wikitreeUrl', desc: '' }
+      ];
+      const custom = Array.isArray(portalConfig.customQuickLinks) ? portalConfig.customQuickLinks : [];
+
+      const parts = [];
+      builtIn.forEach(item => {
+        const label = item.title;
+        parts.push(`
+          <button type="button" class="quicklink-btn" onclick="openQuickLink('${item.key}', '${escapeHtml(label)}')" title="${escapeHtml(item.url || 'URL 미설정')}">
+            <span class="quicklink-info">
+              <span class="quicklink-name">${escapeHtml(label)}</span>
+            </span>
+            <span class="quicklink-arrow">↗</span>
+          </button>
+        `);
+      });
+
+      custom.forEach(item => {
+        const title = String(item.title || '').trim();
+        const url = String(item.url || '').trim();
+        const desc = String(item.desc || '').trim();
+        if (!title || !url) return;
+        parts.push(`
+          <a class="quicklink-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(desc ? `${desc} (${url})` : url)}">
+            <span class="quicklink-info">
+              <span class="quicklink-name">${escapeHtml(title)}</span>
+              ${desc ? `<span class="quicklink-desc">· ${escapeHtml(desc)}</span>` : ''}
+            </span>
+            <span class="quicklink-arrow">↗</span>
+          </a>
+        `);
+      });
+
+      wrap.innerHTML = parts.join('');
+    }
+
+    function renderCustomQuickLinkManageList() {
+      const ul = document.getElementById('customQuickLinkListUI');
+      if (!ul) return;
+      const custom = Array.isArray(portalConfig.customQuickLinks) ? portalConfig.customQuickLinks : [];
+      if (custom.length === 0) {
+        ul.innerHTML = '<li style="font-size:11.5px; color:#868e96; justify-content:center;">추가된 공유 퀵링크가 없습니다.</li>';
+        return;
+      }
+      ul.innerHTML = custom.map((it, idx) => `
+        <li>
+          <div class="item-info" style="flex-wrap:wrap; gap:6px;">
+            <b>${escapeHtml(it.title)}</b>
+            ${it.desc ? `<span style="font-size:11px; color:#495057;">(${escapeHtml(it.desc)})</span>` : ''}
+            <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="font-size:11px; color:#1971c2; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(it.url)}</a>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-danger btn-xs" onclick="deleteCustomQuickLink(${idx})">삭제</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function addCustomQuickLink() {
+      const titleEl = document.getElementById('newQuickLinkTitle');
+      const urlEl = document.getElementById('newQuickLinkUrl');
+      const descEl = document.getElementById('newQuickLinkDesc');
+      const title = (titleEl?.value || '').trim();
+      let url = (urlEl?.value || '').trim();
+      const desc = (descEl?.value || '').trim();
+      if (!title || !url) {
+        showToast('버튼 제목과 URL을 모두 입력해 주세요.', 'error');
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!Array.isArray(portalConfig.customQuickLinks)) portalConfig.customQuickLinks = [];
+      portalConfig.customQuickLinks.push({ id: 'ql_' + Date.now(), title, url, desc });
+      if (titleEl) titleEl.value = '';
+      if (urlEl) urlEl.value = '';
+      if (descEl) descEl.value = '';
+      saveToFirebase();
+      renderCustomQuickLinkManageList();
+      renderQuickLinks();
+      showToast(`"${title}" 퀵링크 버튼이 추가되었습니다.`, 'success');
+    }
+
+    function deleteCustomQuickLink(idx) {
+      if (!Array.isArray(portalConfig.customQuickLinks)) return;
+      portalConfig.customQuickLinks.splice(idx, 1);
+      saveToFirebase();
+      renderCustomQuickLinkManageList();
+      renderQuickLinks();
+      showToast('퀵링크가 삭제되었습니다.', 'info');
+    }
+
     function savePortalSettings() {
       portalConfig.workerUrl = (document.getElementById('cfgWorkerUrl').value || '').trim();
       portalConfig.gcalWebhookUrl = (document.getElementById('cfgGcalWebhookUrl').value || '').trim();
@@ -4537,14 +4764,56 @@
       saveToFirebase();
       lastFetchedWorkerUrl = portalConfig.workerUrl;
       updateGcalStatusBadge();
+      renderQuickLinks();
       fetchPortalData(true);
       syncSchedulesFromNotion(false);
       showToast('포털 링크 및 연동 URL이 저장되었습니다.', 'success');
     }
 
     // -----------------------------------------------------------------
-    // 6. 금주 월요일 자동 좌측 스크롤
+    // 6. 금주 월요일 자동 좌측 스크롤 & TODAY(외업 오늘 날짜 × 내 이름 중앙 이동)
     // -----------------------------------------------------------------
+    function scrollToTodayMyRow() {
+      if (viewYear !== todayYear || viewMonth !== todayMonth) {
+        viewYear = todayYear;
+        viewMonth = todayMonth;
+        render();
+      }
+      const todayStr = formatDate(todayYear, todayMonth, todayDay);
+      const myCore = currentLoggedInUser?.coreName || '';
+      const outWrap = document.getElementById('outdoorScrollWrapper');
+      const inWrap = document.getElementById('indoorScrollWrapper');
+
+      // 1) 외업 테이블에서 로그인한 내 이름의 행 + 오늘 날짜 셀 찾기
+      let targetCell = null;
+      if (myCore) {
+        targetCell = document.querySelector(`#outdoorBody tr[data-res-core="${myCore}"] td[data-date="${todayStr}"]`);
+      }
+      if (!targetCell) {
+        targetCell = document.querySelector(`#outdoorBody td[data-date="${todayStr}"]`);
+      }
+
+      // 2) 가로 스크롤: 오늘 날짜 열을 가로 중앙으로
+      const cellWidth = 46;
+      const nameColWidth = 115;
+      if (outWrap) {
+        const targetX = Math.max(0, nameColWidth + (todayDay - 1) * cellWidth - (outWrap.clientWidth / 2) + (cellWidth / 2));
+        outWrap.scrollTo({ left: targetX, behavior: 'smooth' });
+        if (inWrap) inWrap.scrollTo({ left: targetX, behavior: 'smooth' });
+      }
+
+      // 3) 세로 스크롤: 내 이름 × 오늘 날짜 셀을 화면 정중앙으로 + 강조 펄스
+      if (targetCell) {
+        targetCell.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        targetCell.classList.remove('today-my-cell-pulse');
+        void targetCell.offsetWidth;
+        targetCell.classList.add('today-my-cell-pulse');
+        showToast(`📍 ${myCore ? myCore + '님의 ' : ''}오늘(${todayStr}) 외업 위치로 이동했습니다.`, 'info');
+      } else {
+        scrollToThisWeekMonday();
+      }
+    }
+
     function scrollToThisWeekMonday() {
       if (viewYear !== todayYear || viewMonth !== todayMonth) return;
       const dayOfWeek = todayObj.getDay();
@@ -4655,6 +4924,8 @@
 
       visibleResources.forEach((res, resIdx) => {
         const tr = document.createElement('tr');
+        tr.dataset.resId = res.id;
+        tr.dataset.resCore = normalizeLoginCoreName(res.name);
         const tdName = document.createElement('td');
         tdName.className = 'col-resource';
         tdName.style.fontWeight = '700';
@@ -4666,6 +4937,7 @@
           const td = document.createElement('td');
           td.className = 'cell-outdoor';
           const currentDateStr = formatDate(viewYear, viewMonth, day);
+          td.dataset.date = currentDateStr;
           const dayOfWeek = new Date(viewYear, viewMonth - 1, day).getDay();
           const holidayName = holidays[currentDateStr.substring(5)] || null;
 
@@ -5680,6 +5952,7 @@
       document.getElementById('cfgCalendarUrl').value = portalConfig.calendarUrl || '';
       document.getElementById('cfgManualUrl').value = portalConfig.manualUrl || '';
       document.getElementById('cfgWikitreeUrl').value = portalConfig.wikitreeUrl || '';
+      renderCustomQuickLinkManageList();
       document.getElementById('portalLinkModalBackdrop').style.display = 'flex';
     }
     function closePortalLinkModal() {
