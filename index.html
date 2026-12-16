@@ -2701,10 +2701,14 @@
         : activeProjs.map(p => {
             const baseColor = p.color || '#4363D8';
             const numMark = getProjectCircledNum(p);
-            const disp = getProjectDisplayName(p);
-            return `<span class="project-legend-chip" style="background:${hexToRgba(baseColor, 0.2)}; border-color:${hexToRgba(baseColor, 0.55)}; border-left:4px solid ${baseColor};" title="${escapeHtml(disp)}${p.pm ? ' · PM: ' + escapeHtml(p.pm) : ''}">
+            const pType = String(p.projectType || '').trim();
+            const rawFull = String(p.fullName || '').trim();
+            const legendLabel = rawFull
+              ? (pType && !rawFull.startsWith(`(${pType})`) ? `(${pType}) ${rawFull}` : rawFull)
+              : getProjectDisplayName(p);
+            return `<span class="project-legend-chip" style="background:${hexToRgba(baseColor, 0.2)}; border-color:${hexToRgba(baseColor, 0.55)}; border-left:4px solid ${baseColor};" title="${escapeHtml(legendLabel)}${p.pm ? ' · PM: ' + escapeHtml(p.pm) : ''}">
               <span class="project-legend-num" style="color:${baseColor};">${escapeHtml(numMark)}</span>
-              <span>${escapeHtml(disp)}</span>
+              <span>${escapeHtml(legendLabel)}</span>
             </span>`;
           }).join('');
       const outEl = document.getElementById('outdoorProjectLegend');
