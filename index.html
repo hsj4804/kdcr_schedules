@@ -1359,11 +1359,6 @@
       <div class="section-title">
         <span class="badge-outdoor">외업</span>
         <span>[외업] 현장투입인원 · 근태(#휴가·교육) <span id="outdoorMemberCount" style="font-size:12px; color:#1864ab; font-weight:700;"></span></span>
-        <span class="section-month-nav">
-          <button type="button" onclick="changeMonth(-1)" title="이전달">◀</button>
-          <span class="section-month-title">2026년 12월</span>
-          <button type="button" onclick="changeMonth(1)" title="다음달">▶</button>
-        </span>
         <button class="btn btn-xs" id="openScheduleNotionDbBtn" onclick="openScheduleNotionDbPopup()" style="display:none; background:#f8f9fa; color:#1864ab; border-color:#74c0fc;">노션 DB ↗</button>
         <button class="btn btn-xs btn-primary gcal-sync-trigger-btn" id="gcalTestSyncBtn" onclick="syncDashboardToNotionAndCalendar()" title="현재 대시보드 투입일정을 월별 백업 후 노션에 일치화 저장하고 구글 캘린더에 반영합니다">🔄 투입일정 ↔ 캘린더</button>
         <button class="btn btn-xs" id="gcalPullBtn" onclick="openCalendarImportApprovalModal()" style="background:#edf2ff; border-color:#91a7ff; color:#364fc7;" title="구글 캘린더에서 대시보드와 다른 일정을 목록으로 확인·편집·승인하여 가져옵니다">📥 캘린더 일정 가져오기</button>
@@ -1401,11 +1396,6 @@
       <div class="section-title">
         <span class="badge-indoor">내업</span>
         <span>[내업] 투입인원 (1·2칸: 프로젝트 내업 · 야간근무 시 <b>*</b> 표기)</span>
-        <span class="section-month-nav">
-          <button type="button" onclick="changeMonth(-1)" title="이전달">◀</button>
-          <span class="section-month-title">2026년 12월</span>
-          <button type="button" onclick="changeMonth(1)" title="다음달">▶</button>
-        </span>
         <button class="btn btn-xs btn-primary gcal-sync-trigger-btn" id="gcalTestSyncBtnIndoor" onclick="syncDashboardToNotionAndCalendar()" title="대시보드 투입일정을 노션에 일치화 저장 후 구글 캘린더에 반영합니다">🔄 투입일정 ↔ 캘린더</button>
         <button class="btn btn-xs" onclick="openCalendarImportApprovalModal()" style="background:#edf2ff; border-color:#91a7ff; color:#364fc7;">📥 캘린더 일정 가져오기</button>
       </div>
