@@ -303,9 +303,13 @@
     }
     .portal-hub-row-bottom {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px;
       align-items: stretch;
+    }
+    @media (max-width: 1100px) {
+      .portal-hub-row-bottom { grid-template-columns: 1fr; }
+      #projectProgressCard { width: 100% !important; max-width: 100% !important; }
     }
     .progress-list {
       display: flex;
@@ -1392,8 +1396,8 @@
           </div>
         </div>
 
-        <!-- 카드 5: 용역진행현황 (최신 주간공정보고 · 노션 실시간 연동) -->
-        <div class="portal-card">
+        <!-- 카드 5: 용역진행현황 (최신 주간공정보고 · 노션 실시간 연동 · 텍스트 길이 +10% 자동 폭) -->
+        <div class="portal-card" id="projectProgressCard" style="min-width:250px; max-width:390px;">
           <div class="portal-card-header">
             <div class="portal-card-title" style="font-size:13.5px; cursor:pointer;" onclick="openProjectProgressNotionPopup()" title="클릭 시 노션 과업 마스터 DB 팝업창 열기">
               📊 용역진행현황 <span style="font-size:11px; font-weight:600; color:#1971c2;">(노션 팝업 ↗)</span> <span id="projectProgressMetaBadge" style="font-size:10.5px; font-weight:600; color:#1864ab; background:#e7f5ff; padding:1px 6px; border-radius:8px;">최신 주간보고 · 노션 연동</span>
@@ -3488,6 +3492,24 @@
           </div>
         `;
       }).join('');
+
+      // 텍스트 길이에 맞춰 용역진행현황 카드 폭을 동적 계산 (글자 길이 + 10% 여유폭)
+      const cardEl = document.getElementById('projectProgressCard');
+      if (cardEl && window.innerWidth > 1100) {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          ctx.font = '800 12.5px Pretendard, "Malgun Gothic", sans-serif';
+          let maxTitleW = 160;
+          activeList.forEach(p => {
+            const w = ctx.measureText(String(p.name || '')).width;
+            if (w > maxTitleW) maxTitleW = w;
+          });
+          // 상태 배지(62px) + 좌우 패딩(36px) 포함 후 글자 길이 기준 10% 여유폭 적용
+          const fitted = Math.round((maxTitleW * 1.10) + 92);
+          cardEl.style.width = `${Math.min(400, Math.max(255, fitted))}px`;
+        } catch (_) {}
+      }
     }
 
     async function fetchProjectProgress(showFeedback = false) {
