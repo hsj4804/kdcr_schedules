@@ -237,9 +237,6 @@
       font-weight: 900;
       line-height: 1;
     }
-      font-size: 13px;
-      transition: all 0.15s;
-    }
     .btn:hover:not(:disabled) { background-color: #e9ecef; }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .btn-primary { background-color: var(--primary-color); color: white; border: none; }
@@ -298,8 +295,32 @@
     }
     .portal-hub-row-top {
       display: grid;
-      grid-template-columns: 1fr 1.15fr 0.85fr;
+      grid-template-columns: minmax(180px, 1fr) minmax(200px, 1fr) max-content;
       gap: 10px;
+      align-items: stretch;
+    }
+    #projectProgressCard {
+      max-width: 56vw;
+    }
+    #projectProgressCard .progress-item-name {
+      white-space: nowrap;
+    }
+    #projectProgressCard .progress-meta-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    #projectProgressCard .progress-summary {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 1180px) {
+      .portal-hub-row-top { grid-template-columns: 1fr; }
+      #projectProgressCard { max-width: 100%; }
+      #projectProgressCard .progress-item-name { white-space: normal; }
+      #projectProgressCard .progress-meta-grid { flex-wrap: wrap; white-space: normal; }
     }
     .portal-hub-row-bottom {
       display: grid;
