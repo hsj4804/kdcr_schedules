@@ -548,8 +548,9 @@
       flex-shrink: 0;
     }
 
-    /* 2. 업무배분 미니 칸반보드 (2카드 완전 노출 + 상태별 배경색) */
-    .kanban-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
+    /* 2. 업무배분 미니 칸반보드 (관리자: 미배정+4열 / 팀원: 4열 · 드래그앤드롭 지원) */
+    .kanban-mini-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1; }
+    .kanban-mini-grid.has-unassigned { grid-template-columns: 1.15fr repeat(4, minmax(0, 1fr)); }
     .kanban-col {
       background: #f8f9fa;
       border: 1px solid #dee2e6;
@@ -560,12 +561,19 @@
       gap: 6px;
       min-width: 0;
       min-height: 365px;
-      max-height: 385px;
+      max-height: 395px;
       overflow-y: auto;
+      transition: box-shadow 0.15s, border-color 0.15s;
     }
+    .kanban-col.col-unassigned { background: #fff9db; border-color: #ffe066; }
     .kanban-col.col-todo { background: #ebfbee; border-color: #b2f2bb; }
     .kanban-col.col-doing { background: #e7f5ff; border-color: #a5d8ff; }
     .kanban-col.col-done { background: #f1f3f5; border-color: #ced4da; }
+    .kanban-col.col-urgent { background: #fff5f5; border-color: #ffa8a8; }
+    .kanban-col.drag-over {
+      border: 2px dashed #1d4ed8 !important;
+      box-shadow: inset 0 0 0 2px rgba(29, 78, 216, 0.18);
+    }
     .kanban-col-head {
       display: flex;
       justify-content: space-between;
@@ -578,9 +586,42 @@
       top: 0;
       z-index: 2;
     }
+    .kanban-col-head.unassigned { background: #ffe066; color: #7c2d12; }
     .kanban-col-head.todo { background: #d3f9d8; color: #2b8a3e; }
     .kanban-col-head.doing { background: #d0ebff; color: #1864ab; }
     .kanban-col-head.done { background: #dee2e6; color: #495057; }
+    .kanban-col-head.urgent { background: #ffc9c9; color: #c92a2a; }
+    .unassigned-row-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      background: #ffffff;
+      border: 1px solid #f1e6b2;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .unassigned-row-item:hover { background: #e7f5ff; border-color: #74c0fc; }
+    .unassigned-cat-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #edf2ff;
+      color: #364fc7;
+      flex-shrink: 0;
+    }
+    .unassigned-cat-tag.cat-extra { background: #fff0f6; color: #c2255c; }
+    .unassigned-row-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+      color: #1e293b;
+    }
     .kanban-card-item {
       background: #ffffff;
       border: 1px solid #ced4da;
@@ -1313,17 +1354,40 @@
           </div>
           <div id="kanbanConfigNotice" style="display:none; font-size:12px; color:#d9480f; background:#fff4e6; border:1px solid #ffd8a8; border-radius:6px; padding:10px; line-height:1.45; margin-top:4px;"></div>
           <div class="kanban-mini-grid" id="kanbanMiniGrid">
-            <div class="kanban-col col-todo">
+            <!-- 관리자 전용: 좌측 미배정 1줄 리스트 -->
+            <div class="kanban-col col-unassigned" id="kbColUnassigned" style="display:none;">
+              <div class="kanban-col-head unassigned">
+                <span>📥 미배정 (관리자)</span>
+                <span id="kbCountUnassigned">0</span>
+              </div>
+              <div style="display:flex; gap:3px; align-items:center;">
+                <select id="unassignedCatFilter" onchange="renderUnassignedTasks()" style="flex:1; padding:2px 4px; font-size:10.5px; border:1px solid #e2c96c; border-radius:4px; background:#fff;">
+                  <option value="ALL">전체 분류</option>
+                  <option value="ERP">ERP 행정</option>
+                  <option value="관리">관리 업무</option>
+                  <option value="구매">구매 업무</option>
+                  <option value="용역">용역 공통</option>
+                  <option value="추가">추가 보완</option>
+                </select>
+                <button type="button" class="btn btn-xs" onclick="addUnassignedTaskPrompt()" style="height:21px; padding:0 6px; font-size:10px;" title="미배정 업무 항목 추가">+추가</button>
+              </div>
+              <div id="kbListUnassigned" style="display:flex; flex-direction:column; gap:4px;"></div>
+            </div>
+            <div class="kanban-col col-todo" ondragover="onKanbanDragOver(event, this)" ondragleave="onKanbanDragLeave(this)" ondrop="onKanbanDrop(event, '할일')">
               <div class="kanban-col-head todo"><span>📌 할일</span><span id="kbCountTodo">0</span></div>
               <div id="kbListTodo" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
-            <div class="kanban-col col-doing">
+            <div class="kanban-col col-doing" ondragover="onKanbanDragOver(event, this)" ondragleave="onKanbanDragLeave(this)" ondrop="onKanbanDrop(event, '진행중')">
               <div class="kanban-col-head doing"><span>🚀 진행중</span><span id="kbCountDoing">0</span></div>
               <div id="kbListDoing" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
-            <div class="kanban-col col-done">
+            <div class="kanban-col col-done" ondragover="onKanbanDragOver(event, this)" ondragleave="onKanbanDragLeave(this)" ondrop="onKanbanDrop(event, '완료')">
               <div class="kanban-col-head done"><span>✅ 완료</span><span id="kbCountDone">0</span></div>
               <div id="kbListDone" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+            <div class="kanban-col col-urgent" ondragover="onKanbanDragOver(event, this)" ondragleave="onKanbanDragLeave(this)" ondrop="onKanbanDrop(event, '진행중')">
+              <div class="kanban-col-head urgent"><span>🚨 긴급(기한후)</span><span id="kbCountUrgent">0</span></div>
+              <div id="kbListUrgent" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
           </div>
         </div>
@@ -2067,6 +2131,34 @@
         <div class="modal-actions">
           <button class="btn" onclick="closeGcalDiagModal(); openSettingsModal(true);">연동 URL 설정</button>
           <button class="btn btn-primary" onclick="closeGcalDiagModal()">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 로그인 시 본인 배정 업무 확인 팝업 -->
+    <div class="modal-backdrop no-print" id="myAssignedTasksModalBackdrop" style="z-index: 215;">
+      <div class="modal" style="width: 600px; max-width: 95vw;">
+        <h3 style="color:#1864ab;">📌 나에게 배정된 업무 확인</h3>
+        <div style="font-size:12px; color:#495057; background:#e7f5ff; border:1px solid #a5d8ff; border-radius:6px; padding:8px 10px; margin-bottom:10px;">
+          <b>본인에게 배정된 미확인 업무</b>입니다. 마감기한을 확인하신 뒤 각 항목의 <b>[✓ 확인했습니다]</b>를 체크해 주세요. (작성 기준일 익영업일 오전 09:00까지 미확인 시 관리자에게 자동 통보됩니다.)
+        </div>
+        <div id="myAssignedTasksListUI" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="closeMyAssignedTasksModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 관리자 전용: 익영업일 09:00 경과 미확인 업무 통보 팝업 -->
+    <div class="modal-backdrop no-print" id="adminUnackedTasksModalBackdrop" style="z-index: 218;">
+      <div class="modal" style="width: 660px; max-width: 95vw; border-top:4px solid #c92a2a;">
+        <h3 style="color:#c92a2a;">🚨 [관리자 통보] 익영업일 09:00 경과 미확인 배정 업무</h3>
+        <div style="font-size:12px; color:#c92a2a; background:#fff5f5; border:1px solid #ffa8a8; border-radius:6px; padding:8px 10px; margin-bottom:10px;">
+          작성 기준일 다음 영업일 오전 09:00이 지났으나 담당자가 아직 <b>확인 체크</b>를 하지 않은 업무 목록입니다.
+        </div>
+        <div id="adminUnackedTasksListUI" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="closeAdminUnackedTasksModal()">확인 완료</button>
         </div>
       </div>
     </div>
@@ -3137,6 +3229,7 @@
       const payload = {
         dashboardId: String(alloc.id),
         projectName: proj.name.replace(/^[*#$]+/, '').trim(),
+        fullName: isAtt ? '' : String(proj.fullName || '').trim(),
         resourceName: res.name.trim(),
         type: finalType,
         slot: finalSlot,
@@ -4324,47 +4417,400 @@
       return 'TODO';
     }
 
+    // =================================================================
+    // [업무배분] 미배정 마스터 71건 (엑셀 60건 + 건축안전진단 보완 11건) · 드래그앤드롭 · 확인/미확인 팝업
+    // =================================================================
+    const MASTER_UNASSIGNED_TASKS = [
+      // 1. ERP 행정업무 (9건)
+      { cat: "ERP", title: "출장신청서 작성·상신", desc: "ERP 행정업무 · 출장 전 결재 상신" },
+      { cat: "ERP", title: "장비반출신청서 작성·상신", desc: "ERP 행정업무 · 현장조사 장비 반출 신청" },
+      { cat: "ERP", title: "업무협조전 작성·발송", desc: "ERP 행정업무 · 유관부서 협조 요청" },
+      { cat: "ERP", title: "외주비 품의·정산", desc: "ERP 행정업무 · 외주비 결재 및 집행" },
+      { cat: "ERP", title: "아르바이트 정산", desc: "ERP 행정업무 · 현장 보조 인력 급여 정산" },
+      { cat: "ERP", title: "안전용품 요청서 작성", desc: "ERP 행정업무 · 안전장비 지급 요청" },
+      { cat: "ERP", title: "지출결의서 작성·상신", desc: "ERP 행정업무 · 법인카드/경비 지출결의" },
+      { cat: "ERP", title: "용역수행계획서 ERP 등록", desc: "ERP 행정업무 · 신규 용역 수행계획 등록" },
+      { cat: "ERP", title: "출장경비정산 작성·상신", desc: "ERP 행정업무 · 출장 복귀 후 경비 정산" },
+      // 2. 관리 업무 (20건)
+      { cat: "관리", title: "PC 수리 및 구입", desc: "PC관련 · 팀원 PC 고장 수리 및 신규 구매" },
+      { cat: "관리", title: "회사 노트북 관리", desc: "PC관련 · 공용/개인 노트북 대장 및 상태 관리" },
+      { cat: "관리", title: "안전화 관리", desc: "안전장비 · 사이즈별 재고 및 지급 관리" },
+      { cat: "관리", title: "안전모 관리", desc: "안전장비 · 안전모 수량·파손 여부 관리" },
+      { cat: "관리", title: "안전 조끼 관리", desc: "안전장비 · 조끼 수량 및 세탁·보관 관리" },
+      { cat: "관리", title: "각반 관리", desc: "안전장비 · 현장 안전 각반 수량 관리" },
+      { cat: "관리", title: "임직원 명함 관리", desc: "관리팀 제출 · 신규/수정 명함 신청 관리" },
+      { cat: "관리", title: "축의금·부조금 명단 체크", desc: "관리팀 제출 · 팀 경조사 명단 확인" },
+      { cat: "관리", title: "출장경비정산·지출결의서 제출(문정동)", desc: "관리팀 제출 · 문정동 원본 서류 제출" },
+      { cat: "관리", title: "출장신청서·주말출근일지 제출(본관 3층)", desc: "관리팀 제출 · 본관 3층 서류 제출" },
+      { cat: "관리", title: "렉스턴 칸 정비(장비팀 협의)", desc: "차량관리 · 정기점검 및 수리 협의" },
+      { cat: "관리", title: "렉스턴 칸 세차", desc: "차량관리 · 내·외부 세차 관리" },
+      { cat: "관리", title: "렉스턴 칸 주유(요소수 포함)", desc: "차량관리 · 유류 및 요소수 보충" },
+      { cat: "관리", title: "A3·A4 용지 수량 관리", desc: "프린트 · 복사지 재고 확인 및 보충" },
+      { cat: "관리", title: "프린터기 잉크 관리(카트리지 교체)", desc: "프린트 · 토너/카트리지 잔량 점검 및 교체 연락" },
+      { cat: "관리", title: "카메라 관리(배터리·개수 등)", desc: "현장장비 · 카메라 본체/배터리/메모리 점검" },
+      { cat: "관리", title: "랜턴 관리(헤드·일반 랜턴)", desc: "현장장비 · 충전 및 수량 관리" },
+      { cat: "관리", title: "그라인더 날 수량 확인", desc: "현장장비 · 소모품 재고 확인" },
+      { cat: "관리", title: "슈미트 용지 상태 확인", desc: "현장장비 · 슈미트해머 기록지 상태 점검" },
+      { cat: "관리", title: "부서비 관리", desc: "부서비 · 팀 회식·운영비 집행 내역 관리" },
+      // 3. 구매 업무 (18건)
+      { cat: "구매", title: "문구류 구매(볼펜·테이프 등)", desc: "사무실 · 기본 사무 문구류 보충" },
+      { cat: "구매", title: "사무용품 구매(가구·집기류 등)", desc: "사무실 · 사무 집기/가구 구매" },
+      { cat: "구매", title: "비품 구매(휴지·종이컵 등)", desc: "사무실 · 사무실 소모성 비품 구매" },
+      { cat: "구매", title: "간식 구매", desc: "사무실 · 팀 다과 및 음료 보충" },
+      { cat: "구매", title: "슈미트용지 구매", desc: "장비소모품 · 반발경도 측정용 기록지 구매" },
+      { cat: "구매", title: "페노프탈레인 용액 확보(장비팀/구입)", desc: "장비소모품 · 탄산화 깊이 측정 시약" },
+      { cat: "구매", title: "초음파 젤 구매", desc: "장비소모품 · 초음파 탐사 커플런트 젤" },
+      { cat: "구매", title: "분필 구매", desc: "장비소모품 · 현장 균열·부재 마킹용 분필" },
+      { cat: "구매", title: "사포 구매", desc: "장비소모품 · 콘크리트 표면 정리용 사포" },
+      { cat: "구매", title: "건전지 구매", desc: "장비소모품 · 측정기·랜턴용 배터리 보충" },
+      { cat: "구매", title: "목줄·끈·케이스 등 구매", desc: "장비소모품 · 현장 추락방지 스트랩/케이스" },
+      { cat: "구매", title: "아크릴판(초음파)·균열폭 측정자 제작/구매", desc: "장비소모품 · 초음파 측정판 및 균열자" },
+      { cat: "구매", title: "몰탈·퍼티 등 보수재 구매", desc: "장비소모품 · 코어/탄산화 채취부 복구재" },
+      { cat: "구매", title: "성과품 제본(공간)", desc: "성과품 · 보고서 인쇄·제본 의뢰" },
+      { cat: "구매", title: "성과품 USB 구매", desc: "성과품 · 납품용 USB 확보" },
+      { cat: "구매", title: "성과품 USB 케이스 구매", desc: "성과품 · 납품용 USB 케이스 확보" },
+      { cat: "구매", title: "성과품 CD 구매", desc: "성과품 · 납품용 CD/라벨 확보" },
+      { cat: "구매", title: "준공계 서류 준비", desc: "성과품 · 준공계 편철 및 제출 준비" },
+      // 4. 용역 관련 업무 (13건)
+      { cat: "용역", title: "착수계·내역서 작성 및 제출", desc: "용역 공통 · 계약 후 착수 서류 제출" },
+      { cat: "용역", title: "안전관리계획서 작성", desc: "용역 공통 · 현장 안전관리계획 수립" },
+      { cat: "용역", title: "과업수행계획서 작성", desc: "용역 공통 · 과업 범위·일정·인력 계획 작성" },
+      { cat: "용역", title: "사전검토보고서 작성", desc: "용역 공통 · 설계도서/기존이력 사전검토" },
+      { cat: "용역", title: "FMS 등록 및 입력", desc: "용역 공통 · 시설물통합정보관리시스템(FMS) 등록" },
+      { cat: "용역", title: "인일수 산정(외·내업)", desc: "용역 공통 · 투입 공수 M/D 계획 산정" },
+      { cat: "용역", title: "공정보고(주간·월간) 작성", desc: "용역 공통 · 주간/월간 공정률·실적 보고" },
+      { cat: "용역", title: "발주처 공문 발송", desc: "용역 공통 · 착수·현장협의·중간·준공 공문 발송" },
+      { cat: "용역", title: "안전관리비 관리(영수증 증빙)", desc: "용역 공통 · 안전관리비 집행 및 영수증 정산" },
+      { cat: "용역", title: "출장 영수증 정리(용역별)", desc: "용역 공통 · 용역별 출장 영수증 분류·정리" },
+      { cat: "용역", title: "알바몬 관리(아르바이트 공고)", desc: "용역 공통 · 현장 보조인력 채용 공고 및 관리" },
+      { cat: "용역", title: "출장 대중교통 예매", desc: "용역 공통 · KTX·항공·숙소 예매" },
+      { cat: "용역", title: "법인카드 관리", desc: "용역 공통 · 현장 경비 법인카드 수불·정산" },
+      // 5. 추가 보완 제안 업무 (11건 - 건축 안전진단/점검 실무 필수)
+      { cat: "추가", title: "주말·야간근무 신청/승인(ERP)", desc: "추가 보완(ERP) · 휴일·연장근무 사전 신청" },
+      { cat: "추가", title: "세금계산서 발행·기성/준공금 청구", desc: "추가 보완(ERP) · 수금 일정 관리 및 청구 요청" },
+      { cat: "추가", title: "외주계약서 품의·날인 관리", desc: "추가 보완(ERP) · 구조해석·시험기관 외주 계약" },
+      { cat: "추가", title: "측정장비 검교정 주기·성적서 관리", desc: "추가 보완(관리) · 슈미트·철근탐사·초음파·탄산화 교정" },
+      { cat: "추가", title: "렉스턴 칸 하이패스·보험·정기검사 관리", desc: "추가 보완(관리) · 차량 법정검사 및 하이패스 정산" },
+      { cat: "추가", title: "NAS·구글드라이브 현장사진·도면 백업", desc: "추가 보완(관리) · 현장조사 원본 자료 아카이빙" },
+      { cat: "추가", title: "현장 안전소모품(마스크·장갑·구급함) 구매", desc: "추가 보완(구매) · 개인보호구 및 비상 구급품 보충" },
+      { cat: "추가", title: "염화물 시료 채취 용기·라벨·지퍼백 구매", desc: "추가 보완(구매) · 내구성 시험 시료 채취 소모품" },
+      { cat: "추가", title: "현장조사 사전협의·출입허가·도면 수령", desc: "추가 보완(용역) · 관리주체 협의 및 설계도서 확보" },
+      { cat: "추가", title: "중간보고·자문회의 자료 작성 및 일정 조율", desc: "추가 보완(용역) · 공정 70~80% 중간보고/자문 대응" },
+      { cat: "추가", title: "외주(구조해석·시험기관) 의뢰·납품 검수", desc: "추가 보완(용역) · 외주 결과물 기술검토 및 검수" }
+    ];
+
+    function getUnassignedTaskPool() {
+      if (!Array.isArray(portalConfig.unassignedTasks) || portalConfig.unassignedTasks.length === 0) {
+        return MASTER_UNASSIGNED_TASKS.map((t, i) => ({ id: `ua_${i + 1}`, ...t }));
+      }
+      return portalConfig.unassignedTasks;
+    }
+
+    function renderUnassignedTasks() {
+      const col = document.getElementById('kbColUnassigned');
+      const grid = document.getElementById('kanbanMiniGrid');
+      const listEl = document.getElementById('kbListUnassigned');
+      const cntEl = document.getElementById('kbCountUnassigned');
+      const isMgr = canViewKpiDashboard(); // 관리자(조현석·박병목·홍성환) 전용
+      if (col) col.style.display = isMgr ? 'flex' : 'none';
+      if (grid) grid.classList.toggle('has-unassigned', isMgr);
+      if (!isMgr || !listEl) return;
+
+      const filterCat = (document.getElementById('unassignedCatFilter')?.value || 'ALL');
+      const pool = getUnassignedTaskPool();
+      const filtered = filterCat === 'ALL' ? pool : pool.filter(x => x.cat === filterCat);
+      if (cntEl) cntEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="font-size:11px; color:#868e96; text-align:center; padding:12px 0;">항목 없음</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(item => `
+        <div class="unassigned-row-item" onclick="assignUnassignedTask('${item.id}')" title="${escapeHtml(item.desc || item.title)} — 클릭하여 담당자 배정">
+          <span class="unassigned-cat-tag ${item.cat === '추가' ? 'cat-extra' : ''}">${escapeHtml(item.cat)}</span>
+          <span class="unassigned-row-title">${escapeHtml(item.title)}</span>
+          <span style="font-size:10px; font-weight:800; color:#1d4ed8; flex-shrink:0;">배정</span>
+        </div>
+      `).join('');
+    }
+
+    function assignUnassignedTask(unassignedId) {
+      const pool = getUnassignedTaskPool();
+      const item = pool.find(x => x.id === unassignedId);
+      if (!item) return;
+      openTaskFormModal();
+      document.getElementById('tfTitle').value = `[${item.cat}] ${item.title}`;
+      document.getElementById('tfContent').value = item.desc || '';
+      document.getElementById('tfStatus').value = '할일';
+      showToast(`"${item.title}" 업무의 담당자와 마감일을 지정한 뒤 등록해 주세요.`, 'info');
+    }
+
+    function addUnassignedTaskPrompt() {
+      if (!canViewKpiDashboard()) return;
+      const title = window.prompt('미배정 리스트에 추가할 업무명을 입력하세요:');
+      if (!title || !title.trim()) return;
+      const cat = window.prompt('분류를 입력하세요 (ERP / 관리 / 구매 / 용역 / 추가):', '용역') || '용역';
+      const basePool = getUnassignedTaskPool().slice();
+      basePool.unshift({ id: 'ua_' + Date.now(), cat: cat.trim() || '용역', title: title.trim(), desc: '관리자 직접 추가 업무' });
+      portalConfig.unassignedTasks = basePool;
+      saveToFirebase();
+      renderUnassignedTasks();
+      showToast(`미배정 리스트에 "${title.trim()}" 항목이 추가되었습니다.`, 'success');
+    }
+
+    // 드래그 앤 드롭 칸반 상태 이동
+    let draggingTaskId = null;
+    function onKanbanDragStart(event, taskId) {
+      draggingTaskId = taskId;
+      try { event.dataTransfer.setData('text/plain', String(taskId)); } catch (_) {}
+      event.dataTransfer.effectAllowed = 'move';
+    }
+    function onKanbanDragOver(event, colEl) {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      if (colEl) colEl.classList.add('drag-over');
+    }
+    function onKanbanDragLeave(colEl) {
+      if (colEl) colEl.classList.remove('drag-over');
+    }
+    async function onKanbanDrop(event, nextStatus) {
+      event.preventDefault();
+      document.querySelectorAll('.kanban-col.drag-over').forEach(el => el.classList.remove('drag-over'));
+      const taskId = draggingTaskId || (event.dataTransfer ? event.dataTransfer.getData('text/plain') : '');
+      draggingTaskId = null;
+      if (!taskId) return;
+      const task = (portalTasks || []).find(t => String(t.id) === String(taskId));
+      if (!task) return;
+      // 즉시 낙관적 UI 반영 후 노션 PATCH
+      task.status = nextStatus;
+      renderKanbanBoard();
+      await updateTaskStatus(taskId, nextStatus);
+    }
+
+    function isTaskOverdue(t) {
+      if (!t || classifyKanbanStatus(t.status) === 'DONE') return false;
+      const due = String(t.rawDueDate || '').slice(0, 10);
+      if (!due) return false;
+      const todayStr = formatDate(todayYear, todayMonth, todayDay);
+      return due < todayStr;
+    }
+
+    function isTaskAcknowledged(t) {
+      if (!t) return false;
+      if (t.acknowledged) return true;
+      const acks = portalConfig.taskAcks || {};
+      return Boolean(acks[t.id]?.acknowledged);
+    }
+
+    // 작성 기준일 기준 익영업일 오전 09:00 KST 계산 (주말·공휴일 자동 스킵)
+    function getNextBusinessDay9AM(createdIso) {
+      const base = createdIso ? new Date(createdIso) : new Date();
+      if (isNaN(base.getTime())) return null;
+      // KST 기준 날짜 추출
+      const kstMs = base.getTime() + 9 * 3600000;
+      const kstDate = new Date(kstMs);
+      let y = kstDate.getUTCFullYear();
+      let m = kstDate.getUTCMonth() + 1;
+      let d = kstDate.getUTCDate();
+      const cur = new Date(y, m - 1, d, 12, 0, 0);
+      for (let i = 0; i < 14; i++) {
+        cur.setDate(cur.getDate() + 1);
+        const dow = cur.getDay();
+        const holidays = getHolidays(cur.getFullYear());
+        const mmdd = `${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        if (dow !== 0 && dow !== 6 && !holidays[mmdd]) {
+          // 해당 영업일 09:00:00 KST
+          return new Date(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}T09:00:00+09:00`);
+        }
+      }
+      return null;
+    }
+
+    let loginTaskPopupsChecked = false;
+    function checkLoginTaskPopups() {
+      if (loginTaskPopupsChecked || !currentLoggedInUser?.coreName) return;
+      if (!Array.isArray(portalTasks) || portalTasks.length === 0) return;
+      loginTaskPopupsChecked = true;
+
+      const myCore = currentLoggedInUser.coreName;
+      // 1) 본인에게 배정된 미완료·미확인 업무만 팝업 표시 (타인 업무는 절대 띄우지 않음)
+      const myUnacked = portalTasks.filter(t => {
+        if (classifyKanbanStatus(t.status) === 'DONE') return false;
+        if (isTaskAcknowledged(t)) return false;
+        const assignees = String(t.assignee || '').split(',').map(s => resolveFullAssigneeName(s)).filter(Boolean);
+        return assignees.includes(myCore);
+      });
+
+      if (myUnacked.length > 0) {
+        renderMyAssignedTasksModal(myUnacked);
+        document.getElementById('myAssignedTasksModalBackdrop').style.display = 'flex';
+      }
+
+      // 2) 관리자(조현석·박병목·홍성환)에게는 작성 기준일 익영업일 09:00 경과 미확인 업무 통보 팝업 표시
+      if (canViewKpiDashboard()) {
+        const now = new Date();
+        const overdueUnacked = portalTasks.filter(t => {
+          if (classifyKanbanStatus(t.status) === 'DONE') return false;
+          if (!String(t.assignee || '').trim()) return false;
+          if (isTaskAcknowledged(t)) return false;
+          const deadline9am = getNextBusinessDay9AM(t.createdTime);
+          return deadline9am && now.getTime() >= deadline9am.getTime();
+        });
+        if (overdueUnacked.length > 0) {
+          renderAdminUnackedTasksModal(overdueUnacked);
+          document.getElementById('adminUnackedTasksModalBackdrop').style.display = 'flex';
+        }
+      }
+    }
+
+    function renderMyAssignedTasksModal(list) {
+      const wrap = document.getElementById('myAssignedTasksListUI');
+      if (!wrap) return;
+      wrap.innerHTML = list.map(t => {
+        const overdue = isTaskOverdue(t);
+        const dueLabel = t.rawDueDate ? `마감: ${t.rawDueDate}${overdue ? ' (기한초과!)' : ''}` : '기한 미지정';
+        const dueStyle = overdue
+          ? 'background:#c92a2a; color:#ffffff;'
+          : 'background:#f59f00; color:#111111;';
+        return `
+          <div id="myAckCard_${t.id}" style="background:#fff; border:1px solid #ced4da; border-left:5px solid ${overdue ? '#c92a2a' : '#1d4ed8'}; border-radius:7px; padding:10px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <b style="font-size:14px; color:#111;">${escapeHtml(t.title)}</b>
+              <span style="${dueStyle} font-size:12px; font-weight:900; padding:3px 9px; border-radius:999px; white-space:nowrap;">⏰ ${escapeHtml(dueLabel)}</span>
+            </div>
+            ${t.content ? `<div style="font-size:12px; color:#495057; margin-bottom:8px; white-space:pre-line;">${escapeHtml(t.content)}</div>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; color:#868e96;">상태: <b>${escapeHtml(t.status || '할일')}</b></span>
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#ebfbee; border:1px solid #8ce99a; color:#2b8a3e; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:800;">
+                <input type="checkbox" onchange="acknowledgeMyTask('${t.id}', this.checked)">
+                <span>✓ 배정 업무를 확인했습니다</span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function acknowledgeMyTask(taskId, checked) {
+      if (!checked) return;
+      if (!portalConfig.taskAcks) portalConfig.taskAcks = {};
+      portalConfig.taskAcks[taskId] = {
+        acknowledged: true,
+        by: currentLoggedInUser?.displayName || currentLoggedInUser?.coreName || '',
+        at: new Date().toISOString()
+      };
+      const t = (portalTasks || []).find(x => x.id === taskId);
+      if (t) t.acknowledged = true;
+      saveToFirebase();
+
+      const card = document.getElementById(`myAckCard_${taskId}`);
+      if (card) {
+        card.style.opacity = '0.5';
+        card.style.borderLeftColor = '#2b8a3e';
+      }
+      const baseUrl = (portalConfig.workerUrl || '').trim().replace(/\/+$/, '');
+      if (baseUrl) {
+        fetch(`${baseUrl}/tasks/${taskId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ acknowledged: true, notifyAssignee: false })
+        }).catch(() => {});
+      }
+      renderKanbanBoard();
+      showToast('✅ 배정 업무 확인이 기록되었습니다.', 'success');
+    }
+
+    function closeMyAssignedTasksModal() {
+      document.getElementById('myAssignedTasksModalBackdrop').style.display = 'none';
+    }
+
+    function renderAdminUnackedTasksModal(list) {
+      const wrap = document.getElementById('adminUnackedTasksListUI');
+      if (!wrap) return;
+      wrap.innerHTML = list.map(t => {
+        const createdKst = t.createdTime ? new Date(new Date(t.createdTime).getTime() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') : '-';
+        return `
+          <div style="background:#fff5f5; border:1px solid #ffc9c9; border-radius:7px; padding:9px 11px; font-size:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <b style="color:#c92a2a; font-size:13px;">${escapeHtml(t.title)}</b>
+              <span style="background:#212529; color:#fff; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">담당: ${escapeHtml(t.assignee)}</span>
+            </div>
+            <div style="color:#495057; font-size:11.5px;">작성일시: ${escapeHtml(createdKst)} · 마감기한: <b>${escapeHtml(t.rawDueDate || '미지정')}</b> · 상태: ${escapeHtml(t.status || '할일')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeAdminUnackedTasksModal() {
+      document.getElementById('adminUnackedTasksModalBackdrop').style.display = 'none';
+    }
+
     function renderKanbanBoard() {
+      renderUnassignedTasks();
       const todoItems = [];
       const doingItems = [];
       const doneItems = [];
+      const urgentItems = [];
 
       (portalTasks || []).forEach(t => {
         const bucket = classifyKanbanStatus(t.status);
-        if (bucket === 'DONE') doneItems.push(t);
-        else if (bucket === 'DOING') doingItems.push(t);
-        else todoItems.push(t);
+        if (bucket === 'DONE') {
+          doneItems.push(t);
+        } else if (isTaskOverdue(t)) {
+          urgentItems.push(t);
+        } else if (bucket === 'DOING') {
+          doingItems.push(t);
+        } else {
+          todoItems.push(t);
+        }
       });
 
       document.getElementById('kbCountTodo').textContent = todoItems.length;
       document.getElementById('kbCountDoing').textContent = doingItems.length;
       document.getElementById('kbCountDone').textContent = doneItems.length;
+      const urgCnt = document.getElementById('kbCountUrgent');
+      if (urgCnt) urgCnt.textContent = urgentItems.length;
 
-      const renderMiniCards = (list) => {
+      const renderMiniCards = (list, isUrgentCol = false) => {
         if (list.length === 0) return '<div style="font-size:12px; color:#868e96; text-align:center; padding:16px 0;">항목 없음</div>';
-        return list.map(t => `
-          <div class="kanban-card-item" onclick="openTaskEditModal('${t.id}')" title="클릭하여 상태(할일/진행중/완료) 및 내용 수정 또는 노션 팝업 열기">
+        return list.map(t => {
+          const acked = isTaskAcknowledged(t);
+          const ackBadge = classifyKanbanStatus(t.status) !== 'DONE' && String(t.assignee || '').trim()
+            ? (acked
+                ? '<span style="font-size:10px; font-weight:800; color:#2b8a3e; background:#ebfbee; padding:1px 5px; border-radius:4px;">✓확인</span>'
+                : '<span style="font-size:10px; font-weight:800; color:#c92a2a; background:#fff5f5; padding:1px 5px; border-radius:4px;">미확인</span>')
+            : '';
+          return `
+          <div class="kanban-card-item" draggable="true" ondragstart="onKanbanDragStart(event, '${t.id}')" onclick="openTaskEditModal('${t.id}')" title="드래그하여 다른 상태 열로 이동하거나 클릭하여 수정" style="${isUrgentCol ? 'border-color:#ffa8a8;' : ''}">
             <div class="kanban-card-header-row">
               <div class="kanban-card-title">${escapeHtml(t.title)}</div>
-              <span class="kanban-card-due-top">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '기한없음'}</span>
+              <span class="kanban-card-due-top" style="${isUrgentCol ? 'background:#c92a2a; color:#fff; border-color:#c92a2a;' : ''}">${t.dueDate ? `~${escapeHtml(t.dueDate)}` : '기한없음'}</span>
             </div>
             <div class="kanban-card-meta">
               <div class="kanban-card-row has-divider">
                 <span class="kanban-row-label">내용</span>
                 <span class="kanban-card-content">${t.content ? escapeHtml(t.content) : '<span style="color:#adb5bd;">(내용 없음)</span>'}</span>
               </div>
-              <div class="kanban-card-row">
-                <span class="kanban-row-label">담당</span>
-                ${getAssigneeBadgeHtml(t.assignee)}
+              <div class="kanban-card-row" style="justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span class="kanban-row-label">담당</span>
+                  ${getAssigneeBadgeHtml(t.assignee)}
+                </div>
+                ${ackBadge}
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       };
 
-      document.getElementById('kbListTodo').innerHTML = renderMiniCards(todoItems);
-      document.getElementById('kbListDoing').innerHTML = renderMiniCards(doingItems);
-      document.getElementById('kbListDone').innerHTML = renderMiniCards(doneItems);
+      document.getElementById('kbListTodo').innerHTML = renderMiniCards(todoItems, false);
+      document.getElementById('kbListDoing').innerHTML = renderMiniCards(doingItems, false);
+      document.getElementById('kbListDone').innerHTML = renderMiniCards(doneItems, false);
+      const urgList = document.getElementById('kbListUrgent');
+      if (urgList) urgList.innerHTML = renderMiniCards(urgentItems, true);
+
+      checkLoginTaskPopups();
 
       document.getElementById('kbFullCountTodo').textContent = todoItems.length;
       document.getElementById('kbFullCountDoing').textContent = doingItems.length;
@@ -7302,6 +7748,8 @@
       if (e.key !== "Escape") return;
       const modalClosers = [
         ["confirmModalBackdrop", closeConfirmModal],
+        ["adminUnackedTasksModalBackdrop", closeAdminUnackedTasksModal],
+        ["myAssignedTasksModalBackdrop", closeMyAssignedTasksModal],
         ["calendarImportModalBackdrop", closeCalendarImportModal],
         ["changePasswordModalBackdrop", closeChangePasswordModal],
         ["dailyLogModalBackdrop", closeDailyLogModal],
