@@ -1417,12 +1417,17 @@
         📊 월간 공수·KPI 보고서 및 팀 관리 설정
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-dashboard" onclick="openDashboardModal()">📊 투입공수 · KPI 대시보드</button>
-        <button class="btn admin-only-btn" id="btnAdminResources" onclick="openResourceManageModal()">👤 자원(인원) 관리</button>
-        <button class="btn admin-only-btn" id="btnAdminProjects" onclick="openProjectManageModal()">📁 프로젝트 및 근태분류 관리</button>
-        <button class="btn admin-only-btn" id="btnAdminPortalLinks" onclick="openPortalLinkModal()">🔗 링크 설정 및 캘린더 자동연동</button>
+        <button class="btn btn-dashboard kpi-only-btn" id="btnKpiDashboard" onclick="openDashboardModal()" style="display:none;">📊 투입공수 · KPI 대시보드</button>
+        <button class="btn" id="btnAdminResources" onclick="openResourceManageModal()">👤 자원(인원) 관리</button>
+        <button class="btn" id="btnAdminProjects" onclick="openProjectManageModal()">📁 프로젝트 및 근태분류 관리</button>
+        <button class="btn" id="btnAdminPortalLinks" onclick="openPortalLinkModal()">🔗 링크 설정 및 캘린더 자동연동</button>
       </div>
     </div>
+
+    <!-- 최하단 크레딧 푸터 -->
+    <footer class="no-print" style="text-align:center; padding:14px 8px 20px; font-size:11.5px; color:#64748b; font-weight:600; letter-spacing:0.2px;">
+      Designed &amp; Developed by H.S.Jo (with AI assistance)
+    </footer>
 
     <!-- 공지사항 상세 팝업 모달 -->
     <div class="modal-backdrop no-print" id="noticeDetailModalBackdrop">
@@ -2225,10 +2230,17 @@
       return currentLoggedInUser.role === "admin" || currentLoggedInUser.coreName === "조현석";
     }
 
+    function canViewKpiDashboard() {
+      if (!currentLoggedInUser) return false;
+      const core = currentLoggedInUser.coreName || "";
+      return isAdminUser() || ["조현석", "박병목", "홍성환"].includes(core);
+    }
+
     function updateLoggedInUserUI() {
       const badge = document.getElementById("loggedInUserBadge");
       const nameEl = document.getElementById("loggedInUserName");
       const isAdmin = isAdminUser();
+      const canKpi = canViewKpiDashboard();
       if (badge && nameEl && currentLoggedInUser) {
         const icon = isAdmin ? "👑" : "👤";
         const roleLabel = isAdmin ? "관리자" : "사용자";
@@ -2237,6 +2249,9 @@
       }
       document.querySelectorAll(".admin-only-btn").forEach(btn => {
         btn.style.display = isAdmin ? "inline-flex" : "none";
+      });
+      document.querySelectorAll(".kpi-only-btn").forEach(btn => {
+        btn.style.display = canKpi ? "inline-flex" : "none";
       });
     }
 
@@ -5385,6 +5400,10 @@
     // 8. A3 보고용 인적자원관리 & KPI 대시보드
     // -----------------------------------------------------------------
     function openDashboardModal() {
+      if (!canViewKpiDashboard()) {
+        showToast('투입공수 · KPI 대시보드는 조현석 이사, 박병목 전무, 홍성환 상무 전용 메뉴입니다.', 'error');
+        return;
+      }
       renderDashboard();
       document.getElementById('dashboardModalBackdrop').style.display = 'flex';
     }
@@ -6191,7 +6210,6 @@
     }
 
     function openResourceManageModal() {
-      if (!isAdminUser()) return showToast("관리자 계정(조현석) 전용 메뉴입니다.", "error");
       ensureProjectDefaults();
       renderSettingsLists();
       document.getElementById('resourceManageModalBackdrop').style.display = 'flex';
@@ -6201,7 +6219,6 @@
     }
 
     function openProjectManageModal() {
-      if (!isAdminUser()) return showToast("관리자 계정(조현석) 전용 메뉴입니다.", "error");
       ensureProjectDefaults();
       buildPaletteUI('newProjectPalette', (color) => { selectedNewProjectColor = color; }, selectedNewProjectColor);
       populateProjectTypeSelect('newProjectType', '');
@@ -6214,7 +6231,6 @@
     }
 
     function openPortalLinkModal() {
-      if (!isAdminUser()) return showToast("관리자 계정(조현석) 전용 메뉴입니다.", "error");
       document.getElementById('cfgWorkerUrl').value = portalConfig.workerUrl || '';
       document.getElementById('cfgGcalWebhookUrl').value = portalConfig.gcalWebhookUrl || '';
       document.getElementById('cfgCalendarUrl').value = portalConfig.calendarUrl || '';
@@ -6271,7 +6287,7 @@
               ${roleBadge}
             </div>
             <div class="item-actions">
-              <button class="btn btn-xs" onclick="adminSetMemberPassword('${r.id}')" title="이 직원의 비밀번호 설정/초기화">🔑 비번</button>
+              ${isAdminUser() ? `<button class="btn btn-xs" onclick="adminSetMemberPassword('${r.id}')" title="이 직원의 비밀번호 설정/초기화">🔑 비번</button>` : ''}
               <button class="btn btn-xs" onclick="moveResource(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
               <button class="btn btn-xs" onclick="moveResource(${idx}, 1)" ${idx === resources.length - 1 ? 'disabled' : ''}>▼</button>
               <button class="btn btn-xs" onclick="openEditResourceModal('${r.id}')">수정</button>
