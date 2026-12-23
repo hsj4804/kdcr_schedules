@@ -1,0 +1,21 @@
+# 보안: 민감한 로컬/백업/환경 파일이 실수로 커밋되지 않도록 차단
+.env
+.env.*
+*.local
+*.bak
+*.backup
+*.orig
+*.tmp
+*.swp
+*~
+.private/
+private/
+drafts/
+secrets*
+credentials*
+*.pem
+*.key
+*.p12
+.DS_Store
+Thumbs.db
+node_modules/

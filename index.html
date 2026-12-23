@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KCDR 건축팀 DASH BOARD</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow, noarchive">
   
   <!-- Firebase SDK Compat 버전 -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -1255,9 +1257,9 @@
     <div class="lock-card">
       <div class="lock-icon">🔐</div>
       <div class="lock-title">KCDR 건축팀 DASH BOARD</div>
-      <div class="lock-desc">팀원 개인 계정으로 로그인해 주세요.<br><b>아이디</b>: 한글 성명 (예: 조현석) · <b>초기 비밀번호</b>: 휴대폰 뒷자리 4자리</div>
+      <div class="lock-desc">팀원 개인 계정으로 로그인해 주세요.<br><b>아이디</b>: 한글 성명 · <b>비밀번호</b>: 관리자에게 문의</div>
       <input type="text" id="lockUserIdInput" class="lock-input" placeholder="아이디 (한글 성명)" autocomplete="username" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') document.getElementById('lockKeyInput').focus()">
-      <input type="password" id="lockKeyInput" class="lock-input" placeholder="비밀번호 (초기: 휴대폰 뒷자리 4자리)" autocomplete="current-password" onkeydown="if(event.key==='Enter') unlockWithInput()">
+      <input type="password" id="lockKeyInput" class="lock-input" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter') unlockWithInput()">
       <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; color:#495057; margin:4px 0 10px; cursor:pointer;">
         <input type="checkbox" id="lockRememberCheck" checked>
         <span>이 브라우저에서 로그인 상태 유지</span>
@@ -3385,85 +3387,14 @@
     // -----------------------------------------------------------------
     // 5. 상단 4단 업무 포털 허브 (공지사항 / 업무배분 칸반 / [요청사항] / 퀵링크)
     // -----------------------------------------------------------------
-    // 최신 월간공정보고(2026년 12월 월간보고 · 기준일 2026-11-25) 기본 스냅샷 + Worker 실시간 갱신
+    // [보안] 하드코딩된 월간공정보고 스냅샷(발주처·계약금액·PM·일정) 제거.
+    // 용역진행현황은 Cloudflare Worker(/api/dashboard-progress)의 실시간 노션 가공뷰에서만 불러온다.
     let portalProjectProgressMeta = {
-      label: "2026년 12월 월간보고",
-      summaryDate: "2026-11-25"
+      label: "최신 주간보고",
+      summaryDate: ""
     };
-    let portalProjectProgress = [
-      {
-        name: "26년 김포공항 건축물 정밀안전점검·진단 및 성능평가 용역",
-        client: "한국공항공사",
-        startDate: "2026-05-07",
-        endDate: "2026-12-02",
-        contractAmount: 511975181,
-        pm: "홍성환",
-        status: "진행",
-        progressRate: 90,
-        doneText: "04/28 계약\n05/07 착수 및 발주처 협의\n05/21~ 현장조사 완료\n06/18~ 보고서 작성 및 내부검토완료",
-        todoText: "12/02 준공 및 성과품 납품"
-      },
-      {
-        name: "2026년 매입임대주택 하자검사 용역",
-        client: "서울주택도시개발공사",
-        startDate: "2026-05-15",
-        endDate: "2026-12-31",
-        contractAmount: 192656364,
-        pm: "박병목",
-        status: "진행",
-        progressRate: 90,
-        doneText: "05/15 착수 및 발주처 협의\n08/07 현장조사 완료\n06/22~ 보고서 작성 및 하자보수서류 수시 발송\n11/05 계약변경(11/30→12/31)",
-        todoText: "중간보고\n준공 및 성과품 납품"
-      },
-      {
-        name: "9호선 2단계 건축시설물 정밀진단 및 성능평가 용역",
-        client: "서울교통공사",
-        startDate: "2026-07-07",
-        endDate: "2027-01-02",
-        contractAmount: 107090909,
-        pm: "남상혁",
-        status: "진행",
-        progressRate: 80,
-        doneText: "07/01 계약 / 07/07 착수\n08/14 현장조사 완료\n08/18~ 보고서 작성 중(초안완료)",
-        todoText: "11/24 중간보고 예정 / 자문회의(공정75%)\n준공 및 성과품 납품"
-      },
-      {
-        name: "인스빌아파트 재건축진단 용역",
-        client: "경기도 의왕시",
-        startDate: "2026-08-24",
-        endDate: "2026-11-21",
-        contractAmount: 135436364,
-        pm: "홍성환",
-        status: "진행",
-        progressRate: 100,
-        doneText: "08/24 착수 및 재건축위 협의\n09/07~09/18 현장조사\n11/09 보고서 검토 및 수정\n11/20 준공 및 보고서 납품",
-        todoText: "준공 및 납품 완료"
-      },
-      {
-        name: "2026년 하반기 시립청소년시설 안전점검 용역",
-        client: "서울특별시",
-        startDate: "2026-11-23",
-        endDate: "2026-12-31",
-        contractAmount: 74290000,
-        pm: "박용길,남상혁",
-        status: "진행",
-        progressRate: 10,
-        doneText: "11/23 계약 및 착수협의\n11/24 각 시설물별 담당자 통화 및 일정 조율",
-        todoText: "11/30~12/18 현장조사 및 보고서 작성\n12/30 보고서 완료 및 FMS 입력"
-      },
-      {
-        name: "수유벽산1차아파트 재건축진단용역",
-        client: "강북구",
-        startDate: "",
-        endDate: "",
-        contractAmount: 200890909,
-        pm: "조현석",
-        status: "계약예정",
-        progressRate: 0,
-        doneText: "적격심사중",
-        todoText: "11/30 계약예정 / 12/02 착수 및 추진위 협의\n12/14~27/01/08 현장조사 예정\n27/01/09 보고서 작성"
-      }
-    ];
+    let portalProjectProgress = [];
+    let projectProgressState = "loading"; // loading | ready | error
 
     function formatContractAmountKRW(amount) {
       const n = Number(amount) || 0;
@@ -3485,7 +3416,10 @@
       }
       const activeList = (portalProjectProgress || []).filter(p => !(Number(p.progressRate) >= 100 || String(p.status || '').includes('완료')));
       if (activeList.length === 0) {
-        container.innerHTML = '<div style="font-size:12px; color:#adb5bd; text-align:center; padding:18px 4px;">진행 중인 용역이 없습니다.</div>';
+        let emptyMsg = '최신 주간보고를 불러오는 중입니다.<br>잠시 후 표시되지 않으면 ↻ 버튼을 눌러 주세요.';
+        if (projectProgressState === 'ready') emptyMsg = '진행 중인 용역이 없습니다.';
+        else if (projectProgressState === 'error') emptyMsg = '최신 주간보고를 불러오지 못했습니다.<br>↻ 버튼으로 다시 시도해 주세요.';
+        container.innerHTML = `<div style="font-size:12px; color:#adb5bd; text-align:center; padding:18px 4px; line-height:1.5;">${emptyMsg}</div>`;
         return;
       }
       container.innerHTML = activeList.map((p) => {
@@ -3527,18 +3461,21 @@
             label: data.label || '최신 주간보고',
             summaryDate: data.summaryDate || '노션 가공뷰'
           };
+          projectProgressState = 'ready';
           renderProjectProgressList();
           if (showFeedback) {
             showToast(`최신 주간보고(${portalProjectProgressMeta.label} · 진행중 ${data.activeCount}건 / 완료 ${data.completedExcludedCount}건 제외)를 반영했습니다.`, 'success');
           }
           return;
         }
+        projectProgressState = 'error';
         renderProjectProgressList();
-        if (showFeedback) showToast('주간공정보고 가공뷰를 불러오지 못해 기존 목록을 표시합니다.', 'info');
+        if (showFeedback) showToast('주간공정보고 가공뷰를 불러오지 못했습니다. ↻ 버튼으로 다시 시도해 주세요.', 'error');
       } catch (err) {
-        console.warn('Project progress fetch fallback:', err);
+        console.warn('Project progress fetch failed:', err);
+        projectProgressState = 'error';
         renderProjectProgressList();
-        if (showFeedback) showToast('주간공정보고 연결 지연으로 기존 목록을 표시합니다.', 'info');
+        if (showFeedback) showToast('주간공정보고 연결 지연으로 불러오지 못했습니다. ↻ 버튼으로 다시 시도해 주세요.', 'error');
       }
     }
 
@@ -3992,6 +3929,7 @@
         if (showFeedback) showToast('노션 공지사항·업무배분·[요청사항] 게시판을 새로고침했습니다.', 'success');
       } catch (err) {
         console.error('Notion Proxy Fetch Error:', err);
+        fetchProjectProgress(false);
         pill.className = 'notion-status-pill';
         pill.textContent = `⚠️ 노션 연동 오류: ${err.message}`;
         document.getElementById('noticeListUI').innerHTML = `<li style="font-size:11.5px; color:#c92a2a; padding:10px 4px; line-height:1.45;">⚠️ 연동 오류: ${escapeHtml(err.message)}</li>`;
